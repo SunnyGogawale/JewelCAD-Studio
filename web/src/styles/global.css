@@ -1,0 +1,4220 @@
+/* =========================================================
+   JEWELCAD STUDIO
+   CENTRALIZED GLOBAL STYLES
+   Phase 1 - Step 1.5.5
+   Version: 1.0.0
+========================================================= */
+
+/* =========================================================
+   01. ROOT DESIGN TOKENS
+
+   Material UI theme variables take precedence.
+   Fallback values support initial application rendering.
+========================================================= */
+
+:root {
+  color-scheme: dark;
+
+  /* Typography */
+
+  --jc-font-family: Inter, Arial, sans-serif;
+  --jc-font-family-mono: 'JetBrains Mono', Consolas, monospace;
+
+  --jc-font-scale: 1;
+  --jc-font-size-xs: 0.6875rem;
+  --jc-font-size-sm: 0.75rem;
+  --jc-font-size-md: 0.875rem;
+  --jc-font-size-lg: 1rem;
+  --jc-font-size-xl: 1.25rem;
+  --jc-font-size-2xl: 1.5rem;
+  --jc-font-size-3xl: 2rem;
+
+  --jc-font-weight-light: 300;
+  --jc-font-weight-regular: 400;
+  --jc-font-weight-medium: 500;
+  --jc-font-weight-semibold: 600;
+  --jc-font-weight-bold: 700;
+
+  --jc-line-height-tight: 1.25;
+  --jc-line-height-normal: 1.5;
+  --jc-line-height-relaxed: 1.75;
+
+  /* Spacing */
+
+  --jc-space-0: 0;
+  --jc-space-1: 4px;
+  --jc-space-2: 8px;
+  --jc-space-3: 12px;
+  --jc-space-4: 16px;
+  --jc-space-5: 20px;
+  --jc-space-6: 24px;
+  --jc-space-8: 32px;
+  --jc-space-10: 40px;
+  --jc-space-12: 48px;
+  --jc-space-16: 64px;
+
+  /* Border radius */
+
+  --jc-radius-xs: 2px;
+  --jc-radius-sm: 4px;
+  --jc-radius-md: 8px;
+  --jc-radius-lg: 12px;
+  --jc-radius-xl: 16px;
+  --jc-radius-round: 50%;
+  --jc-radius-pill: 9999px;
+
+  /* Application layout */
+
+  --jc-sidebar-width: 260px;
+  --jc-sidebar-collapsed-width: 72px;
+  --jc-header-height: 64px;
+  --jc-mobile-header-height: 56px;
+  --jc-footer-height: 32px;
+
+  --jc-workspace-toolbar-height: 48px;
+  --jc-workspace-left-panel-width: 72px;
+  --jc-workspace-right-panel-width: 320px;
+  --jc-workspace-bottom-panel-height: 220px;
+  --jc-workspace-min-viewport-width: 320px;
+  --jc-workspace-status-height: 28px;
+
+  --jc-content-max-width: 1920px;
+  --jc-touch-target-size: 44px;
+
+  /* Animation */
+
+  --jc-duration-shortest: 150ms;
+  --jc-duration-shorter: 200ms;
+  --jc-duration-standard: 300ms;
+  --jc-duration-complex: 375ms;
+
+  --jc-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --jc-easing-enter: cubic-bezier(0, 0, 0.2, 1);
+  --jc-easing-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Z-index */
+
+  --jc-z-base: 0;
+  --jc-z-viewport: 1;
+  --jc-z-viewport-overlay: 10;
+  --jc-z-workspace-panel: 20;
+  --jc-z-workspace-toolbar: 30;
+  --jc-z-floating-control: 40;
+  --jc-z-sticky: 100;
+  --jc-z-header: 1100;
+  --jc-z-sidebar: 1200;
+  --jc-z-modal: 1300;
+  --jc-z-snackbar: 1400;
+  --jc-z-tooltip: 1500;
+  --jc-z-loading: 1600;
+
+  /* Canonical CAD coordinate axes */
+
+  --jc-axis-x: #ef4444;
+  --jc-axis-y: #22c55e;
+  --jc-axis-z: #3b82f6;
+
+  /* Accessibility */
+
+  --jc-focus-ring-width: 2px;
+  --jc-focus-ring-offset: 3px;
+
+  /* Scrollbars */
+
+  --jc-scrollbar-size: 8px;
+  --jc-scrollbar-radius: 8px;
+
+  /* Safe areas */
+
+  --jc-safe-top: env(safe-area-inset-top, 0px);
+  --jc-safe-right: env(safe-area-inset-right, 0px);
+  --jc-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --jc-safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* =========================================================
+   02. DARK THEME FALLBACK TOKENS
+========================================================= */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --jc-fallback-primary: #0d9488;
+  --jc-fallback-primary-light: #2dd4bf;
+  --jc-fallback-primary-dark: #0f766e;
+  --jc-fallback-primary-contrast: #ffffff;
+
+  --jc-fallback-secondary: #94a3b8;
+
+  --jc-fallback-background: #111827;
+  --jc-fallback-paper: #1f2937;
+  --jc-fallback-surface: #1f2937;
+  --jc-fallback-surface-raised: #273449;
+  --jc-fallback-surface-sunken: #0b1220;
+
+  --jc-fallback-text-primary: #f3f4f6;
+  --jc-fallback-text-secondary: #9ca3af;
+  --jc-fallback-text-disabled: #64748b;
+
+  --jc-fallback-border: #374151;
+  --jc-fallback-divider: #374151;
+
+  --jc-fallback-hover: rgb(255 255 255 / 6%);
+  --jc-fallback-selected: rgb(45 212 191 / 14%);
+
+  --jc-fallback-success: #4ade80;
+  --jc-fallback-warning: #fbbf24;
+  --jc-fallback-error: #f87171;
+  --jc-fallback-info: #60a5fa;
+
+  --jc-fallback-focus: #5eead4;
+
+  --jc-fallback-viewport: #0b1220;
+  --jc-fallback-viewport-top: #182334;
+  --jc-fallback-viewport-bottom: #090f1a;
+
+  --jc-fallback-grid-major: #475569;
+  --jc-fallback-grid-minor: #263244;
+  --jc-fallback-grid-origin: #94a3b8;
+
+  --jc-fallback-geometry: #cbd5e1;
+  --jc-fallback-geometry-selected: #2dd4bf;
+  --jc-fallback-geometry-hover: #99f6e4;
+  --jc-fallback-geometry-invalid: #f87171;
+  --jc-fallback-geometry-wireframe: #94a3b8;
+  --jc-fallback-geometry-preview: #38bdf8;
+  --jc-fallback-geometry-hidden: #475569;
+
+  --jc-fallback-scrollbar: #475569;
+  --jc-fallback-scrollbar-hover: #64748b;
+  --jc-fallback-scrollbar-track: transparent;
+
+  --jc-fallback-overlay: rgb(0 0 0 / 56%);
+
+  --jc-shadow-sm: 0 2px 8px rgb(0 0 0 / 16%);
+  --jc-shadow-md: 0 6px 20px rgb(0 0 0 / 24%);
+  --jc-shadow-lg: 0 12px 32px rgb(0 0 0 / 32%);
+  --jc-shadow-xl: 0 20px 48px rgb(0 0 0 / 40%);
+
+  --jc-skeleton-base: #273449;
+  --jc-skeleton-highlight: #374151;
+}
+
+/* =========================================================
+   03. LIGHT THEME FALLBACK TOKENS
+========================================================= */
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --jc-fallback-primary: #0f766e;
+  --jc-fallback-primary-light: #0d9488;
+  --jc-fallback-primary-dark: #115e59;
+  --jc-fallback-primary-contrast: #ffffff;
+
+  --jc-fallback-secondary: #475569;
+
+  --jc-fallback-background: #f8fafc;
+  --jc-fallback-paper: #ffffff;
+  --jc-fallback-surface: #ffffff;
+  --jc-fallback-surface-raised: #f1f5f9;
+  --jc-fallback-surface-sunken: #e2e8f0;
+
+  --jc-fallback-text-primary: #111827;
+  --jc-fallback-text-secondary: #64748b;
+  --jc-fallback-text-disabled: #94a3b8;
+
+  --jc-fallback-border: #e2e8f0;
+  --jc-fallback-divider: #e2e8f0;
+
+  --jc-fallback-hover: rgb(15 23 42 / 5%);
+  --jc-fallback-selected: rgb(15 118 110 / 12%);
+
+  --jc-fallback-success: #15803d;
+  --jc-fallback-warning: #a16207;
+  --jc-fallback-error: #b91c1c;
+  --jc-fallback-info: #1d4ed8;
+
+  --jc-fallback-focus: #0f766e;
+
+  --jc-fallback-viewport: #e2e8f0;
+  --jc-fallback-viewport-top: #f8fafc;
+  --jc-fallback-viewport-bottom: #dbe4ee;
+
+  --jc-fallback-grid-major: #94a3b8;
+  --jc-fallback-grid-minor: #cbd5e1;
+  --jc-fallback-grid-origin: #475569;
+
+  --jc-fallback-geometry: #64748b;
+  --jc-fallback-geometry-selected: #0f766e;
+  --jc-fallback-geometry-hover: #0d9488;
+  --jc-fallback-geometry-invalid: #dc2626;
+  --jc-fallback-geometry-wireframe: #475569;
+  --jc-fallback-geometry-preview: #0369a1;
+  --jc-fallback-geometry-hidden: #94a3b8;
+
+  --jc-fallback-scrollbar: #cbd5e1;
+  --jc-fallback-scrollbar-hover: #94a3b8;
+  --jc-fallback-scrollbar-track: transparent;
+
+  --jc-fallback-overlay: rgb(15 23 42 / 40%);
+
+  --jc-shadow-sm: 0 2px 8px rgb(15 23 42 / 5%);
+  --jc-shadow-md: 0 6px 20px rgb(15 23 42 / 8%);
+  --jc-shadow-lg: 0 12px 32px rgb(15 23 42 / 12%);
+  --jc-shadow-xl: 0 20px 48px rgb(15 23 42 / 16%);
+
+  --jc-skeleton-base: #e2e8f0;
+  --jc-skeleton-highlight: #f1f5f9;
+}
+
+/* =========================================================
+   04. MATERIAL UI CSS VARIABLE BRIDGE
+
+   Public --jc-* tokens can be supplied by theme/index.js.
+   These aliases use Material UI variables when available.
+========================================================= */
+
+:root {
+  --jc-color-primary: var(--mui-palette-primary-main, var(--jc-fallback-primary));
+
+  --jc-color-primary-light: var(--mui-palette-primary-light, var(--jc-fallback-primary-light));
+
+  --jc-color-primary-dark: var(--mui-palette-primary-dark, var(--jc-fallback-primary-dark));
+
+  --jc-color-primary-contrast: var(
+    --mui-palette-primary-contrastText,
+    var(--jc-fallback-primary-contrast)
+  );
+
+  --jc-color-secondary: var(--mui-palette-secondary-main, var(--jc-fallback-secondary));
+
+  --jc-color-background: var(--mui-palette-background-default, var(--jc-fallback-background));
+
+  --jc-color-paper: var(--mui-palette-background-paper, var(--jc-fallback-paper));
+
+  --jc-color-surface: var(--jc-surface, var(--jc-fallback-surface));
+
+  --jc-color-surface-raised: var(--jc-surface-raised, var(--jc-fallback-surface-raised));
+
+  --jc-color-surface-sunken: var(--jc-surface-sunken, var(--jc-fallback-surface-sunken));
+
+  --jc-color-text-primary: var(--mui-palette-text-primary, var(--jc-fallback-text-primary));
+
+  --jc-color-text-secondary: var(--mui-palette-text-secondary, var(--jc-fallback-text-secondary));
+
+  --jc-color-text-disabled: var(--mui-palette-text-disabled, var(--jc-fallback-text-disabled));
+
+  --jc-color-border: var(--jc-border, var(--jc-fallback-border));
+
+  --jc-color-divider: var(--mui-palette-divider, var(--jc-fallback-divider));
+
+  --jc-color-hover: var(--mui-palette-action-hover, var(--jc-fallback-hover));
+
+  --jc-color-selected: var(--mui-palette-action-selected, var(--jc-fallback-selected));
+
+  --jc-color-success: var(--mui-palette-success-main, var(--jc-fallback-success));
+
+  --jc-color-warning: var(--mui-palette-warning-main, var(--jc-fallback-warning));
+
+  --jc-color-error: var(--mui-palette-error-main, var(--jc-fallback-error));
+
+  --jc-color-info: var(--mui-palette-info-main, var(--jc-fallback-info));
+
+  --jc-color-focus: var(--jc-focus, var(--jc-fallback-focus));
+
+  --jc-color-overlay: var(--jc-overlay, var(--jc-fallback-overlay));
+
+  --jc-color-scrollbar: var(--jc-scrollbar-thumb, var(--jc-fallback-scrollbar));
+
+  --jc-color-scrollbar-hover: var(--jc-scrollbar-thumb-hover, var(--jc-fallback-scrollbar-hover));
+
+  --jc-color-scrollbar-track: var(--jc-scrollbar-track, var(--jc-fallback-scrollbar-track));
+}
+
+/* =========================================================
+   05. CAD VIEWPORT DESIGN TOKENS
+========================================================= */
+
+:root {
+  --jc-cad-viewport-background: var(
+    --mui-palette-cad-viewport-background,
+    var(--jc-fallback-viewport)
+  );
+
+  --jc-cad-viewport-top: var(
+    --mui-palette-cad-viewport-gradientTop,
+    var(--jc-fallback-viewport-top)
+  );
+
+  --jc-cad-viewport-bottom: var(
+    --mui-palette-cad-viewport-gradientBottom,
+    var(--jc-fallback-viewport-bottom)
+  );
+
+  --jc-cad-grid-major: var(--mui-palette-cad-grid-major, var(--jc-fallback-grid-major));
+
+  --jc-cad-grid-minor: var(--mui-palette-cad-grid-minor, var(--jc-fallback-grid-minor));
+
+  --jc-cad-grid-origin: var(--mui-palette-cad-grid-origin, var(--jc-fallback-grid-origin));
+
+  --jc-cad-axis-x: var(--mui-palette-cad-axes-x, var(--jc-axis-x));
+
+  --jc-cad-axis-y: var(--mui-palette-cad-axes-y, var(--jc-axis-y));
+
+  --jc-cad-axis-z: var(--mui-palette-cad-axes-z, var(--jc-axis-z));
+
+  --jc-cad-geometry-default: var(--mui-palette-cad-geometry-default, var(--jc-fallback-geometry));
+
+  --jc-cad-geometry-selected: var(
+    --mui-palette-cad-geometry-selected,
+    var(--jc-fallback-geometry-selected)
+  );
+
+  --jc-cad-geometry-hover: var(--mui-palette-cad-geometry-hover, var(--jc-fallback-geometry-hover));
+
+  --jc-cad-geometry-invalid: var(
+    --mui-palette-cad-geometry-invalid,
+    var(--jc-fallback-geometry-invalid)
+  );
+
+  --jc-cad-geometry-wireframe: var(
+    --mui-palette-cad-geometry-wireframe,
+    var(--jc-fallback-geometry-wireframe)
+  );
+
+  --jc-cad-geometry-preview: var(
+    --mui-palette-cad-geometry-preview,
+    var(--jc-fallback-geometry-preview)
+  );
+
+  --jc-cad-geometry-hidden: var(
+    --mui-palette-cad-geometry-hidden,
+    var(--jc-fallback-geometry-hidden)
+  );
+
+  --jc-cad-selection-fill: rgb(13 148 136 / 12%);
+  --jc-cad-selection-border: var(--jc-color-primary-light);
+
+  --jc-cad-measurement-color: #f59e0b;
+  --jc-cad-constraint-color: #a78bfa;
+  --jc-cad-snap-color: #22c55e;
+  --jc-cad-construction-color: #64748b;
+
+  --jc-cad-grid-minor-size: 16px;
+  --jc-cad-grid-major-size: 80px;
+
+  --jc-cad-overlay-padding: 12px;
+}
+
+/* =========================================================
+   06. JEWELLERY MATERIAL PREVIEW TOKENS
+
+   Display swatches only.
+   These values are not physical material properties.
+========================================================= */
+
+:root {
+  --jc-metal-yellow-gold: #d4af37;
+  --jc-metal-white-gold: #e5e4e2;
+  --jc-metal-rose-gold: #b76e79;
+  --jc-metal-silver: #c0c0c0;
+  --jc-metal-platinum: #e2e8f0;
+  --jc-metal-palladium: #ced0dd;
+  --jc-metal-copper: #b87333;
+
+  --jc-gemstone-diamond: #e8f4ff;
+  --jc-gemstone-ruby: #be123c;
+  --jc-gemstone-emerald: #047857;
+  --jc-gemstone-sapphire: #1d4ed8;
+  --jc-gemstone-amethyst: #7e22ce;
+  --jc-gemstone-topaz: #38bdf8;
+  --jc-gemstone-citrine: #eab308;
+  --jc-gemstone-aquamarine: #67e8f9;
+  --jc-gemstone-garnet: #991b1b;
+  --jc-gemstone-pearl: #fff8e7;
+}
+
+/* =========================================================
+   07. MANUFACTURING VALIDATION TOKENS
+========================================================= */
+
+:root {
+  --jc-validation-pending: var(--jc-color-text-secondary);
+  --jc-validation-running: var(--jc-color-info);
+  --jc-validation-passed: var(--jc-color-success);
+  --jc-validation-warning: var(--jc-color-warning);
+  --jc-validation-failed: var(--jc-color-error);
+  --jc-validation-critical: var(--jc-color-error);
+  --jc-validation-unavailable: var(--jc-color-text-secondary);
+}
+
+/* =========================================================
+   08. MINIMAL CSS RESET
+
+   Material UI CssBaseline owns component-level resets.
+   Avoid universal button, input and typography overrides.
+========================================================= */
+
+html {
+  box-sizing: border-box;
+  min-width: 320px;
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0;
+
+  background-color: var(--jc-color-background);
+  color: var(--jc-color-text-primary);
+
+  font-family: var(--jc-font-family);
+  line-height: var(--jc-line-height-normal);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  isolation: isolate;
+}
+
+img,
+video {
+  max-inline-size: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* =========================================================
+   09. TEXT SELECTION
+========================================================= */
+
+::selection {
+  background-color: var(--jc-color-selected);
+  color: var(--jc-color-text-primary);
+}
+
+/* =========================================================
+   10. ACCESSIBLE FOCUS STATES
+
+   Do not remove existing Material UI focus indicators.
+========================================================= */
+
+:where(
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  summary,
+  [tabindex],
+  [contenteditable='true']
+):focus-visible {
+  outline: var(--jc-focus-ring-width) solid var(--jc-color-focus);
+  outline-offset: var(--jc-focus-ring-offset);
+}
+
+.jc-focus-ring:focus-visible {
+  outline: var(--jc-focus-ring-width) solid var(--jc-color-focus);
+  outline-offset: var(--jc-focus-ring-offset);
+}
+
+.jc-focus-within:focus-within {
+  border-color: var(--jc-color-focus);
+}
+
+.jc-focus-inset:focus-visible {
+  outline-offset: -3px;
+}
+
+/* =========================================================
+   11. GLOBAL SCROLLBARS
+========================================================= */
+
+html {
+  scrollbar-width: thin;
+
+  scrollbar-color: var(--jc-color-scrollbar) var(--jc-color-scrollbar-track);
+}
+
+.jc-scrollbar,
+.jc-scroll-area,
+.jc-scroll-x,
+.jc-scroll-y,
+.jc-workspace-panel-content,
+.jc-object-tree,
+.jc-feature-tree,
+.jc-layer-list {
+  scrollbar-width: thin;
+
+  scrollbar-color: var(--jc-color-scrollbar) var(--jc-color-scrollbar-track);
+}
+
+@supports selector(::-webkit-scrollbar) {
+  html::-webkit-scrollbar,
+  .jc-scrollbar::-webkit-scrollbar,
+  .jc-scroll-area::-webkit-scrollbar,
+  .jc-scroll-x::-webkit-scrollbar,
+  .jc-scroll-y::-webkit-scrollbar,
+  .jc-workspace-panel-content::-webkit-scrollbar,
+  .jc-object-tree::-webkit-scrollbar,
+  .jc-feature-tree::-webkit-scrollbar,
+  .jc-layer-list::-webkit-scrollbar {
+    width: var(--jc-scrollbar-size);
+    height: var(--jc-scrollbar-size);
+  }
+
+  html::-webkit-scrollbar-track,
+  .jc-scrollbar::-webkit-scrollbar-track,
+  .jc-scroll-area::-webkit-scrollbar-track {
+    background: var(--jc-color-scrollbar-track);
+  }
+
+  html::-webkit-scrollbar-thumb,
+  .jc-scrollbar::-webkit-scrollbar-thumb,
+  .jc-scroll-area::-webkit-scrollbar-thumb,
+  .jc-workspace-panel-content::-webkit-scrollbar-thumb {
+    border-radius: var(--jc-scrollbar-radius);
+    background: var(--jc-color-scrollbar);
+  }
+
+  html::-webkit-scrollbar-thumb:hover,
+  .jc-scrollbar::-webkit-scrollbar-thumb:hover,
+  .jc-scroll-area::-webkit-scrollbar-thumb:hover {
+    background: var(--jc-color-scrollbar-hover);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* =========================================================
+   12. TYPOGRAPHY UTILITIES
+
+   MUI owns application typography scaling.
+   Global rem sizing is intentionally not scaled again.
+========================================================= */
+
+.jc-text-xs {
+  font-size: var(--jc-font-size-xs);
+}
+
+.jc-text-sm {
+  font-size: var(--jc-font-size-sm);
+}
+
+.jc-text-md {
+  font-size: var(--jc-font-size-md);
+}
+
+.jc-text-lg {
+  font-size: var(--jc-font-size-lg);
+}
+
+.jc-text-xl {
+  font-size: var(--jc-font-size-xl);
+}
+
+.jc-text-2xl {
+  font-size: var(--jc-font-size-2xl);
+}
+
+.jc-text-3xl {
+  font-size: var(--jc-font-size-3xl);
+}
+
+.jc-text-scalable {
+  font-size: calc(var(--jc-font-size-md) * var(--jc-font-scale, 1));
+}
+
+.jc-text-primary {
+  color: var(--jc-color-text-primary);
+}
+
+.jc-text-secondary {
+  color: var(--jc-color-text-secondary);
+}
+
+.jc-text-disabled {
+  color: var(--jc-color-text-disabled);
+}
+
+.jc-text-accent {
+  color: var(--jc-color-primary-light);
+}
+
+.jc-text-success {
+  color: var(--jc-color-success);
+}
+
+.jc-text-warning {
+  color: var(--jc-color-warning);
+}
+
+.jc-text-error {
+  color: var(--jc-color-error);
+}
+
+.jc-text-info {
+  color: var(--jc-color-info);
+}
+
+.jc-font-light {
+  font-weight: var(--jc-font-weight-light);
+}
+
+.jc-font-regular {
+  font-weight: var(--jc-font-weight-regular);
+}
+
+.jc-font-medium {
+  font-weight: var(--jc-font-weight-medium);
+}
+
+.jc-font-semibold {
+  font-weight: var(--jc-font-weight-semibold);
+}
+
+.jc-font-bold {
+  font-weight: var(--jc-font-weight-bold);
+}
+
+.jc-font-mono {
+  font-family: var(--jc-font-family-mono);
+}
+
+.jc-text-numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+.jc-text-center {
+  text-align: center;
+}
+
+.jc-text-start {
+  text-align: start;
+}
+
+.jc-text-end {
+  text-align: end;
+}
+
+.jc-text-uppercase {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.jc-text-nowrap {
+  white-space: nowrap;
+}
+
+.jc-text-break {
+  overflow-wrap: anywhere;
+}
+
+.jc-text-truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jc-line-clamp-2,
+.jc-line-clamp-3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+
+.jc-line-clamp-2 {
+  -webkit-line-clamp: 2;
+}
+
+.jc-line-clamp-3 {
+  -webkit-line-clamp: 3;
+}
+
+/* =========================================================
+   13. APPLICATION SHELL
+========================================================= */
+
+.jc-app-shell {
+  display: grid;
+
+  grid-template-columns:
+    var(--jc-sidebar-width)
+    minmax(0, 1fr);
+
+  grid-template-rows:
+    var(--jc-header-height)
+    minmax(0, 1fr)
+    auto;
+
+  grid-template-areas:
+    'sidebar header'
+    'sidebar main'
+    'sidebar footer';
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  background: var(--jc-color-background);
+}
+
+.jc-app-shell[data-sidebar-collapsed='true'] {
+  grid-template-columns:
+    var(--jc-sidebar-collapsed-width)
+    minmax(0, 1fr);
+}
+
+.jc-app-shell[data-sidebar-hidden='true'] {
+  grid-template-columns: minmax(0, 1fr);
+
+  grid-template-areas:
+    'header'
+    'main'
+    'footer';
+}
+
+.jc-app-shell[data-sidebar-hidden='true'] > .jc-app-sidebar {
+  display: none;
+}
+
+.jc-app-header {
+  grid-area: header;
+
+  position: sticky;
+  inset-block-start: 0;
+
+  display: flex;
+  align-items: center;
+
+  min-width: 0;
+  min-height: var(--jc-header-height);
+
+  padding-inline: var(--jc-space-6);
+
+  background: var(--jc-color-paper);
+
+  border-block-end: 1px solid var(--jc-color-divider);
+
+  z-index: var(--jc-z-header);
+}
+
+.jc-app-sidebar {
+  grid-area: sidebar;
+
+  position: sticky;
+  inset-block-start: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+
+  background: var(--jc-color-paper);
+
+  border-inline-end: 1px solid var(--jc-color-divider);
+
+  z-index: var(--jc-z-sidebar);
+}
+
+.jc-app-sidebar-header {
+  display: flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  min-height: var(--jc-header-height);
+
+  padding: var(--jc-space-4);
+
+  border-block-end: 1px solid var(--jc-color-divider);
+}
+
+.jc-app-sidebar-content {
+  flex: 1 1 auto;
+
+  min-height: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  padding: var(--jc-space-3);
+}
+
+.jc-app-sidebar-footer {
+  flex-shrink: 0;
+
+  padding: var(--jc-space-3);
+
+  border-block-start: 1px solid var(--jc-color-divider);
+}
+
+.jc-app-main {
+  grid-area: main;
+
+  min-width: 0;
+  min-height: 0;
+}
+
+.jc-app-footer {
+  grid-area: footer;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: var(--jc-footer-height);
+
+  padding-inline: var(--jc-space-4);
+
+  color: var(--jc-color-text-secondary);
+  background: var(--jc-color-paper);
+
+  border-block-start: 1px solid var(--jc-color-divider);
+
+  font-size: var(--jc-font-size-sm);
+}
+
+/* =========================================================
+   14. PAGE CONTAINERS
+========================================================= */
+
+.jc-page {
+  width: 100%;
+  max-width: var(--jc-content-max-width);
+
+  min-width: 0;
+
+  margin-inline: auto;
+  padding: var(--jc-space-6);
+}
+
+.jc-page-fluid {
+  width: 100%;
+  min-width: 0;
+
+  padding: var(--jc-space-6);
+}
+
+.jc-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: var(--jc-space-4);
+
+  margin-block-end: var(--jc-space-6);
+}
+
+.jc-page-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.jc-page-title {
+  margin: 0;
+
+  color: var(--jc-color-text-primary);
+
+  font-size: var(--jc-font-size-2xl);
+  font-weight: var(--jc-font-weight-bold);
+  line-height: var(--jc-line-height-tight);
+}
+
+.jc-page-description {
+  margin-block-start: var(--jc-space-2);
+
+  color: var(--jc-color-text-secondary);
+
+  font-size: var(--jc-font-size-md);
+  line-height: var(--jc-line-height-normal);
+}
+
+.jc-page-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  flex-wrap: wrap;
+
+  gap: var(--jc-space-2);
+}
+
+.jc-page-content {
+  min-width: 0;
+}
+
+.jc-section {
+  margin-block-end: var(--jc-space-6);
+}
+
+.jc-section:last-child {
+  margin-block-end: 0;
+}
+
+.jc-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: var(--jc-space-3);
+
+  margin-block-end: var(--jc-space-4);
+}
+
+/* =========================================================
+   15. CUSTOM SURFACES AND CARDS
+
+   These classes are opt-in.
+   No global .MuiPaper-root or .MuiCard-root overrides.
+========================================================= */
+
+.jc-surface {
+  background: var(--jc-color-surface);
+  color: var(--jc-color-text-primary);
+}
+
+.jc-surface-raised {
+  background: var(--jc-color-surface-raised);
+}
+
+.jc-surface-sunken {
+  background: var(--jc-color-surface-sunken);
+}
+
+.jc-card {
+  min-width: 0;
+
+  padding: var(--jc-space-5);
+
+  background: var(--jc-color-paper);
+
+  border: 1px solid var(--jc-color-border);
+  border-radius: var(--jc-radius-lg);
+}
+
+.jc-card-elevated {
+  box-shadow: var(--jc-shadow-md);
+}
+
+.jc-card-interactive {
+  transition:
+    border-color var(--jc-duration-shortest) var(--jc-easing-standard),
+    box-shadow var(--jc-duration-shortest) var(--jc-easing-standard);
+}
+
+@media (hover: hover) {
+  .jc-card-interactive:hover {
+    border-color: var(--jc-color-primary);
+    box-shadow: var(--jc-shadow-md);
+  }
+}
+
+.jc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: var(--jc-space-3);
+
+  margin-block-end: var(--jc-space-4);
+}
+
+.jc-card-content {
+  min-width: 0;
+}
+
+.jc-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: var(--jc-space-2);
+
+  margin-block-start: var(--jc-space-4);
+  padding-block-start: var(--jc-space-4);
+
+  border-block-start: 1px solid var(--jc-color-divider);
+}
+
+.jc-divider {
+  width: 100%;
+  height: 1px;
+
+  background: var(--jc-color-divider);
+}
+
+.jc-divider-vertical {
+  align-self: stretch;
+
+  width: 1px;
+
+  background: var(--jc-color-divider);
+}
+
+/* =========================================================
+   16. DASHBOARD LAYOUT
+========================================================= */
+
+.jc-dashboard-grid {
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: var(--jc-space-4);
+}
+
+.jc-dashboard-content-grid {
+  display: grid;
+
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+
+  gap: var(--jc-space-6);
+}
+
+.jc-dashboard-stat-card {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 132px;
+
+  gap: var(--jc-space-3);
+
+  padding: var(--jc-space-5);
+
+  background: var(--jc-color-paper);
+
+  border: 1px solid var(--jc-color-border);
+  border-radius: var(--jc-radius-lg);
+}
+
+.jc-dashboard-stat-value {
+  color: var(--jc-color-text-primary);
+
+  font-size: var(--jc-font-size-2xl);
+  font-weight: var(--jc-font-weight-bold);
+
+  font-variant-numeric: tabular-nums;
+}
+
+.jc-dashboard-stat-label {
+  color: var(--jc-color-text-secondary);
+
+  font-size: var(--jc-font-size-sm);
+}
+
+.jc-project-grid {
+  display: grid;
+
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+
+  gap: var(--jc-space-4);
+}
+
+.jc-project-thumbnail {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  aspect-ratio: 16 / 10;
+
+  overflow: hidden;
+
+  background: var(--jc-cad-viewport-background);
+
+  border-radius: var(--jc-radius-md);
+}
+
+.jc-project-thumbnail > img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+/* =========================================================
+   17. CAD WORKSPACE ROOT
+========================================================= */
+
+.jc-workspace {
+  --jc-active-left-panel-width: var(--jc-workspace-left-panel-width);
+
+  --jc-active-right-panel-width: var(--jc-workspace-right-panel-width);
+
+  --jc-active-bottom-panel-height: var(--jc-workspace-bottom-panel-height);
+
+  display: grid;
+
+  grid-template-columns:
+    var(--jc-active-left-panel-width)
+    minmax(0, 1fr)
+    var(--jc-active-right-panel-width);
+
+  grid-template-rows:
+    var(--jc-workspace-toolbar-height)
+    minmax(0, 1fr)
+    var(--jc-active-bottom-panel-height)
+    var(--jc-workspace-status-height);
+
+  grid-template-areas:
+    'toolbar toolbar toolbar'
+    'left viewport right'
+    'left bottom right'
+    'status status status';
+
+  position: relative;
+
+  width: 100%;
+  height: calc(100dvh - var(--jc-header-height) - var(--jc-footer-height));
+
+  min-width: 0;
+  min-height: 360px;
+
+  overflow: hidden;
+
+  background: var(--jc-color-background);
+
+  isolation: isolate;
+}
+
+.jc-workspace[data-fullscreen='true'] {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.jc-workspace[data-left-panel-collapsed='true'] {
+  --jc-active-left-panel-width: 0px;
+}
+
+.jc-workspace[data-right-panel-collapsed='true'] {
+  --jc-active-right-panel-width: 0px;
+}
+
+.jc-workspace[data-bottom-panel-collapsed='true'] {
+  --jc-active-bottom-panel-height: 0px;
+}
+
+.jc-workspace[data-left-panel-collapsed='true'] > .jc-workspace-left-panel,
+.jc-workspace[data-right-panel-collapsed='true'] > .jc-workspace-right-panel,
+.jc-workspace[data-bottom-panel-collapsed='true'] > .jc-workspace-bottom-panel {
+  display: none;
+}
+
+/* =========================================================
+   18. CAD WORKSPACE TOOLBAR
+========================================================= */
+
+.jc-workspace-toolbar {
+  grid-area: toolbar;
+
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  gap: var(--jc-space-2);
+
+  min-width: 0;
+
+  padding-inline: var(--jc-space-3);
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  background: var(--jc-color-paper);
+
+  border-block-end: 1px solid var(--jc-color-divider);
+
+  z-index: var(--jc-z-workspace-toolbar);
+}
+
+.jc-toolbar-group {
+  display: flex;
+  align-items: center;
+
+  flex: 0 0 auto;
+
+  gap: var(--jc-space-1);
+}
+
+.jc-toolbar-spacer {
+  flex: 1 1 auto;
+
+  min-width: var(--jc-space-2);
+}
+
+.jc-toolbar-separator {
+  flex-shrink: 0;
+
+  width: 1px;
+  height: 24px;
+
+  margin-inline: var(--jc-space-1);
+
+  background: var(--jc-color-divider);
+}
+
+/* =========================================================
+   19. CAD WORKSPACE PANELS
+========================================================= */
+
+.jc-workspace-left-panel,
+.jc-workspace-right-panel,
+.jc-workspace-bottom-panel {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+
+  background: var(--jc-color-paper);
+
+  z-index: var(--jc-z-workspace-panel);
+}
+
+.jc-workspace-left-panel {
+  grid-area: left;
+
+  border-inline-end: 1px solid var(--jc-color-divider);
+}
+
+.jc-workspace-right-panel {
+  grid-area: right;
+
+  border-inline-start: 1px solid var(--jc-color-divider);
+}
+
+.jc-workspace-bottom-panel {
+  grid-area: bottom;
+
+  border-block-start: 1px solid var(--jc-color-divider);
+}
+
+.jc-workspace-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-shrink: 0;
+
+  min-height: 40px;
+
+  gap: var(--jc-space-2);
+
+  padding-inline: var(--jc-space-3);
+
+  border-block-end: 1px solid var(--jc-color-divider);
+}
+
+.jc-workspace-panel-title {
+  min-width: 0;
+
+  color: var(--jc-color-text-primary);
+
+  font-size: var(--jc-font-size-sm);
+  font-weight: var(--jc-font-weight-semibold);
+}
+
+.jc-workspace-panel-content {
+  flex: 1 1 auto;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: auto;
+
+  overscroll-behavior: contain;
+}
+
+.jc-workspace-panel-footer {
+  flex-shrink: 0;
+
+  padding: var(--jc-space-2);
+
+  border-block-start: 1px solid var(--jc-color-divider);
+}
+
+.jc-workspace-panel-section {
+  padding: var(--jc-space-3);
+
+  border-block-end: 1px solid var(--jc-color-divider);
+}
+
+.jc-workspace-panel-section:last-child {
+  border-block-end: 0;
+}
+
+/* =========================================================
+   20. CAD TOOL BUTTONS
+
+   Intended for custom native controls only.
+   Material UI buttons retain their centralized overrides.
+========================================================= */
+
+.jc-cad-tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 36px;
+  height: 36px;
+
+  padding: var(--jc-space-1);
+
+  color: var(--jc-color-text-secondary);
+  background: transparent;
+
+  border: 1px solid transparent;
+  border-radius: var(--jc-radius-md);
+
+  font: inherit;
+
+  cursor: pointer;
+
+  transition:
+    background-color var(--jc-duration-shortest),
+    color var(--jc-duration-shortest),
+    border-color var(--jc-duration-shortest);
+}
+
+.jc-cad-tool-button[aria-pressed='true'],
+.jc-cad-tool-button[data-active='true'] {
+  color: var(--jc-color-primary-light);
+  background: var(--jc-color-selected);
+
+  border-color: var(--jc-color-primary);
+}
+
+@media (hover: hover) {
+  .jc-cad-tool-button:hover:not(:disabled) {
+    color: var(--jc-color-text-primary);
+    background: var(--jc-color-hover);
+  }
+}
+
+.jc-cad-tool-button:disabled,
+.jc-cad-tool-button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.jc-cad-tool-button > svg {
+  width: 20px;
+  height: 20px;
+
+  flex-shrink: 0;
+}
+
+.jc-cad-tool-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: var(--jc-space-2);
+
+  padding: var(--jc-space-2);
+}
+
+/* =========================================================
+   21. CAD VIEWPORT
+========================================================= */
+
+.jc-workspace-viewport {
+  grid-area: viewport;
+
+  position: relative;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+
+  background: var(--jc-cad-viewport-background);
+
+  isolation: isolate;
+}
+
+.jc-cad-viewport {
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+
+  background: linear-gradient(180deg, var(--jc-cad-viewport-top), var(--jc-cad-viewport-bottom));
+
+  isolation: isolate;
+}
+
+.jc-cad-canvas-container {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+
+  z-index: var(--jc-z-viewport);
+}
+
+.jc-cad-canvas-container canvas {
+  display: block;
+
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.jc-cad-canvas-container[data-interactive='true'] {
+  touch-action: none;
+
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.jc-cad-canvas-container[data-interactive='true'] canvas {
+  touch-action: none;
+}
+
+.jc-cad-viewport[data-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.jc-cad-viewport[data-rendering='true'] {
+  cursor: progress;
+}
+
+/* =========================================================
+   22. CAD VIEWPORT CURSORS
+========================================================= */
+
+.jc-cad-viewport[data-tool='select'] {
+  cursor: default;
+}
+
+.jc-cad-viewport[data-tool='pan'] {
+  cursor: grab;
+}
+
+.jc-cad-viewport[data-tool='pan'][data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.jc-cad-viewport[data-tool='rotate'] {
+  cursor: grab;
+}
+
+.jc-cad-viewport[data-tool='rotate'][data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.jc-cad-viewport[data-tool='move'] {
+  cursor: move;
+}
+
+.jc-cad-viewport[data-tool='zoom-in'] {
+  cursor: zoom-in;
+}
+
+.jc-cad-viewport[data-tool='zoom-out'] {
+  cursor: zoom-out;
+}
+
+.jc-cad-viewport[data-tool='measure'],
+.jc-cad-viewport[data-tool='line'],
+.jc-cad-viewport[data-tool='circle'],
+.jc-cad-viewport[data-tool='rectangle'],
+.jc-cad-viewport[data-tool='arc'],
+.jc-cad-viewport[data-tool='spline'],
+.jc-cad-viewport[data-tool='sketch'] {
+  cursor: crosshair;
+}
+
+/* =========================================================
+   23. VIEWPORT OVERLAYS
+========================================================= */
+
+.jc-viewport-overlay {
+  position: absolute;
+
+  inset: 0;
+
+  pointer-events: none;
+
+  z-index: var(--jc-z-viewport-overlay);
+}
+
+.jc-viewport-overlay-interactive {
+  pointer-events: auto;
+}
+
+.jc-viewport-top-left {
+  position: absolute;
+
+  inset-block-start: var(--jc-cad-overlay-padding);
+  inset-inline-start: var(--jc-cad-overlay-padding);
+}
+
+.jc-viewport-top-right {
+  position: absolute;
+
+  inset-block-start: var(--jc-cad-overlay-padding);
+  inset-inline-end: var(--jc-cad-overlay-padding);
+}
+
+.jc-viewport-bottom-left {
+  position: absolute;
+
+  inset-block-end: var(--jc-cad-overlay-padding);
+  inset-inline-start: var(--jc-cad-overlay-padding);
+}
+
+.jc-viewport-bottom-right {
+  position: absolute;
+
+  inset-block-end: var(--jc-cad-overlay-padding);
+  inset-inline-end: var(--jc-cad-overlay-padding);
+}
+
+.jc-viewport-floating-panel {
+  display: flex;
+  align-items: center;
+
+  gap: var(--jc-space-2);
+
+  max-width: 100%;
+
+  padding: var(--jc-space-2);
+
+  color: var(--jc-color-text-primary);
+  background: var(--jc-color-paper);
+
+  border: 1px solid var(--jc-color-border);
+  border-radius: var(--jc-radius-md);
+
+  box-shadow: var(--jc-shadow-sm);
+
+  pointer-events: auto;
+}
+
+.jc-viewport-label {
+  display: inline-flex;
+  align-items: center;
+
+  gap: var(--jc-space-1);
+
+  padding: var(--jc-space-1) var(--jc-space-2);
+
+  color: var(--jc-color-text-primary);
+  background: var(--jc-color-paper);
+
+  border: 1px solid var(--jc-color-border);
+  border-radius: var(--jc-radius-sm);
+
+  font-family: var(--jc-font-family-mono);
+  font-size: var(--jc-font-size-xs);
+
+  white-space: nowrap;
+}
+
+.jc-viewport-view-cube {
+  position: relative;
+
+  width: 88px;
+  height: 88px;
+
+  pointer-events: auto;
+}
+
+.jc-viewport-axis-indicator {
+  position: relative;
+
+  width: 72px;
+  height: 72px;
+}
+
+/* =========================================================
+   24. CAD GRID PLACEHOLDER
+
+   Only for non-WebGL preview surfaces.
+   The actual CAD grid must be rendered in world-space
+   coordinates by Three.js using the canonical XY plane.
+========================================================= */
+
+.jc-cad-grid-placeholder {
+  position: absolute;
+
+  inset: 0;
+
+  background-image:
+    linear-gradient(to right, var(--jc-cad-grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--jc-cad-grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--jc-cad-grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--jc-cad-grid-minor) 1px, transparent 1px);
+
+  background-size:
+    var(--jc-cad-grid-major-size) var(--jc-cad-grid-major-size),
+    var(--jc-cad-grid-major-size) var(--jc-cad-grid-major-size),
+    var(--jc-cad-grid-minor-size) var(--jc-cad-grid-minor-size),
+    var(--jc-cad-grid-minor-size) var(--jc-cad-grid-minor-size);
+
+  background-position: center;
+
+  opacity: 0.45;
+
+  pointer-events: none;
+}
+
+/* =========================================================
+   25. XYZ AXIS UTILITIES
+========================================================= */
+
+.jc-axis-x {
+  --jc-current-axis-color: var(--jc-cad-axis-x);
+
+  color: var(--jc-current-axis-color);
+}
+
+.jc-axis-y {
+  --jc-current-axis-color: var(--jc-cad-axis-y);
+
+  color: var(--jc-current-axis-color);
+}
+
+.jc-axis-z {
+  --jc-current-axis-color: var(--jc-cad-axis-z);
+
+  color: var(--jc-current-axis-color);
+}
+
+.jc-axis-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 20px;
+  min-height: 20px;
+
+  font-family: var(--jc-font-family-mono);
+  font-size: var(--jc-font-size-sm);
+  font-weight: var(--jc-font-weight-bold);
+}
+
+.jc-axis-marker {
+  display: inline-block;
+
+  width: 8px;
+  height: 8px;
+
+  background: var(--jc-current-axis-color, var(--jc-color-text-secondary));
+
+  border-radius: var(--jc-radius-round);
+}
+
+.jc-axis-line {
+  background: var(--jc-current-axis-color, var(--jc-color-text-secondary));
+}
+
+/* =========================================================
+   26. CAD SELECTION AND SNAP INDICATORS
+========================================================= */
+
+.jc-selection-marquee {
+  position: absolute;
+
+  background: var(--jc-cad-selection-fill);
+
+  border: 1px solid var(--jc-cad-selection-border);
+
+  pointer-events: none;
+
+  z-index: var(--jc-z-viewport-overlay);
+}
+
+.jc-selection-marquee[data-selection-mode='crossing'] {
+  border-style: dashed;
+}
+
+.jc-snap-indicator {
+  position: absolute;
+
+  width: 12px;
+  height: 12px;
+
+  border: 2px solid var(--jc-cad-snap-color);
+
+  transform: translate(-50%, -50%);
+
+  pointer-events: none;
+}
+
+.jc-snap-indicator[data-snap-type='center'] {
+  border-radius: var(--jc-radius-round);
+}
+
+.jc-snap-indicator[data-snap-type='midpoint'] {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.jc-measurement-label {
+  display: inline-flex;
+  align-items: center;
+
+  gap: var(--jc-space-1);
+
+  padding: var(--jc-space-1) var(--jc-space-2);
+
+  color: var(--jc-color-text-primary);
+  background: var(--jc-color-paper);
+
+  border: 1px solid var(--jc-cad-measurement-color);
+  border-radius: var(--jc-radius-sm);
+
+  font-family: var(--jc-font-family-mono);
+  font-size: var(--jc-font-size-sm);
+
+  font-variant-numeric: tabular-nums;
+
+  white-space: nowrap;
+}
+
+.jc-constraint-label {
+  color: var(--jc-cad-constraint-color);
+
+  font-family: var(--jc-font-family-mono);
+  font-size: var(--jc-font-size-xs);
+}
+
+/* =========================================================
+   27. CAD GEOMETRY STATE UTILITIES
+========================================================= */
+
+.jc-geometry-default {
+  color: var(--jc-cad-geometry-default);
+}
+
+.jc-geometry-selected {
+  color: var(--jc-cad-geometry-selected);
+}
+
+.jc-geometry-hover {
+  color: var(--jc-cad-geometry-hover);
+}
+
+.jc-geometry-invalid {
+  color: var(--jc-cad-geometry-invalid);
+}
+
+.jc-geometry-wireframe {
+  color: var(--jc-cad-geometry-wireframe);
+}
+
+.jc-geometry-preview {
+  color: var(--jc-cad-geometry-preview);
+}
+
+.jc-geometry-hidden {
+  color: var(--jc-cad-geometry-hidden);
+}
+
+.jc-geometry-state[data-state='selected'] {
+  background: var(--jc-color-selected);
+}
+
+.jc-geometry-state[data-state='invalid'] {
+  border-inline-start: 3px solid var(--jc-color-error);
+}
+
+.jc-geometry-state[data-state='hidden'] {
+  opacity: 0.6;
+}
+
+.jc-geometry-state[data-state='preview'] {
+  border-inline-start: 3px solid var(--jc-cad-geometry-preview);
+}
+
+/* =========================================================
+   28. OBJECT EXPLORER AND FEATURE TREE
+========================================================= */
+
+.jc-object-tree,
+.jc-feature-tree,
+.jc-layer-list {
+  min-width: 0;
+  min-height: 0;
+
+  overflow: auto;
+
+  padding: var(--jc-space-1);
+}
+
+.jc-tree-item {
+  display: flex;
+  align-items: center;
+
+  gap: var(--jc-space-2);
+
+  min-width: 0;
+  min-height: 32px;
+
+  padding: var(--jc-space-1) var(--jc-space-2);
+
+  border: 1px solid transparent;
+  border-radius: var(--jc-radius-sm);
+
+  color: var(--jc-color-text-primary);
+
+  font-size: var(--jc-font-size-sm);
+}
+
+.jc-tree-item[aria-selected='true'],
+.jc-tree-item[data-selected='true'] {
+  background: var(--jc-color-selected);
+
+  border-color: var(--jc-color-primary);
+}
+
+@media (hover: hover) {
+  .jc-tree-item:hover {
+    background: var(--jc-color-hover);
+  }
+
+  .jc-tree-item[aria-selected='true']:hover,
+  .jc-tree-item[data-selected='true']:hover {
+    background: var(--jc-color-selected);
+  }
+}
+
+.jc-tree-item[data-hidden='true'] {
+  color: var(--jc-color-text-secondary);
+}
+
+.jc-tree-item[data-locked='true'] {
+  cursor: default;
+}
+
+.jc-tree-item[data-invalid='true'] {
+  border-inline-start: 3px solid var(--jc-color-error);
+}
+
+.jc-tree-item-label {
+  flex: 1 1 auto;
+
+  min-width: 0;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jc-tree-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 20px;
+  height: 20px;
+
+  color: var(--jc-color-text-secondary);
+}
+
+.jc-tree-item-actions {
+  display: flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  gap: var(--jc-space-1);
+}
+
+.jc-tree-indent {
+  padding-inline-start: calc(var(--jc-tree-depth, 0) * 16px);
+}
+
+/* =========================================================
+   29. CAD PROPERTY EDITOR
+========================================================= */
+
+.jc-property-group {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--jc-space-3);
+
+  padding: var(--jc-space-3);
+
+  border-block-end: 1px solid var(--jc-color-divider);
+}
+
+.jc-property-group:last-child {
+  border-block-end: 0;
+}
+
+.jc-property-group-title {
+  color: var(--jc-color-text-primary);
+
+  font-size: var(--jc-font-size-sm);
+  font-weight: var(--jc-font-weight-semibold);
+}
+
+.jc-property-row {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1.25fr);
+
+  align-items: center;
+
+  gap: var(--jc-space-2);
+
+  min-width: 0;
+}
+
+.jc-property-label {
+  color: var(--jc-color-text-secondary);
+
+  font-size: var(--jc-font-size-sm);
+}
+
+.jc-property-value {
+  min-width: 0;
+
+  font-family: var(--jc-font-family-mono);
+  font-size: var(--jc-font-size-sm);
+
+  font-variant-numeric: tabular-nums;
+}
+
+.jc-property-unit {
+  color: var(--jc-color-text-secondary);
+
+  font-size: var(--jc-font-size-xs);
+}
+
+.jc-vector-fields {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: var(--jc-space-2);
+}
+
+.jc-vector-field {
+  min-width: 0;
+}
+
+.jc-vector-field[data-axis='x'] {
+  border-inline-start: 2px solid var(--jc-cad-axis-x);
+}
+
+.jc-vector-field[data-axis='y'] {
+  border-inline-start: 2px solid var(--jc-cad-axis-y);
+}
+
+.jc-vector-field[data-axis='z'] {
+  border-inline-start: 2px solid var(--jc-cad-axis-z);
+}
+
+/* =========================================================
+   30. RESIZABLE WORKSPACE PANELS
+
+   JavaScript owns pointer capture and actual resizing.
+========================================================= */
+
+.jc-resize-handle {
+  position: absolute;
+
+  background: transparent;
+
+  z-index: var(--jc-z-floating-control);
+
+  touch-action: none;
+}
+
+.jc-resize-handle[data-orientation='vertical'] {
+  inset-block: 0;
+  inset-inline-end: 0;
+
+  width: 6px;
+
+  cursor: col-resize;
+}
+
+.jc-resize-handle[data-orientation='horizontal'] {
+  inset-inline: 0;
+  inset-block-start: 0;
+
+  height: 6px;
+
+  cursor: row-resize;
+}
+
+.jc-resize-handle:hover,
+.jc-resize-handle[data-resizing='true'],
+.jc-resize-handle:focus-visible {
+  background: var(--jc-color-primary);
+}
+
+.jc-workspace[data-resizing='true'] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* =========================================================
+   31. CAD WORKSPACE STATUS BAR
+========================================================= */
+
+.jc-workspace-status-bar {
+  grid-area: status;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: var(--jc-space-3);
+
+  min-width: 0;
+
+  padding-inline: var(--jc-space-3);
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  background: var(--jc-color-paper);
+
+  border-block-start: 1px solid var(--jc-color-divider);
+
+  color: var(--jc-color-text-secondary);
+
+  font-family: var(--jc-font-family-mono);
+  font-size: var(--jc-font-size-xs);
+
+  font-variant-numeric: tabular-nums;
+
+  white-space: nowrap;
+}
+
+.jc-status-group {
+  display: flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  gap: var(--jc-space-3);
+}
+
+.jc-status-item {
+  display: inline-flex;
+  align-items: center;
+
+  gap: var(--jc-space-1);
+}
+
+.jc-coordinate-display {
+  display: inline-flex;
+  align-items: center;
+
+  gap: var(--jc-space-3);
+
+  font-variant-numeric: tabular-nums;
+}
+
+.jc-coordinate-value {
+  min-width: 52px;
+
+  color: var(--jc-color-text-primary);
+}
+
+/* =========================================================
+   32. COMMAND HISTORY
+========================================================= */
+
+.jc-command-history {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--jc-space-1);
+
+  min-height: 0;
+
+  padding: var(--jc-space-3);
+
+  overflow: auto;
+
+  font-family: var(--jc-font-family-mono);
+  font-size: var(--jc-font-size-sm);
+
+  line-height: var(--jc-line-height-relaxed);
+}
+
+.jc-command-entry {
+  display: flex;
+  align-items: flex-start;
+
+  gap: var(--jc-space-2);
+}
+
+.jc-command-timestamp {
+  flex-shrink: 0;
+
+  color: var(--jc-color-text-secondary);
+}
+
+.jc-command-message {
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.jc-command-entry[data-level='success'] {
+  color: var(--jc-color-success);
+}
+
+.jc-command-entry[data-level='warning'] {
+  color: var(--jc-color-warning);
+}
+
+.jc-command-entry[data-level='error'] {
+  color: var(--jc-color-error);
+}
+
+.jc-command-entry[data-level='info'] {
+  color: var(--jc-color-info);
+}
+
+/* =========================================================
+   33. STATUS INDICATORS
+========================================================= */
+
+.jc-status-indicator {
+  --jc-status-color: var(--jc-color-text-secondary);
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: var(--jc-space-2);
+
+  color: var(--jc-status-color);
+
+  font-size: var(--jc-font-size-sm);
+  font-weight: var(--jc-font-weight-medium);
+}
+
+.jc-status-indicator[data-status='active'],
+.jc-status-indicator[data-status='ready'],
+.jc-status-indicator[data-status='connected'],
+.jc-status-indicator[data-status='online'],
+.jc-status-indicator[data-status='saved'],
+.jc-status-indicator[data-status='passed'] {
+  --jc-status-color: var(--jc-color-success);
+}
+
+.jc-status-indicator[data-status='warning'],
+.jc-status-indicator[data-status='dirty'],
+.jc-status-indicator[data-status='pending'] {
+  --jc-status-color: var(--jc-color-warning);
+}
+
+.jc-status-indicator[data-status='failed'],
+.jc-status-indicator[data-status='error'],
+.jc-status-indicator[data-status='conflict'],
+.jc-status-indicator[data-status='disconnected'] {
+  --jc-status-color: var(--jc-color-error);
+}
+
+.jc-status-indicator[data-status='running'],
+.jc-status-indicator[data-status='saving'],
+.jc-status-indicator[data-status='initializing'] {
+  --jc-status-color: var(--jc-color-info);
+}
+
+.jc-status-indicator[data-status='inactive'],
+.jc-status-indicator[data-status='offline'],
+.jc-status-indicator[data-status='disabled'],
+.jc-status-indicator[data-status='unavailable'] {
+  --jc-status-color: var(--jc-color-text-secondary);
+}
+
+.jc-status-dot {
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  width: 8px;
+  height: 8px;
+
+  background: var(--jc-status-color, var(--jc-color-text-secondary));
+
+  border-radius: var(--jc-radius-round);
+}
+
+/* =========================================================
+   34. MANUFACTURING VALIDATION STATES
+========================================================= */
+
+.jc-validation-state {
+  --jc-validation-color: var(--jc-validation-pending);
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: var(--jc-space-2);
+
+  color: var(--jc-validation-color);
+}
+
+.jc-validation-state[data-status='pending'] {
+  --jc-validation-color: var(--jc-validation-pending);
+}
+
+.jc-validation-state[data-status='running'] {
+  --jc-validation-color: var(--jc-validation-running);
+}
+
+.jc-validation-state[data-status='passed'] {
+  --jc-validation-color: var(--jc-validation-passed);
+}
+
+.jc-validation-state[data-status='warning'] {
+  --jc-validation-color: var(--jc-validation-warning);
+}
+
+.jc-validation-state[data-status='failed'] {
+  --jc-validation-color: var(--jc-validation-failed);
+}
+
+.jc-validation-state[data-status='critical'] {
+  --jc-validation-color: var(--jc-validation-critical);
+}
+
+.jc-validation-state[data-status='unavailable'] {
+  --jc-validation-color: var(--jc-validation-unavailable);
+}
+
+.jc-validation-result {
+  padding: var(--jc-space-3);
+
+  background: var(--jc-color-paper);
+
+  border: 1px solid var(--jc-color-border);
+  border-inline-start: 3px solid var(--jc-validation-color, var(--jc-color-text-secondary));
+
+  border-radius: var(--jc-radius-md);
+}
+
+.jc-validation-result[data-severity='info'] {
+  --jc-validation-color: var(--jc-color-info);
+}
+
+.jc-validation-result[data-severity='warning'] {
+  --jc-validation-color: var(--jc-color-warning);
+}
+
+.jc-validation-result[data-severity='error'],
+.jc-validation-result[data-severity='critical'] {
+  --jc-validation-color: var(--jc-color-error);
+}
+
+/* =========================================================
+   35. JEWELLERY MATERIAL SWATCHES
+========================================================= */
+
+.jc-material-swatch {
+  --jc-material-color: var(--jc-cad-geometry-default);
+
+  position: relative;
+
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  width: 32px;
+  height: 32px;
+
+  background: var(--jc-material-color);
+
+  border: 1px solid var(--jc-color-border);
+  border-radius: var(--jc-radius-round);
+}
+
+.jc-material-swatch[data-material='yellow-gold'] {
+  --jc-material-color: var(--jc-metal-yellow-gold);
+}
+
+.jc-material-swatch[data-material='white-gold'] {
+  --jc-material-color: var(--jc-metal-white-gold);
+}
+
+.jc-material-swatch[data-material='rose-gold'] {
+  --jc-material-color: var(--jc-metal-rose-gold);
+}
+
+.jc-material-swatch[data-material='silver'] {
+  --jc-material-color: var(--jc-metal-silver);
+}
+
+.jc-material-swatch[data-material='platinum'] {
+  --jc-material-color: var(--jc-metal-platinum);
+}
+
+.jc-material-swatch[data-material='palladium'] {
+  --jc-material-color: var(--jc-metal-palladium);
+}
+
+.jc-material-swatch[data-material='copper'] {
+  --jc-material-color: var(--jc-metal-copper);
+}
+
+.jc-material-swatch[data-selected='true'] {
+  outline: 2px solid var(--jc-color-primary);
+  outline-offset: 3px;
+}
+
+.jc-material-swatch-metallic {
+  background:
+    linear-gradient(
+      135deg,
+      rgb(255 255 255 / 45%),
+      transparent 40%,
+      rgb(0 0 0 / 22%) 75%,
+      rgb(255 255 255 / 20%)
+    ),
+    var(--jc-material-color);
+}
+
+/* =========================================================
+   36. GEMSTONE PREVIEW SWATCHES
+========================================================= */
+
+.jc-gemstone-swatch {
+  --jc-gemstone-color: var(--jc-gemstone-diamond);
+
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  width: 32px;
+  height: 32px;
+
+  background:
+    conic-gradient(
+      from 45deg,
+      rgb(255 255 255 / 45%),
+      transparent,
+      rgb(0 0 0 / 18%),
+      rgb(255 255 255 / 30%),
+      transparent,
+      rgb(255 255 255 / 45%)
+    ),
+    var(--jc-gemstone-color);
+
+  border: 1px solid var(--jc-color-border);
+  border-radius: var(--jc-radius-round);
+}
+
+.jc-gemstone-swatch[data-gemstone='diamond'] {
+  --jc-gemstone-color: var(--jc-gemstone-diamond);
+}
+
+.jc-gemstone-swatch[data-gemstone='ruby'] {
+  --jc-gemstone-color: var(--jc-gemstone-ruby);
+}
+
+.jc-gemstone-swatch[data-gemstone='emerald'] {
+  --jc-gemstone-color: var(--jc-gemstone-emerald);
+}
+
+.jc-gemstone-swatch[data-gemstone='sapphire'] {
+  --jc-gemstone-color: var(--jc-gemstone-sapphire);
+}
+
+.jc-gemstone-swatch[data-gemstone='amethyst'] {
+  --jc-gemstone-color: var(--jc-gemstone-amethyst);
+}
+
+.jc-gemstone-swatch[data-gemstone='topaz'] {
+  --jc-gemstone-color: var(--jc-gemstone-topaz);
+}
+
+.jc-gemstone-swatch[data-gemstone='citrine'] {
+  --jc-gemstone-color: var(--jc-gemstone-citrine);
+}
+
+.jc-gemstone-swatch[data-gemstone='aquamarine'] {
+  --jc-gemstone-color: var(--jc-gemstone-aquamarine);
+}
+
+.jc-gemstone-swatch[data-gemstone='garnet'] {
+  --jc-gemstone-color: var(--jc-gemstone-garnet);
+}
+
+.jc-gemstone-swatch[data-gemstone='pearl'] {
+  --jc-gemstone-color: var(--jc-gemstone-pearl);
+}
+
+.jc-gemstone-swatch[data-shape='oval'] {
+  width: 26px;
+  height: 36px;
+}
+
+.jc-gemstone-swatch[data-shape='princess'] {
+  border-radius: var(--jc-radius-xs);
+}
+
+.jc-gemstone-swatch[data-shape='emerald'] {
+  width: 26px;
+  height: 36px;
+
+  border-radius: var(--jc-radius-sm);
+}
+
+.jc-gemstone-swatch[data-shape='cushion'] {
+  border-radius: 28%;
+}
+
+.jc-gemstone-swatch[data-selected='true'] {
+  outline: 2px solid var(--jc-color-primary);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   37. LOADING STATES
+========================================================= */
+
+.jc-loading-container {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 160px;
+}
+
+.jc-loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: var(--jc-space-4);
+
+  width: 100%;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  padding: var(--jc-space-6);
+
+  color: var(--jc-color-text-primary);
+  background: var(--jc-color-background);
+}
+
+.jc-loading-overlay {
+  position: absolute;
+
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: var(--jc-space-4);
+
+  background: var(--jc-color-overlay);
+
+  z-index: var(--jc-z-loading);
+}
+
+.jc-loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: var(--jc-space-3);
+
+  text-align: center;
+}
+
+.jc-spinner {
+  display: inline-block;
+
+  width: 32px;
+  height: 32px;
+
+  border: 3px solid var(--jc-color-border);
+  border-block-start-color: var(--jc-color-primary);
+
+  border-radius: var(--jc-radius-round);
+
+  animation: jc-spin 800ms linear infinite;
+}
+
+.jc-spinner-sm {
+  width: 16px;
+  height: 16px;
+
+  border-width: 2px;
+}
+
+.jc-spinner-lg {
+  width: 56px;
+  height: 56px;
+
+  border-width: 4px;
+}
+
+/* =========================================================
+   38. SKELETON PLACEHOLDERS
+========================================================= */
+
+.jc-skeleton {
+  position: relative;
+
+  display: block;
+
+  min-height: 12px;
+
+  overflow: hidden;
+
+  background: var(--jc-skeleton-base);
+
+  border-radius: var(--jc-radius-sm);
+}
+
+.jc-skeleton::after {
+  position: absolute;
+
+  inset: 0;
+
+  content: '';
+
+  background: linear-gradient(90deg, transparent, var(--jc-skeleton-highlight), transparent);
+
+  transform: translateX(-100%);
+
+  animation: jc-shimmer 1600ms ease-in-out infinite;
+}
+
+.jc-skeleton-text {
+  height: 14px;
+
+  margin-block-end: var(--jc-space-2);
+}
+
+.jc-skeleton-title {
+  width: 65%;
+  height: 24px;
+}
+
+.jc-skeleton-circle {
+  width: 40px;
+  height: 40px;
+
+  border-radius: var(--jc-radius-round);
+}
+
+.jc-skeleton-thumbnail {
+  width: 100%;
+
+  aspect-ratio: 16 / 10;
+
+  border-radius: var(--jc-radius-md);
+}
+
+/* =========================================================
+   39. EMPTY AND ERROR STATES
+========================================================= */
+
+.jc-empty-state,
+.jc-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: var(--jc-space-3);
+
+  min-height: 240px;
+
+  padding: var(--jc-space-8);
+
+  text-align: center;
+}
+
+.jc-empty-state-icon {
+  display: grid;
+  place-items: center;
+
+  width: 64px;
+  height: 64px;
+
+  color: var(--jc-color-text-secondary);
+  background: var(--jc-color-surface-raised);
+
+  border-radius: var(--jc-radius-xl);
+}
+
+.jc-error-state-icon {
+  color: var(--jc-color-error);
+}
+
+.jc-empty-state-title,
+.jc-error-state-title {
+  color: var(--jc-color-text-primary);
+
+  font-size: var(--jc-font-size-xl);
+  font-weight: var(--jc-font-weight-semibold);
+}
+
+.jc-empty-state-description,
+.jc-error-state-description {
+  max-width: 420px;
+
+  color: var(--jc-color-text-secondary);
+
+  font-size: var(--jc-font-size-md);
+
+  line-height: var(--jc-line-height-relaxed);
+}
+
+.jc-empty-state-actions,
+.jc-error-state-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-wrap: wrap;
+
+  gap: var(--jc-space-2);
+
+  margin-block-start: var(--jc-space-2);
+}
+
+/* =========================================================
+   40. PROGRESS INDICATORS
+========================================================= */
+
+.jc-progress-track {
+  position: relative;
+
+  width: 100%;
+  height: 6px;
+
+  overflow: hidden;
+
+  background: var(--jc-color-surface-sunken);
+
+  border-radius: var(--jc-radius-pill);
+}
+
+.jc-progress-fill {
+  width: clamp(0%, var(--jc-progress, 0%), 100%);
+  height: 100%;
+
+  background: var(--jc-color-primary);
+
+  border-radius: inherit;
+
+  transition: width var(--jc-duration-standard) var(--jc-easing-standard);
+}
+
+.jc-progress-fill[data-status='success'] {
+  background: var(--jc-color-success);
+}
+
+.jc-progress-fill[data-status='warning'] {
+  background: var(--jc-color-warning);
+}
+
+.jc-progress-fill[data-status='error'] {
+  background: var(--jc-color-error);
+}
+
+/* =========================================================
+   41. SCROLL AND OVERFLOW UTILITIES
+========================================================= */
+
+.jc-scroll-area {
+  min-width: 0;
+  min-height: 0;
+
+  overflow: auto;
+
+  overscroll-behavior: contain;
+}
+
+.jc-scroll-x {
+  min-width: 0;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.jc-scroll-y {
+  min-height: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.jc-overflow-hidden {
+  overflow: hidden;
+}
+
+.jc-overflow-visible {
+  overflow: visible;
+}
+
+.jc-scrollbar-stable {
+  scrollbar-gutter: stable;
+}
+
+.jc-scrollbar-hidden {
+  scrollbar-width: none;
+}
+
+.jc-scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+/* =========================================================
+   42. FLEXBOX UTILITIES
+========================================================= */
+
+.jc-flex {
+  display: flex;
+}
+
+.jc-inline-flex {
+  display: inline-flex;
+}
+
+.jc-flex-column {
+  flex-direction: column;
+}
+
+.jc-flex-row {
+  flex-direction: row;
+}
+
+.jc-flex-wrap {
+  flex-wrap: wrap;
+}
+
+.jc-flex-nowrap {
+  flex-wrap: nowrap;
+}
+
+.jc-flex-1 {
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.jc-flex-none {
+  flex: none;
+}
+
+.jc-flex-grow {
+  flex-grow: 1;
+}
+
+.jc-flex-shrink-0 {
+  flex-shrink: 0;
+}
+
+.jc-items-start {
+  align-items: flex-start;
+}
+
+.jc-items-center {
+  align-items: center;
+}
+
+.jc-items-end {
+  align-items: flex-end;
+}
+
+.jc-items-stretch {
+  align-items: stretch;
+}
+
+.jc-justify-start {
+  justify-content: flex-start;
+}
+
+.jc-justify-center {
+  justify-content: center;
+}
+
+.jc-justify-end {
+  justify-content: flex-end;
+}
+
+.jc-justify-between {
+  justify-content: space-between;
+}
+
+.jc-justify-around {
+  justify-content: space-around;
+}
+
+.jc-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================================================
+   43. GRID UTILITIES
+========================================================= */
+
+.jc-grid {
+  display: grid;
+}
+
+.jc-grid-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.jc-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.jc-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.jc-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.jc-grid-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.jc-grid-auto {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.jc-grid-span-full {
+  grid-column: 1 / -1;
+}
+
+.jc-place-center {
+  place-items: center;
+}
+
+/* =========================================================
+   44. SPACING UTILITIES
+========================================================= */
+
+.jc-gap-0 {
+  gap: var(--jc-space-0);
+}
+
+.jc-gap-1 {
+  gap: var(--jc-space-1);
+}
+
+.jc-gap-2 {
+  gap: var(--jc-space-2);
+}
+
+.jc-gap-3 {
+  gap: var(--jc-space-3);
+}
+
+.jc-gap-4 {
+  gap: var(--jc-space-4);
+}
+
+.jc-gap-5 {
+  gap: var(--jc-space-5);
+}
+
+.jc-gap-6 {
+  gap: var(--jc-space-6);
+}
+
+.jc-gap-8 {
+  gap: var(--jc-space-8);
+}
+
+.jc-p-0 {
+  padding: 0;
+}
+
+.jc-p-2 {
+  padding: var(--jc-space-2);
+}
+
+.jc-p-3 {
+  padding: var(--jc-space-3);
+}
+
+.jc-p-4 {
+  padding: var(--jc-space-4);
+}
+
+.jc-p-6 {
+  padding: var(--jc-space-6);
+}
+
+.jc-p-8 {
+  padding: var(--jc-space-8);
+}
+
+.jc-m-0 {
+  margin: 0;
+}
+
+.jc-mt-2 {
+  margin-block-start: var(--jc-space-2);
+}
+
+.jc-mt-4 {
+  margin-block-start: var(--jc-space-4);
+}
+
+.jc-mt-6 {
+  margin-block-start: var(--jc-space-6);
+}
+
+.jc-mb-2 {
+  margin-block-end: var(--jc-space-2);
+}
+
+.jc-mb-4 {
+  margin-block-end: var(--jc-space-4);
+}
+
+.jc-mb-6 {
+  margin-block-end: var(--jc-space-6);
+}
+
+.jc-mx-auto {
+  margin-inline: auto;
+}
+
+/* =========================================================
+   45. SIZING AND POSITION UTILITIES
+========================================================= */
+
+.jc-w-full {
+  width: 100%;
+}
+
+.jc-h-full {
+  height: 100%;
+}
+
+.jc-min-w-0 {
+  min-width: 0;
+}
+
+.jc-min-h-0 {
+  min-height: 0;
+}
+
+.jc-max-w-full {
+  max-width: 100%;
+}
+
+.jc-relative {
+  position: relative;
+}
+
+.jc-absolute {
+  position: absolute;
+}
+
+.jc-fixed {
+  position: fixed;
+}
+
+.jc-sticky {
+  position: sticky;
+}
+
+.jc-inset-0 {
+  inset: 0;
+}
+
+.jc-isolate {
+  isolation: isolate;
+}
+
+.jc-rounded-sm {
+  border-radius: var(--jc-radius-sm);
+}
+
+.jc-rounded-md {
+  border-radius: var(--jc-radius-md);
+}
+
+.jc-rounded-lg {
+  border-radius: var(--jc-radius-lg);
+}
+
+.jc-rounded-full {
+  border-radius: var(--jc-radius-pill);
+}
+
+.jc-border {
+  border: 1px solid var(--jc-color-border);
+}
+
+.jc-shadow-sm {
+  box-shadow: var(--jc-shadow-sm);
+}
+
+.jc-shadow-md {
+  box-shadow: var(--jc-shadow-md);
+}
+
+.jc-shadow-lg {
+  box-shadow: var(--jc-shadow-lg);
+}
+
+/* =========================================================
+   46. INTERACTION UTILITIES
+========================================================= */
+
+.jc-cursor-pointer {
+  cursor: pointer;
+}
+
+.jc-cursor-default {
+  cursor: default;
+}
+
+.jc-cursor-grab {
+  cursor: grab;
+}
+
+.jc-cursor-grabbing {
+  cursor: grabbing;
+}
+
+.jc-cursor-crosshair {
+  cursor: crosshair;
+}
+
+.jc-cursor-not-allowed {
+  cursor: not-allowed;
+}
+
+.jc-pointer-events-none {
+  pointer-events: none;
+}
+
+.jc-pointer-events-auto {
+  pointer-events: auto;
+}
+
+.jc-select-none {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.jc-select-text {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.jc-touch-manipulation {
+  touch-action: manipulation;
+}
+
+.jc-touch-target {
+  min-width: var(--jc-touch-target-size);
+  min-height: var(--jc-touch-target-size);
+}
+
+/* =========================================================
+   47. ACCESSIBILITY UTILITIES
+========================================================= */
+
+.jc-sr-only {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+
+  white-space: nowrap;
+
+  border: 0;
+}
+
+.jc-sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+
+  white-space: nowrap;
+
+  border: 0;
+}
+
+.jc-skip-link {
+  position: fixed;
+
+  inset-block-start: var(--jc-space-2);
+  inset-inline-start: var(--jc-space-2);
+
+  padding: var(--jc-space-3) var(--jc-space-4);
+
+  color: var(--jc-color-primary-contrast);
+  background: var(--jc-color-primary-dark);
+
+  border-radius: var(--jc-radius-md);
+
+  font-weight: var(--jc-font-weight-semibold);
+
+  transform: translateY(-200%);
+
+  z-index: calc(var(--jc-z-loading) + 1);
+}
+
+.jc-skip-link:focus,
+.jc-skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.jc-keyboard-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 20px;
+  min-height: 20px;
+
+  padding: 2px 5px;
+
+  color: var(--jc-color-text-secondary);
+  background: var(--jc-color-surface-raised);
+
+  border: 1px solid var(--jc-color-border);
+  border-radius: var(--jc-radius-sm);
+
+  font-family: var(--jc-font-family-mono);
+  font-size: var(--jc-font-size-xs);
+
+  white-space: nowrap;
+}
+
+/* =========================================================
+   48. SAFE AREA UTILITIES
+========================================================= */
+
+.jc-safe-area-top {
+  padding-block-start: var(--jc-safe-top);
+}
+
+.jc-safe-area-bottom {
+  padding-block-end: var(--jc-safe-bottom);
+}
+
+.jc-safe-area-inline {
+  padding-left: var(--jc-safe-left);
+  padding-right: var(--jc-safe-right);
+}
+
+/* =========================================================
+   49. PERFORMANCE-FRIENDLY ANIMATIONS
+========================================================= */
+
+@keyframes jc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes jc-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes jc-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes jc-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes jc-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes jc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes jc-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.jc-animate-fade-in {
+  animation: jc-fade-in var(--jc-duration-shorter) var(--jc-easing-enter) both;
+}
+
+.jc-animate-slide-up {
+  animation: jc-slide-up var(--jc-duration-standard) var(--jc-easing-enter) both;
+}
+
+.jc-animate-slide-down {
+  animation: jc-slide-down var(--jc-duration-standard) var(--jc-easing-enter) both;
+}
+
+.jc-animate-scale-in {
+  animation: jc-scale-in var(--jc-duration-shorter) var(--jc-easing-enter) both;
+}
+
+.jc-animate-pulse {
+  animation: jc-pulse 1800ms ease-in-out infinite;
+}
+
+.jc-transition-colors {
+  transition:
+    color var(--jc-duration-shortest),
+    background-color var(--jc-duration-shortest),
+    border-color var(--jc-duration-shortest);
+}
+
+.jc-transition-opacity {
+  transition: opacity var(--jc-duration-shorter) var(--jc-easing-standard);
+}
+
+.jc-transition-transform {
+  transition: transform var(--jc-duration-shorter) var(--jc-easing-standard);
+}
+
+/* =========================================================
+   50. HIGH CONTRAST MODE
+
+   ThemeContext.jsx owns data-high-contrast.
+   Material UI owns its component-level contrast palette.
+========================================================= */
+
+:root[data-high-contrast='true'] {
+  --jc-focus-ring-width: 3px;
+  --jc-focus-ring-offset: 3px;
+
+  --jc-color-border: var(--jc-color-text-secondary);
+  --jc-color-divider: var(--jc-color-text-secondary);
+
+  --jc-color-text-disabled: var(--jc-color-text-secondary);
+
+  --jc-cad-grid-major: var(--jc-color-text-secondary);
+  --jc-cad-grid-minor: var(--jc-color-border);
+}
+
+:root[data-theme='dark'][data-high-contrast='true'] {
+  --jc-color-text-primary: #ffffff;
+  --jc-color-text-secondary: #e5e7eb;
+
+  --jc-color-focus: #5eead4;
+
+  --jc-color-selected: rgb(45 212 191 / 25%);
+}
+
+:root[data-theme='light'][data-high-contrast='true'] {
+  --jc-color-text-primary: #000000;
+  --jc-color-text-secondary: #334155;
+
+  --jc-color-focus: #115e59;
+
+  --jc-color-selected: rgb(15 118 110 / 20%);
+}
+
+:root[data-high-contrast='true'] .jc-card,
+:root[data-high-contrast='true'] .jc-viewport-floating-panel,
+:root[data-high-contrast='true'] .jc-dashboard-stat-card {
+  border-width: 2px;
+}
+
+:root[data-high-contrast='true'] .jc-tree-item[aria-selected='true'],
+:root[data-high-contrast='true'] .jc-cad-tool-button[aria-pressed='true'] {
+  outline: 2px solid var(--jc-color-focus);
+  outline-offset: -2px;
+}
+
+:root[data-high-contrast='true'] .jc-geometry-hidden {
+  opacity: 1;
+}
+
+:root[data-high-contrast='true'] .jc-status-dot {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   51. SYSTEM HIGH CONTRAST FALLBACK
+========================================================= */
+
+@media (prefers-contrast: more) {
+  :root:not([data-high-contrast]) {
+    --jc-focus-ring-width: 3px;
+    --jc-color-border: var(--jc-color-text-secondary);
+    --jc-color-divider: var(--jc-color-text-secondary);
+  }
+}
+
+/* =========================================================
+   52. REDUCED MOTION
+
+   ThemeContext.jsx owns data-reduced-motion.
+   Preserve static loading indicators and status text.
+========================================================= */
+
+:root[data-reduced-motion='true'] {
+  --jc-duration-shortest: 0ms;
+  --jc-duration-shorter: 0ms;
+  --jc-duration-standard: 0ms;
+  --jc-duration-complex: 0ms;
+
+  scroll-behavior: auto;
+}
+
+:root[data-reduced-motion='true'] .jc-spinner,
+:root[data-reduced-motion='true'] .jc-skeleton::after,
+:root[data-reduced-motion='true'] .jc-animate-pulse,
+:root[data-reduced-motion='true'] .jc-animate-fade-in,
+:root[data-reduced-motion='true'] .jc-animate-slide-up,
+:root[data-reduced-motion='true'] .jc-animate-slide-down,
+:root[data-reduced-motion='true'] .jc-animate-scale-in {
+  animation: none;
+}
+
+:root[data-reduced-motion='true'] .jc-skeleton::after {
+  display: none;
+}
+
+:root[data-reduced-motion='true'] .jc-progress-fill,
+:root[data-reduced-motion='true'] .jc-card-interactive,
+:root[data-reduced-motion='true'] .jc-cad-tool-button,
+:root[data-reduced-motion='true'] .jc-transition-colors,
+:root[data-reduced-motion='true'] .jc-transition-opacity,
+:root[data-reduced-motion='true'] .jc-transition-transform {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --jc-duration-shortest: 0ms;
+    --jc-duration-shorter: 0ms;
+    --jc-duration-standard: 0ms;
+    --jc-duration-complex: 0ms;
+
+    scroll-behavior: auto;
+  }
+
+  .jc-spinner,
+  .jc-skeleton::after,
+  .jc-animate-pulse,
+  .jc-animate-fade-in,
+  .jc-animate-slide-up,
+  .jc-animate-slide-down,
+  .jc-animate-scale-in {
+    animation: none;
+  }
+
+  .jc-skeleton::after {
+    display: none;
+  }
+
+  .jc-progress-fill,
+  .jc-card-interactive,
+  .jc-cad-tool-button,
+  .jc-transition-colors,
+  .jc-transition-opacity,
+  .jc-transition-transform {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   53. FORCED COLORS ACCESSIBILITY
+========================================================= */
+
+@media (forced-colors: active) {
+  :root {
+    --jc-color-background: Canvas;
+    --jc-color-paper: Canvas;
+    --jc-color-surface: Canvas;
+    --jc-color-surface-raised: Canvas;
+    --jc-color-surface-sunken: Canvas;
+
+    --jc-color-text-primary: CanvasText;
+    --jc-color-text-secondary: CanvasText;
+    --jc-color-text-disabled: GrayText;
+
+    --jc-color-primary: Highlight;
+    --jc-color-primary-light: LinkText;
+    --jc-color-primary-contrast: HighlightText;
+
+    --jc-color-border: CanvasText;
+    --jc-color-divider: CanvasText;
+
+    --jc-color-focus: Highlight;
+    --jc-color-selected: Highlight;
+
+    --jc-color-success: CanvasText;
+    --jc-color-warning: CanvasText;
+    --jc-color-error: CanvasText;
+    --jc-color-info: CanvasText;
+
+    --jc-shadow-sm: none;
+    --jc-shadow-md: none;
+    --jc-shadow-lg: none;
+    --jc-shadow-xl: none;
+  }
+
+  .jc-card,
+  .jc-dashboard-stat-card,
+  .jc-viewport-floating-panel,
+  .jc-cad-tool-button {
+    border: 1px solid ButtonText;
+  }
+
+  .jc-tree-item[aria-selected='true'],
+  .jc-cad-tool-button[aria-pressed='true'] {
+    color: HighlightText;
+    background: Highlight;
+
+    border-color: Highlight;
+  }
+
+  .jc-cad-tool-button:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  .jc-selection-marquee {
+    background: transparent;
+    border: 2px dashed Highlight;
+  }
+
+  .jc-status-dot {
+    border: 1px solid CanvasText;
+  }
+
+  .jc-spinner {
+    border-color: GrayText;
+    border-block-start-color: Highlight;
+  }
+
+  .jc-material-swatch,
+  .jc-gemstone-swatch {
+    forced-color-adjust: none;
+
+    border-color: CanvasText;
+  }
+
+  .jc-skeleton::after {
+    display: none;
+  }
+}
+
+/* =========================================================
+   54. RESPONSIVE VISIBILITY UTILITIES
+========================================================= */
+
+.jc-hidden {
+  display: none !important;
+}
+
+.jc-mobile-only,
+.jc-tablet-only {
+  display: none;
+}
+
+.jc-desktop-only {
+  display: revert;
+}
+
+/* =========================================================
+   55. EXTRA LARGE DESKTOP
+
+   Material UI xl breakpoint: 1536px.
+========================================================= */
+
+@media (min-width: 1536px) {
+  .jc-page,
+  .jc-page-fluid {
+    padding: var(--jc-space-8);
+  }
+
+  .jc-project-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+
+  .jc-workspace {
+    --jc-cad-overlay-padding: 16px;
+  }
+}
+
+/* =========================================================
+   56. LARGE DESKTOP
+
+   Material UI lg breakpoint: 1200px.
+========================================================= */
+
+@media (max-width: 1199.98px) {
+  .jc-dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .jc-dashboard-content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jc-workspace {
+    --jc-active-right-panel-width: 280px;
+  }
+
+  .jc-grid-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* =========================================================
+   57. TABLET
+
+   Material UI md breakpoint: 900px.
+========================================================= */
+
+@media (max-width: 899.98px) {
+  :root {
+    --jc-header-height: var(--jc-mobile-header-height);
+  }
+
+  .jc-app-shell,
+  .jc-app-shell[data-sidebar-collapsed='true'] {
+    grid-template-columns: minmax(0, 1fr);
+
+    grid-template-areas:
+      'header'
+      'main'
+      'footer';
+  }
+
+  /*
+   * Responsive navigation should use the Material UI
+   * Drawer implementation in the application layout.
+   */
+
+  .jc-app-shell > .jc-app-sidebar {
+    display: none;
+  }
+
+  .jc-app-header {
+    padding-inline: var(--jc-space-4);
+  }
+
+  .jc-page,
+  .jc-page-fluid {
+    padding: var(--jc-space-4);
+  }
+
+  .jc-desktop-only {
+    display: none;
+  }
+
+  .jc-tablet-only {
+    display: revert;
+  }
+
+  .jc-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .jc-workspace {
+    --jc-active-left-panel-width: 56px;
+    --jc-active-right-panel-width: 0px;
+    --jc-active-bottom-panel-height: 0px;
+
+    min-height: 360px;
+  }
+
+  .jc-workspace-right-panel,
+  .jc-workspace-bottom-panel {
+    display: none;
+  }
+
+  .jc-workspace[data-right-panel-overlay='true'] > .jc-workspace-right-panel {
+    display: flex;
+
+    position: absolute;
+
+    inset-block-start: var(--jc-workspace-toolbar-height);
+    inset-block-end: var(--jc-workspace-status-height);
+    inset-inline-end: 0;
+
+    width: min(320px, 85%);
+
+    box-shadow: var(--jc-shadow-lg);
+  }
+
+  .jc-workspace[data-bottom-panel-overlay='true'] > .jc-workspace-bottom-panel {
+    display: flex;
+
+    position: absolute;
+
+    inset-inline: 0;
+    inset-block-end: var(--jc-workspace-status-height);
+
+    height: min(220px, 45%);
+
+    box-shadow: var(--jc-shadow-lg);
+  }
+}
+
+/* =========================================================
+   58. MOBILE
+
+   Material UI sm breakpoint: 600px.
+========================================================= */
+
+@media (max-width: 599.98px) {
+  :root {
+    --jc-space-6: 20px;
+    --jc-space-8: 24px;
+
+    --jc-workspace-toolbar-height: 44px;
+    --jc-workspace-status-height: 28px;
+
+    --jc-scrollbar-size: 5px;
+  }
+
+  .jc-mobile-only {
+    display: revert;
+  }
+
+  .jc-tablet-only,
+  .jc-desktop-only {
+    display: none;
+  }
+
+  .jc-page,
+  .jc-page-fluid {
+    padding: var(--jc-space-3);
+  }
+
+  .jc-page-header {
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: var(--jc-space-3);
+  }
+
+  .jc-page-title {
+    font-size: var(--jc-font-size-xl);
+  }
+
+  .jc-page-actions {
+    justify-content: flex-start;
+  }
+
+  .jc-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: var(--jc-space-3);
+  }
+
+  .jc-dashboard-stat-card {
+    min-height: 112px;
+
+    padding: var(--jc-space-4);
+  }
+
+  .jc-project-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jc-grid-2,
+  .jc-grid-3,
+  .jc-grid-4,
+  .jc-grid-6 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jc-card {
+    padding: var(--jc-space-4);
+  }
+
+  .jc-app-footer {
+    flex-wrap: wrap;
+
+    gap: var(--jc-space-1);
+
+    padding-block: var(--jc-space-2);
+  }
+
+  .jc-workspace {
+    --jc-active-left-panel-width: 0px;
+    --jc-active-right-panel-width: 0px;
+    --jc-active-bottom-panel-height: 0px;
+
+    --jc-cad-overlay-padding: 8px;
+  }
+
+  .jc-workspace-left-panel {
+    display: none;
+  }
+
+  .jc-workspace[data-left-panel-overlay='true'] > .jc-workspace-left-panel {
+    display: flex;
+
+    position: absolute;
+
+    inset-block-start: var(--jc-workspace-toolbar-height);
+    inset-block-end: var(--jc-workspace-status-height);
+    inset-inline-start: 0;
+
+    width: 56px;
+
+    box-shadow: var(--jc-shadow-md);
+  }
+
+  .jc-workspace-toolbar {
+    padding-inline: var(--jc-space-2);
+  }
+
+  .jc-cad-tool-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .jc-viewport-view-cube {
+    width: 64px;
+    height: 64px;
+  }
+
+  .jc-viewport-axis-indicator {
+    width: 56px;
+    height: 56px;
+  }
+
+  .jc-viewport-floating-panel {
+    gap: var(--jc-space-1);
+
+    padding: var(--jc-space-1);
+  }
+
+  .jc-workspace-status-bar {
+    padding-inline: var(--jc-space-2);
+
+    gap: var(--jc-space-2);
+  }
+
+  .jc-coordinate-display {
+    gap: var(--jc-space-2);
+  }
+
+  .jc-coordinate-value {
+    min-width: 40px;
+  }
+
+  .jc-property-row {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+  }
+
+  .jc-empty-state,
+  .jc-error-state {
+    padding: var(--jc-space-4);
+  }
+}
+
+/* =========================================================
+   59. TOUCH INPUT DEVICES
+========================================================= */
+
+@media (pointer: coarse) {
+  .jc-cad-tool-button {
+    min-width: var(--jc-touch-target-size);
+    min-height: var(--jc-touch-target-size);
+  }
+
+  .jc-tree-item {
+    min-height: 44px;
+  }
+
+  .jc-resize-handle[data-orientation='vertical'] {
+    width: 12px;
+  }
+
+  .jc-resize-handle[data-orientation='horizontal'] {
+    height: 12px;
+  }
+}
+
+/* =========================================================
+   60. SHORT LANDSCAPE VIEWPORTS
+========================================================= */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .jc-workspace {
+    min-height: 240px;
+  }
+
+  .jc-workspace[data-bottom-panel-overlay='true'] > .jc-workspace-bottom-panel {
+    height: 40%;
+  }
+
+  .jc-viewport-view-cube {
+    width: 56px;
+    height: 56px;
+  }
+
+  .jc-loading-screen {
+    padding: var(--jc-space-3);
+  }
+}
+
+/* =========================================================
+   61. PRINT STYLES
+
+   Intended for reports and explicitly prepared print
+   content. WebGL canvases are not manufacturing exports.
+========================================================= */
+
+@page {
+  size: auto;
+  margin: 12mm;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+
+    --jc-color-background: #ffffff;
+    --jc-color-paper: #ffffff;
+    --jc-color-surface: #ffffff;
+    --jc-color-surface-raised: #f3f4f6;
+    --jc-color-surface-sunken: #f3f4f6;
+
+    --jc-color-text-primary: #000000;
+    --jc-color-text-secondary: #374151;
+
+    --jc-color-border: #9ca3af;
+    --jc-color-divider: #d1d5db;
+
+    --jc-shadow-sm: none;
+    --jc-shadow-md: none;
+    --jc-shadow-lg: none;
+    --jc-shadow-xl: none;
+  }
+
+  html,
+  body,
+  #root {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+
+    overflow: visible;
+
+    color: #000000;
+    background: #ffffff;
+  }
+
+  .jc-no-print,
+  .jc-app-header,
+  .jc-app-sidebar,
+  .jc-app-footer,
+  .jc-page-actions,
+  .jc-workspace-toolbar,
+  .jc-workspace-left-panel,
+  .jc-workspace-right-panel,
+  .jc-workspace-bottom-panel,
+  .jc-workspace-status-bar,
+  .jc-workspace-viewport,
+  .jc-viewport-overlay,
+  .jc-loading-overlay,
+  .jc-loading-screen,
+  .jc-spinner,
+  .jc-skip-link,
+  .jc-resize-handle {
+    display: none !important;
+  }
+
+  .jc-app-shell,
+  .jc-app-main,
+  .jc-page,
+  .jc-page-fluid {
+    display: block;
+
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: visible;
+  }
+
+  .jc-print-content {
+    display: block;
+
+    color: #000000;
+    background: #ffffff;
+  }
+
+  .jc-print-only {
+    display: revert !important;
+  }
+
+  .jc-card,
+  .jc-dashboard-stat-card,
+  .jc-validation-result {
+    box-shadow: none;
+
+    break-inside: avoid;
+  }
+
+  .jc-print-avoid-break {
+    break-inside: avoid;
+  }
+
+  .jc-print-page-break {
+    break-before: page;
+  }
+
+  .jc-print-color {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .jc-scroll-area,
+  .jc-scroll-x,
+  .jc-scroll-y {
+    max-height: none;
+
+    overflow: visible;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  table {
+    width: 100%;
+
+    border-collapse: collapse;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  img {
+    max-width: 100%;
+  }
+}
+
+@media screen {
+  .jc-print-only {
+    display: none !important;
+  }
+}
+
+/* =========================================================
+   62. INTEGRATION CONTRACTS
+
+   1. Import this stylesheet exactly once from main.jsx.
+
+   2. ThemeContext.jsx controls:
+      - data-theme
+      - data-theme-mode
+      - data-color-scheme
+      - data-high-contrast
+      - data-reduced-motion
+      - data-forced-colors
+      - data-font-scale
+      - --jc-font-scale
+
+   3. Material UI theme/index.js remains responsible for:
+      - Component overrides.
+      - Material UI typography.
+      - Material UI responsive typography.
+      - Theme caching.
+      - Component-level accessibility styling.
+
+   4. No global .MuiButton-root, .MuiInputBase-root,
+      .MuiPaper-root or .MuiTypography-root overrides
+      are introduced.
+
+   5. CSS variables use Material UI palette variables
+      when available. The fallback tokens support themes
+      without Material UI CSS variable generation.
+
+   6. The exact custom palette variable names generated
+      by the existing theme/index.js must be verified
+      during browser integration.
+
+   7. Layout dimensions and breakpoint fallbacks follow
+      the existing application configuration. CSS cannot
+      directly import appConfig.js runtime values.
+
+   8. Responsive panel behavior is opt-in through the
+      documented data attributes. React components must
+      provide accessible controls for opening, closing
+      and resizing panels.
+
+   9. CSS does not create actual Three.js geometry,
+      coordinate axes, grids, selection calculations,
+      camera controls or measurement operations.
+
+   10. Three.js and React Three Fiber must consume the
+       centralized JavaScript CAD palette independently.
+
+   11. Metal and gemstone colors are visual previews.
+       They are not verified material densities, physical
+       rendering parameters or manufacturing specifications.
+
+   12. Validation colors must be accompanied by readable
+       status labels or icons. CSS does not perform or
+       certify manufacturing validation.
+
+   13. Reduced motion is supported for custom CSS
+       animations. JavaScript and WebGL animations must
+       consume the existing ThemeContext accessibility
+       preferences independently.
+
+   14. Font scaling is not applied globally to html because
+       Material UI already owns typography scaling.
+       Custom scalable text may use .jc-text-scalable.
+
+   15. Global utility classes use the jc- namespace to
+       minimize collisions with existing components.
+
+   16. Dark/light fallback colors, material swatches,
+       responsive overlay widths and custom layout styles
+       are selected foundation defaults.
+
+   17. This stylesheet has not been executed against the
+       local repository. Browser rendering, contrast
+       compliance, exact theme variable compatibility
+       and responsive layout behavior require verification.
+
+   18. All previous source files remain unchanged.
+========================================================= */

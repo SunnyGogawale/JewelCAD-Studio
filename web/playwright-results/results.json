@@ -1,0 +1,2119 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/node_modules/.bin/playwright",
+      "test",
+      "tests/e2e/foundation.spec.js",
+      "--project=chromium",
+      "--list"
+    ],
+    "configFile": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/playwright.config.js",
+    "rootDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "application": "JewelCAD Studio",
+      "phase": "Phase 1",
+      "step": "1.8.5",
+      "configurationVersion": "1.0.0",
+      "environment": "local",
+      "serverMode": "development",
+      "baseURL": "http://127.0.0.1:5173/",
+      "browserProjects": [
+        "chromium",
+        "firefox",
+        "webkit",
+        "mobile-chrome",
+        "mobile-safari"
+      ],
+      "webgl2Policy": "optional",
+      "wasmPolicy": "optional",
+      "crossOriginIsolationPolicy": "optional",
+      "nativeKernelPolicy": "disabled",
+      "geometryInitializationTimeoutMs": 60000,
+      "nativeGeometryVerified": false,
+      "manufacturingCertified": false
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "browser": "chromium",
+          "deviceCategory": "desktop",
+          "emulatedDevice": "Desktop Chrome",
+          "softwareWebGL": false,
+          "serverMode": "development",
+          "webgl2Policy": "optional",
+          "wasmPolicy": "optional",
+          "crossOriginIsolationPolicy": "optional",
+          "nativeKernelPolicy": "disabled",
+          "geometryInitializationTimeoutMs": 60000,
+          "nativeGeometryVerified": false,
+          "manufacturingCertified": false
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web",
+        "testIgnore": [
+          "**/node_modules/**",
+          "**/dist/**",
+          "**/coverage/**",
+          "**/fixtures/**",
+          "**/test-results/**",
+          "**/playwright-report/**",
+          "**/playwright-results/**",
+          "**/*.test.js",
+          "**/*.test.jsx",
+          "**/*.unit.js",
+          "**/*.unit.jsx",
+          "**/*.integration.js",
+          "**/*.integration.jsx"
+        ],
+        "testMatch": [
+          "**/*.spec.js",
+          "**/*.spec.jsx",
+          "**/*.e2e.js",
+          "**/*.e2e.jsx"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "browser": "firefox",
+          "deviceCategory": "desktop",
+          "emulatedDevice": "Desktop Firefox",
+          "softwareWebGL": false,
+          "serverMode": "development",
+          "webgl2Policy": "optional",
+          "wasmPolicy": "optional",
+          "crossOriginIsolationPolicy": "optional",
+          "nativeKernelPolicy": "disabled",
+          "geometryInitializationTimeoutMs": 60000,
+          "nativeGeometryVerified": false,
+          "manufacturingCertified": false
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web",
+        "testIgnore": [
+          "**/node_modules/**",
+          "**/dist/**",
+          "**/coverage/**",
+          "**/fixtures/**",
+          "**/test-results/**",
+          "**/playwright-report/**",
+          "**/playwright-results/**",
+          "**/*.test.js",
+          "**/*.test.jsx",
+          "**/*.unit.js",
+          "**/*.unit.jsx",
+          "**/*.integration.js",
+          "**/*.integration.jsx"
+        ],
+        "testMatch": [
+          "**/*.spec.js",
+          "**/*.spec.jsx",
+          "**/*.e2e.js",
+          "**/*.e2e.jsx"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "browser": "webkit",
+          "deviceCategory": "desktop",
+          "emulatedDevice": "Desktop Safari",
+          "softwareWebGL": false,
+          "serverMode": "development",
+          "webgl2Policy": "optional",
+          "wasmPolicy": "optional",
+          "crossOriginIsolationPolicy": "optional",
+          "nativeKernelPolicy": "disabled",
+          "geometryInitializationTimeoutMs": 60000,
+          "nativeGeometryVerified": false,
+          "manufacturingCertified": false
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web",
+        "testIgnore": [
+          "**/node_modules/**",
+          "**/dist/**",
+          "**/coverage/**",
+          "**/fixtures/**",
+          "**/test-results/**",
+          "**/playwright-report/**",
+          "**/playwright-results/**",
+          "**/*.test.js",
+          "**/*.test.jsx",
+          "**/*.unit.js",
+          "**/*.unit.jsx",
+          "**/*.integration.js",
+          "**/*.integration.jsx"
+        ],
+        "testMatch": [
+          "**/*.spec.js",
+          "**/*.spec.jsx",
+          "**/*.e2e.js",
+          "**/*.e2e.jsx"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "browser": "chromium",
+          "deviceCategory": "mobile",
+          "emulatedDevice": "Pixel 7",
+          "softwareWebGL": false,
+          "serverMode": "development",
+          "webgl2Policy": "optional",
+          "wasmPolicy": "optional",
+          "crossOriginIsolationPolicy": "optional",
+          "nativeKernelPolicy": "disabled",
+          "geometryInitializationTimeoutMs": 60000,
+          "nativeGeometryVerified": false,
+          "manufacturingCertified": false
+        },
+        "id": "mobile-chrome",
+        "name": "mobile-chrome",
+        "testDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web",
+        "testIgnore": [
+          "**/node_modules/**",
+          "**/dist/**",
+          "**/coverage/**",
+          "**/fixtures/**",
+          "**/test-results/**",
+          "**/playwright-report/**",
+          "**/playwright-results/**",
+          "**/*.test.js",
+          "**/*.test.jsx",
+          "**/*.unit.js",
+          "**/*.unit.jsx",
+          "**/*.integration.js",
+          "**/*.integration.jsx"
+        ],
+        "testMatch": [
+          "**/*.spec.js",
+          "**/*.spec.jsx",
+          "**/*.e2e.js",
+          "**/*.e2e.jsx"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "browser": "webkit",
+          "deviceCategory": "mobile",
+          "emulatedDevice": "iPhone 13",
+          "softwareWebGL": false,
+          "serverMode": "development",
+          "webgl2Policy": "optional",
+          "wasmPolicy": "optional",
+          "crossOriginIsolationPolicy": "optional",
+          "nativeKernelPolicy": "disabled",
+          "geometryInitializationTimeoutMs": 60000,
+          "nativeGeometryVerified": false,
+          "manufacturingCertified": false
+        },
+        "id": "mobile-safari",
+        "name": "mobile-safari",
+        "testDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web",
+        "testIgnore": [
+          "**/node_modules/**",
+          "**/dist/**",
+          "**/coverage/**",
+          "**/fixtures/**",
+          "**/test-results/**",
+          "**/playwright-report/**",
+          "**/playwright-results/**",
+          "**/*.test.js",
+          "**/*.test.jsx",
+          "**/*.unit.js",
+          "**/*.unit.jsx",
+          "**/*.integration.js",
+          "**/*.integration.jsx"
+        ],
+        "testMatch": [
+          "**/*.spec.js",
+          "**/*.spec.jsx",
+          "**/*.e2e.js",
+          "**/*.e2e.jsx"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "browser": "chromium",
+          "deviceCategory": "desktop",
+          "emulatedDevice": "Desktop Chrome",
+          "softwareWebGL": false,
+          "serverMode": "development",
+          "webgl2Policy": "optional",
+          "wasmPolicy": "optional",
+          "crossOriginIsolationPolicy": "optional",
+          "nativeKernelPolicy": "disabled",
+          "geometryInitializationTimeoutMs": 60000,
+          "nativeGeometryVerified": false,
+          "manufacturingCertified": false
+        },
+        "name": "chromium",
+        "testDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web",
+        "snapshotDir": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web",
+        "testIgnore": [
+          "**/node_modules/**",
+          "**/dist/**",
+          "**/coverage/**",
+          "**/fixtures/**",
+          "**/test-results/**",
+          "**/playwright-report/**",
+          "**/playwright-results/**",
+          "**/*.test.js",
+          "**/*.test.jsx",
+          "**/*.unit.js",
+          "**/*.unit.jsx",
+          "**/*.integration.js",
+          "**/*.integration.jsx"
+        ],
+        "testMatch": [
+          "**/*.spec.js",
+          "**/*.spec.jsx",
+          "**/*.e2e.js",
+          "**/*.e2e.jsx"
+        ],
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://127.0.0.1:5173/",
+          "headless": true,
+          "locale": "en-IN",
+          "timezoneId": "Asia/Kolkata",
+          "colorScheme": "dark",
+          "reducedMotion": "reduce",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1440,
+            "height": 900
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "permissions": [],
+          "ignoreHTTPSErrors": false,
+          "bypassCSP": false,
+          "acceptDownloads": false,
+          "javaScriptEnabled": true,
+          "offline": false,
+          "serviceWorkers": "block",
+          "actionTimeout": 15000,
+          "navigationTimeout": 30000,
+          "testIdAttribute": "data-testid",
+          "screenshot": "only-on-failure",
+          "video": {
+            "mode": "retain-on-failure",
+            "size": {
+              "width": 1280,
+              "height": 720
+            }
+          },
+          "trace": "retain-on-failure",
+          "storageState": {
+            "cookies": [],
+            "origins": []
+          },
+          "launchOptions": {
+            "slowMo": 0,
+            "args": []
+          },
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "defaultBrowserType": "chromium",
+          "browserName": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/playwright-report",
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/playwright-results/results.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/playwright-results/junit.xml",
+          "includeProjectInTestName": true,
+          "stripANSIControlSequences": true
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "none",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 4,
+    "webServer": {
+      "command": "npm run dev -- --host 127.0.0.1 --port 5173 --strictPort --base /",
+      "cwd": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web",
+      "url": "http://127.0.0.1:5173/",
+      "timeout": 120000,
+      "reuseExistingServer": true,
+      "env": {
+        "npm_package_engines_npm": ">=10.0.0",
+        "USE_TGREP": "false",
+        "COPILOT_HOME": "/Users/sunnygogawale/.copilot",
+        "NODE": "/usr/local/bin/node",
+        "INIT_CWD": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT",
+        "ANDROID_HOME": "/Users/sunnygogawale/Library/Android/sdk",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "SHELL": "/bin/zsh",
+        "GIT_CONFIG_VALUE_2": "false",
+        "TMPDIR": "/var/folders/gy/wrx0c9312g15rrdq4bx2dqww0000gn/T/",
+        "npm_config_global_prefix": "/usr/local",
+        "COPILOT_AGENT_SESSION_ID": "c438015e-f2c0-4479-b282-f27b037dc8ed",
+        "GIT_CONFIG_VALUE_0": "explicit",
+        "ANDROID_SDK_ROOT": "/Users/sunnygogawale/Library/Android/sdk",
+        "GIT_CONFIG_VALUE_1": "never",
+        "MallocNanoZone": "0",
+        "RUBBER_DUCK_AGENT": "true",
+        "COLOR": "0",
+        "npm_config_noproxy": "",
+        "npm_config_local_prefix": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT",
+        "AI_AGENT": "github_copilot_vscode_agent",
+        "GIT_TERMINAL_PROMPT": "0",
+        "USER": "sunnygogawale",
+        "COMMAND_MODE": "unix2003",
+        "npm_config_globalconfig": "/usr/local/etc/npmrc",
+        "ANTHROPIC_ADVISOR": "false",
+        "SSH_AUTH_SOCK": "/var/run/com.apple.launchd.g0NqyJ9Rw9/Listeners",
+        "__CF_USER_TEXT_ENCODING": "0x1F5:0x0:0x0",
+        "npm_execpath": "/usr/local/lib/node_modules/npm/bin/npm-cli.js",
+        "AUTO_APPROVAL": "true",
+        "PATH": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/node_modules/.bin:/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/node_modules/.bin:/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/node_modules/.bin:/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/node_modules/.bin:/Users/sunnygogawale/Documents/Git/node_modules/.bin:/Users/sunnygogawale/Documents/node_modules/.bin:/Users/sunnygogawale/node_modules/.bin:/Users/node_modules/.bin:/node_modules/.bin:/usr/local/lib/node_modules/npm/node_modules/@npmcli/run-script/lib/node-gyp-bin:/Users/sunnygogawale/.local/bin:/Users/sunnygogawale/.antigravity/antigravity/bin:/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/opt/homebrew/bin:/Users/sunnygogawale/Library/Android/sdk/emulator:/Users/sunnygogawale/Library/Android/sdk/platform-tools:/Users/sunnygogawale/mongodb-macos-aarch64--8.2.3/bin:/Applications/Visual Studio Code.app/Contents/Resources/app/node_modules.asar.unpacked/@vscode/ripgrep-universal/bin/darwin-arm64",
+        "CLAUDE_CODE_DISABLE_PRECOMPACT_SKIP": "1",
+        "npm_package_json": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/package.json",
+        "_": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/node_modules/.bin/playwright",
+        "npm_config_userconfig": "/Users/sunnygogawale/.npmrc",
+        "npm_config_init_module": "/Users/sunnygogawale/.npm-init.js",
+        "GIT_CONFIG_KEY_0": "safe.bareRepository",
+        "__CFBundleIdentifier": "com.microsoft.VSCode",
+        "npm_command": "exec",
+        "GIT_CONFIG_KEY_1": "credential.interactive",
+        "PWD": "/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web",
+        "GIT_CONFIG_KEY_2": "core.fsmonitor",
+        "JAVA_HOME": "/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home",
+        "npm_lifecycle_event": "npx",
+        "EDITOR": "vi",
+        "npm_package_name": "jewelcad-studio",
+        "LANG": "C.UTF-8",
+        "GIT_CONFIG_COUNT": "3",
+        "COPILOT_RUNTIME_PROCESS_FILE_LOGGING": "1",
+        "npm_config_npm_version": "10.9.4",
+        "XPC_FLAGS": "0x0",
+        "npm_package_engines_node": ">=22.12.0 <23",
+        "MACH_PORT_RENDEZVOUS_PEER_VALDATION": "1",
+        "npm_config_node_gyp": "/usr/local/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js",
+        "GCM_INTERACTIVE": "Never",
+        "npm_package_version": "0.1.0",
+        "COPILOT_CLI_RUN_AS_NODE": "1",
+        "SSH_ASKPASS": "",
+        "XPC_SERVICE_NAME": "0",
+        "COPILOT_MCP_APPS": "true",
+        "HOME": "/Users/sunnygogawale",
+        "SHLVL": "2",
+        "npm_config_cache": "/Users/sunnygogawale/.npm",
+        "LOGNAME": "sunnygogawale",
+        "npm_lifecycle_script": "playwright",
+        "COPILOT_ENABLE_BUILTIN_GITHUB_MCP": "true",
+        "USE_BUILTIN_RIPGREP": "false",
+        "SKILL_CHAR_BUDGET": "30000",
+        "npm_config_user_agent": "npm/10.9.4 node/v22.21.0 darwin arm64 workspaces/true",
+        "GIT_ASKPASS": "",
+        "COPILOT_CLI": "1",
+        "OSLogRateLimit": "64",
+        "npm_node_execpath": "/usr/local/bin/node",
+        "npm_config_prefix": "/usr/local",
+        "BROWSER": "none",
+        "FORCE_COLOR": "0",
+        "VITE_APP_BASE_PATH": "/"
+      },
+      "stdout": "ignore",
+      "stderr": "pipe"
+    }
+  },
+  "suites": [
+    {
+      "title": "tests/e2e/foundation.spec.js",
+      "file": "tests/e2e/foundation.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Application bootstrap",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 889,
+          "column": 16,
+          "specs": [
+            {
+              "title": "mounts exactly one React application",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-1a2d9404f5cfefac07cc",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 890,
+              "column": 3
+            },
+            {
+              "title": "completes application initialization",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-7736d97efed4d53361e5",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 900,
+              "column": 3
+            },
+            {
+              "title": "removes the static bootstrap loader",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-6142bc19fe3b8c827d4b",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 910,
+              "column": 3
+            },
+            {
+              "title": "does not display a fatal bootstrap error",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-c83cce2bb9b8629deff1",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 916,
+              "column": 3
+            },
+            {
+              "title": "sets the application document title",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-ae035f394154965fd69c",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 922,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Dashboard foundation",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 933,
+          "column": 16,
+          "specs": [
+            {
+              "title": "renders the dashboard main content",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-3d95c69234abfdaa30c4",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 934,
+              "column": 3
+            },
+            {
+              "title": "renders a visible dashboard heading",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-69cc84d3d0be43a5a167",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 944,
+              "column": 3
+            },
+            {
+              "title": "does not expose a fatal application state",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-fb93544da34e5865bf66",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 956,
+              "column": 3
+            },
+            {
+              "title": "loads dashboard directly without prior navigation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-403e02c3c7c68061dcbb",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 964,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Application routing",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 975,
+          "column": 16,
+          "specs": [
+            {
+              "title": "redirects the root route to dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-884157f9d6710c03208f",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 976,
+              "column": 3
+            },
+            {
+              "title": "renders the explicit 404 route",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-95ba5bd3447a57cf3d1b",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 982,
+              "column": 3
+            },
+            {
+              "title": "handles an unknown application route",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-67945caaa328bec884da",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 992,
+              "column": 3
+            },
+            {
+              "title": "recovers from a 404 page to dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-2868d67d9015cc08e384",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1002,
+              "column": 3
+            },
+            {
+              "title": "does not navigate to an external origin during recovery",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-8a3f2946e3cb42e9e8e4",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1025,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Responsive application layout",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 1056,
+          "column": 16,
+          "specs": [
+            {
+              "title": "fits the configured browser viewport",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-a2417b3a2cceccefbcaf",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1057,
+              "column": 3
+            },
+            {
+              "title": "supports compact mobile 320x568",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-f500068e5268251306b2",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1116,
+              "column": 5
+            },
+            {
+              "title": "supports standard mobile 390x844",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-7fc8b53ee705a109620a",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1116,
+              "column": 5
+            },
+            {
+              "title": "supports tablet 768x1024",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-d02dacd68a2af8ec78a5",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1116,
+              "column": 5
+            },
+            {
+              "title": "supports small desktop 1024x768",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-47378e32682347938b9c",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1116,
+              "column": 5
+            },
+            {
+              "title": "supports standard desktop 1440x900",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-83b499b1700492b20664",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1116,
+              "column": 5
+            },
+            {
+              "title": "supports large desktop 1920x1080",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-c80f1195d978d649579b",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1116,
+              "column": 5
+            },
+            {
+              "title": "keeps the 404 page responsive",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-ab27adb126383ba7f121",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1139,
+              "column": 3
+            },
+            {
+              "title": "preserves application mounting after viewport resize",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-6d0afd0257f1b67a1b10",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1145,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Application appearance",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 1180,
+          "column": 16,
+          "specs": [
+            {
+              "title": "applies a valid centralized application theme",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-cc9a8d8afc4f5c4e3b1f",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1181,
+              "column": 3
+            },
+            {
+              "title": "supports browser light appearance preference",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-3977c74ab6b8c080cf7d",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1193,
+              "column": 5
+            },
+            {
+              "title": "supports browser dark appearance preference",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-e8a1d3f51e12799e98be",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1193,
+              "column": 5
+            },
+            {
+              "title": "responds correctly to system appearance changes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-e6aa41b511a3ac0053c6",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1222,
+              "column": 3
+            },
+            {
+              "title": "preserves application appearance after reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-fb25d6aec415e2470dba",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1244,
+              "column": 3
+            },
+            {
+              "title": "respects the reduced-motion browser preference",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-5e8717378576167cf8bf",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1262,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Application accessibility",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 1281,
+          "column": 16,
+          "specs": [
+            {
+              "title": "provides a document language",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-b04490415269250380af",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1282,
+              "column": 3
+            },
+            {
+              "title": "provides a unique main content landmark",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-a241e1c41bcbfaa5dc60",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1288,
+              "column": 3
+            },
+            {
+              "title": "provides visible page headings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-64e2d49f0a7e21b11c3d",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1296,
+              "column": 3
+            },
+            {
+              "title": "provides an accessible skip-to-content link",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-8a1d5ad64eb81bcf5360",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1302,
+              "column": 3
+            },
+            {
+              "title": "supports keyboard activation of the skip link",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-c87c3d98f18ba2142084",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1312,
+              "column": 3
+            },
+            {
+              "title": "supports keyboard focus navigation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-6696d2ed119bf2f0fc80",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1336,
+              "column": 3
+            },
+            {
+              "title": "provides accessible 404 recovery controls",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-b63c555bab941b1e0ea7",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1360,
+              "column": 3
+            },
+            {
+              "title": "does not contain duplicate document IDs",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-645ae422ce7b0dd57f97",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1383,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Browser application health",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 1415,
+          "column": 16,
+          "specs": [
+            {
+              "title": "loads dashboard without uncaught application errors",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-73f3e86f30fa8b17521e",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1416,
+              "column": 3
+            },
+            {
+              "title": "loads dashboard without browser console errors",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-57cdb55536aab8f28ad2",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1427,
+              "column": 3
+            },
+            {
+              "title": "loads required application resources successfully",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-79bddad3286533f7f7e5",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1438,
+              "column": 3
+            },
+            {
+              "title": "renders the 404 page without uncaught errors",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-1ac296273d46801f34a0",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1449,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Network resilience",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 1485,
+          "column": 16,
+          "specs": [
+            {
+              "title": "reports an online browser connection",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-08f5a66fda3ca9acc452",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1486,
+              "column": 3
+            },
+            {
+              "title": "detects offline browser state",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-a304a4668b1396365574",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1494,
+              "column": 3
+            },
+            {
+              "title": "recovers after reconnecting to the network",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-0006c0ac51bb6299c6e7",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1510,
+              "column": 3
+            },
+            {
+              "title": "preserves the current route during network interruption",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-36a8222b8329837e0830",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1533,
+              "column": 3
+            },
+            {
+              "title": "remains mounted after a controlled failed request",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-cb927caef9ad3e2f4975",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1558,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Application reload stability",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 1601,
+          "column": 16,
+          "specs": [
+            {
+              "title": "reloads dashboard successfully",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-8f27b1a1f295d990b48c",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1602,
+              "column": 3
+            },
+            {
+              "title": "does not create duplicate application roots after reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-47a66459a60f88c5202b",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1618,
+              "column": 3
+            },
+            {
+              "title": "preserves 404 handling after reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-6ee564e5c50f8c7bcc9e",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1639,
+              "column": 3
+            },
+            {
+              "title": "supports browser back and forward navigation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-d4864187ad1001109d3f",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1653,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Browser context isolation",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 1824,
+          "column": 16,
+          "specs": [
+            {
+              "title": "does not share localStorage between contexts",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-e873521977f02393a32c",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1825,
+              "column": 3
+            },
+            {
+              "title": "does not share sessionStorage between contexts",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-5accdd88adce28e4734b",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1864,
+              "column": 3
+            },
+            {
+              "title": "does not share cookies between contexts",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-ccd19f2ed256526d0c35",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1895,
+              "column": 3
+            },
+            {
+              "title": "does not share IndexedDB records between contexts",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-72f58aecf055216293de",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1934,
+              "column": 3
+            },
+            {
+              "title": "starts each test with isolated probe storage",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-0a91738e1951ebfd3b9b",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1961,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Browser permission isolation",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 1983,
+          "column": 16,
+          "specs": [
+            {
+              "title": "does not automatically grant sensitive permissions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-d4bc28286b8f0c25d0d2",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 1984,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "WebGL2 browser capabilities",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 2032,
+          "column": 16,
+          "specs": [
+            {
+              "title": "detects WebGL2 availability and enforces project policy",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-3797f7c7926a25aee8cd",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2033,
+              "column": 3
+            },
+            {
+              "title": "keeps the application mounted after a temporary WebGL2 probe",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-5a3dd4f83aaa0276645b",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2058,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "WebAssembly browser capabilities",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 2076,
+          "column": 16,
+          "specs": [
+            {
+              "title": "detects WebAssembly runtime availability",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-8cbeae536dc6f02d8bd6",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2077,
+              "column": 3
+            },
+            {
+              "title": "compiles and instantiates a minimal WASM module",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-fa992578ec385a2eafe4",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2109,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Browser Worker capabilities",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 2139,
+          "column": 16,
+          "specs": [
+            {
+              "title": "provides the dedicated Worker API",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-87011d79fae7ecc8ed06",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2140,
+              "column": 3
+            },
+            {
+              "title": "supports a real browser Worker message round-trip",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-ec37020928a07893d9b9",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2148,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Cross-origin isolation capabilities",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 2185,
+          "column": 16,
+          "specs": [
+            {
+              "title": "detects cross-origin isolation and enforces project policy",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-39ac0c89da2a5f8ee05f",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2186,
+              "column": 3
+            },
+            {
+              "title": "verifies shared memory prerequisites when isolation is required",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-2e1f9463119fcb5bf4fd",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2220,
+              "column": 3
+            },
+            {
+              "title": "reports isolation-related HTTP response headers",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-0ad4a7a31cf9a74b1c08",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2247,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Native CAD verification boundaries",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 2281,
+          "column": 16,
+          "specs": [
+            {
+              "title": "reports browser capabilities without claiming native CAD verification",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-af04e340641c6ea29b17",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2282,
+              "column": 3
+            },
+            {
+              "title": "enforces the native kernel verification policy",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-8245b4f607fe6d338f2c",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2309,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Production preview compatibility",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 2353,
+          "column": 16,
+          "specs": [
+            {
+              "title": "serves the application document successfully",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-20317fedbf6f315f96d8",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2354,
+              "column": 3
+            },
+            {
+              "title": "supports direct navigation to a client-side route",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-537b070002bdcf101e7f",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2380,
+              "column": 3
+            },
+            {
+              "title": "supports SPA fallback for unknown routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-c4f5809f134bc04e2ad1",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2386,
+              "column": 3
+            },
+            {
+              "title": "loads production preview without the Vite development client",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-244bdb464f1e0b52031f",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2396,
+              "column": 3
+            },
+            {
+              "title": "preserves application health after production route reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-db6c67c04ab5cb4cbd44",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2436,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Foundation regression",
+          "file": "tests/e2e/foundation.spec.js",
+          "line": 2463,
+          "column": 16,
+          "specs": [
+            {
+              "title": "completes the primary application navigation lifecycle",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "87a1a40c297d42cbbf18-f2f6f5e9c46ba78b80e8",
+              "file": "tests/e2e/foundation.spec.js",
+              "line": 2464,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-09T10:25:30.125Z",
+    "duration": 126.58300000000003,
+    "expected": 0,
+    "skipped": 73,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

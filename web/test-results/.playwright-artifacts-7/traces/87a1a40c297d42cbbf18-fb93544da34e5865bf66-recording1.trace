@@ -1,0 +1,1 @@
+{"version":10,"type":"context-options","origin":"library","browserName":"","playwrightVersion":"1.65.2","options":{},"platform":"darwin","wallTime":1796812135416,"monotonicTime":51461.963,"sdkLanguage":"javascript","title":"tests/e2e/foundation.spec.js:956 › Dashboard foundation › does not expose a fatal application state"}

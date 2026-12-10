@@ -489,6 +489,12 @@ export default defineConfig(({ command, mode }) => {
 
     clearScreen: false,
 
+    ssr: {
+      resolve: {
+        externalConditions: ['node', 'module-sync'],
+      },
+    },
+
     // --------------------------------------------------------
     // 08.2. React JSX configuration
     // --------------------------------------------------------

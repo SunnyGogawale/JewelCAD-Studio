@@ -1,3 +1,0 @@
-{"total": {"lines":{"total":4100,"covered":2357,"skipped":0,"pct":57.48},"statements":{"total":4100,"covered":2357,"skipped":0,"pct":57.48},"functions":{"total":283,"covered":83,"skipped":0,"pct":29.32},"branches":{"total":231,"covered":166,"skipped":0,"pct":71.86},"branchesTrue":{"total":0,"covered":0,"skipped":0,"pct":"Unknown"}}
-,"/Users/sunnygogawale/Documents/Git/JewelCAD-Studio/JewelCAD-Studio-UAT/web/src/workspaceStore/useWorkspaceStore.js": {"lines":{"total":4100,"covered":2357,"skipped":0,"pct":57.48},"functions":{"total":283,"covered":83,"skipped":0,"pct":29.32},"statements":{"total":4100,"covered":2357,"skipped":0,"pct":57.48},"branches":{"total":231,"covered":166,"skipped":0,"pct":71.86}}
-}

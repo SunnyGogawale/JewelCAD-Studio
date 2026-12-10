@@ -1070,8 +1070,8 @@ export function createBootstrapController({
   diagnosticLogger = logBootstrapDiagnostic,
 
   timers = {
-    setTimeout,
-    clearTimeout,
+    setTimeout: (callback, delay) => globalThis.setTimeout(callback, delay),
+    clearTimeout: (timerId) => globalThis.clearTimeout(timerId),
   },
 
   clock = () => Date.now(),

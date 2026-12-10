@@ -26,15 +26,14 @@ import {
 
 import {
   getTheme,
-  getSystemReducedMotion,
-  normalizeFontScale,
-  resolveReducedMotion,
   getThemeMetadata,
   getThemeCssVariables,
   getWorkspaceStyles,
   getApplicationStyles,
   getDashboardStyles,
 } from '../theme/index.js';
+
+import { normalizeFontScale } from '../theme/typography.js';
 
 import * as applicationStore from '../store/index.js';
 
@@ -235,6 +234,25 @@ export function getMediaQuerySnapshot(
   } catch {
     return fallback;
   }
+}
+
+export function getSystemReducedMotion(
+  browserWindow = typeof window !== 'undefined' ? window : undefined,
+) {
+  return getMediaQuerySnapshot(
+    THEME_REDUCED_MOTION_QUERY,
+    false,
+    browserWindow,
+  );
+}
+
+export function resolveReducedMotion(preference, systemReducedMotion = false) {
+  return (
+    preference === true ||
+    preference === "always" ||
+    preference === "reduce" ||
+    systemReducedMotion === true
+  );
 }
 
 /* =========================================================

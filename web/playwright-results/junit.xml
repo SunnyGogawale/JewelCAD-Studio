@@ -1,294 +1,3790 @@
-<testsuites id="" name="" tests="73" failures="0" skipped="73" errors="0" time="0.12658300000000003">
-<testsuite name="tests/e2e/foundation.spec.js" timestamp="2026-12-09T10:25:30.251Z" hostname="chromium" tests="73" failures="0" skipped="73" time="0" errors="0">
-<testcase name="[chromium] Application bootstrap › mounts exactly one React application" classname="tests/e2e/foundation.spec.js">
+<testsuites id="" name="" tests="900" failures="0" skipped="900" errors="0" time="0.07324599999999998">
+<testsuite name="tests/e2e/application-shell.spec.js" timestamp="2026-12-10T11:18:51.322Z" hostname="chromium" tests="180" failures="0" skipped="180" time="0" errors="0">
+<testcase name="[chromium] Application shell — initialization › loads the root route and redirects to Dashboard" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application bootstrap › completes application initialization" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — initialization › loads Dashboard directly" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application bootstrap › removes the static bootstrap loader" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — initialization › mounts the application successfully" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application bootstrap › does not display a fatal bootstrap error" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — initialization › renders a single Header and content container" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application bootstrap › sets the application document title" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — initialization › sets the application document title" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Dashboard foundation › renders the dashboard main content" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — initialization › removes the route loading indicator after initialization" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Dashboard foundation › renders a visible dashboard heading" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — initialization › renders the application brand" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Dashboard foundation › does not expose a fatal application state" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — desktop layout › renders desktop navigation" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Dashboard foundation › loads dashboard directly without prior navigation" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — desktop layout › renders the active Dashboard navigation item" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application routing › redirects the root route to dashboard" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — desktop layout › keeps the Header within the viewport" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application routing › renders the explicit 404 route" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — desktop layout › keeps the Sidebar within the viewport" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application routing › handles an unknown application route" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — desktop layout › keeps content within the viewport" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application routing › recovers from a 404 page to dashboard" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — desktop layout › does not introduce horizontal overflow" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application routing › does not navigate to an external origin during recovery" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — desktop layout › renders Sidebar and content without horizontal overlap" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Responsive application layout › fits the configured browser viewport" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar state › uses the centralized expanded Sidebar width" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Responsive application layout › supports compact mobile 320x568" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar state › collapses the Sidebar through Header controls" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Responsive application layout › supports standard mobile 390x844" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar state › expands a collapsed Sidebar" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Responsive application layout › supports tablet 768x1024" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar state › preserves Dashboard navigation when collapsed" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Responsive application layout › supports small desktop 1024x768" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar state › preserves the current route when collapsing" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Responsive application layout › supports standard desktop 1440x900" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar state › preserves the current route when expanding" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Responsive application layout › supports large desktop 1920x1080" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar state › increases available content width when collapsed" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Responsive application layout › keeps the 404 page responsive" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar state › does not introduce overflow after repeated toggling" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Responsive application layout › preserves application mounting after viewport resize" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar state › supports keyboard activation of the Sidebar toggle" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application appearance › applies a valid centralized application theme" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar persistence › stores the collapsed preference" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application appearance › supports browser light appearance preference" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar persistence › restores collapsed Sidebar after page reload" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application appearance › supports browser dark appearance preference" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar persistence › restores expanded Sidebar after page reload" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application appearance › responds correctly to system appearance changes" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar persistence › handles corrupted Sidebar preference safely" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application appearance › preserves application appearance after reload" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — Sidebar persistence › preserves desktop preference across mobile viewport changes" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application appearance › respects the reduced-motion browser preference" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — responsive viewport matrix › renders correctly at small mobile — 320px" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application accessibility › provides a document language" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — responsive viewport matrix › renders correctly at mobile — 390px" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application accessibility › provides a unique main content landmark" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — responsive viewport matrix › renders correctly at large mobile — 430px" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application accessibility › provides visible page headings" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — responsive viewport matrix › renders correctly at tablet — 768px" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application accessibility › provides an accessible skip-to-content link" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — responsive viewport matrix › renders correctly at desktop breakpoint below — 899px" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application accessibility › supports keyboard activation of the skip link" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — responsive viewport matrix › renders correctly at desktop breakpoint — 900px" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application accessibility › supports keyboard focus navigation" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — responsive viewport matrix › renders correctly at desktop — 1440px" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application accessibility › provides accessible 404 recovery controls" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — responsive viewport matrix › renders correctly at large desktop — 1920px" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application accessibility › does not contain duplicate document IDs" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — responsive viewport matrix › preserves application state during desktop-to-mobile resizing" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Browser application health › loads dashboard without uncaught application errors" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › does not display the desktop Sidebar" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Browser application health › loads dashboard without browser console errors" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › starts with the mobile drawer closed" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Browser application health › loads required application resources successfully" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › opens through the Header menu button" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Browser application health › renders the 404 page without uncaught errors" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › renders Dashboard inside the mobile navigation" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Network resilience › reports an online browser connection" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › renders a single visible drawer" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Network resilience › detects offline browser state" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › keeps drawer geometry within the viewport" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Network resilience › recovers after reconnecting to the network" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › closes through Escape" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Network resilience › preserves the current route during network interruption" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › closes through a backdrop click" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Network resilience › remains mounted after a controlled failed request" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › closes after selecting the registered Dashboard route" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application reload stability › reloads dashboard successfully" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › closes when switching to desktop mode" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application reload stability › does not create duplicate application roots after reload" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › does not reopen automatically after returning to mobile" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application reload stability › preserves 404 handling after reload" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › does not persist the open drawer after reload" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Application reload stability › supports browser back and forward navigation" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › does not introduce horizontal overflow when open" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Browser context isolation › does not share localStorage between contexts" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer › supports repeated opening and closing" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Browser context isolation › does not share sessionStorage between contexts" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer dimensions › keeps the drawer within a 320px viewport" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Browser context isolation › does not share cookies between contexts" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer dimensions › keeps the drawer within a 360px viewport" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Browser context isolation › does not share IndexedDB records between contexts" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer dimensions › keeps the drawer within a 390px viewport" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Browser context isolation › starts each test with isolated probe storage" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer dimensions › keeps the drawer within a 430px viewport" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Browser permission isolation › does not automatically grant sensitive permissions" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer dimensions › keeps the drawer within a 600px viewport" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] WebGL2 browser capabilities › detects WebGL2 availability and enforces project policy" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer dimensions › keeps the drawer within a 768px viewport" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] WebGL2 browser capabilities › keeps the application mounted after a temporary WebGL2 probe" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — MobileDrawer dimensions › keeps the drawer within a 899px viewport" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] WebAssembly browser capabilities › detects WebAssembly runtime availability" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — centralized theme › publishes centralized theme metadata" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] WebAssembly browser capabilities › compiles and instantiates a minimal WASM module" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — centralized theme › provides an accessible theme switcher" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Browser Worker capabilities › provides the dedicated Worker API" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — centralized theme › switches to light mode" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Browser Worker capabilities › supports a real browser Worker message round-trip" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — centralized theme › switches to dark mode" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Cross-origin isolation capabilities › detects cross-origin isolation and enforces project policy" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — centralized theme › updates actual application surface colors" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Cross-origin isolation capabilities › verifies shared memory prerequisites when isolation is required" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — centralized theme › preserves the current route during theme changes" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Cross-origin isolation capabilities › reports isolation-related HTTP response headers" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — centralized theme › preserves collapsed Sidebar during theme changes" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Native CAD verification boundaries › reports browser capabilities without claiming native CAD verification" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — centralized theme › does not introduce horizontal overflow in either theme" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Native CAD verification boundaries › enforces the native kernel verification policy" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — system theme › resolves system mode to light" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Production preview compatibility › serves the application document successfully" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — system theme › resolves system mode to dark" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Production preview compatibility › supports direct navigation to a client-side route" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — system theme › reacts to operating system color scheme changes" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Production preview compatibility › supports SPA fallback for unknown routes" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — system theme › does not override explicit light mode when system becomes dark" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Production preview compatibility › loads production preview without the Vite development client" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — system theme › does not override explicit dark mode when system becomes light" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Production preview compatibility › preserves application health after production route reload" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — theme persistence › restores light mode after reload" classname="tests/e2e/application-shell.spec.js">
 <skipped>
 </skipped>
 </testcase>
-<testcase name="[chromium] Foundation regression › completes the primary application navigation lifecycle" classname="tests/e2e/foundation.spec.js">
+<testcase name="[chromium] Application shell — theme persistence › restores dark mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — theme persistence › restores system mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — theme persistence › preserves theme preference during responsive layout changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — theme persistence › preserves theme and Sidebar preferences together" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — reduced motion › recognizes reduced-motion system preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — reduced motion › supports ordinary motion preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — reduced motion › reacts to runtime reduced-motion preference changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — reduced motion › keeps Sidebar controls functional with reduced motion" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — reduced motion › keeps MobileDrawer functional with reduced motion" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — global search › renders an accessible search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — global search › opens the global search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — global search › focuses the search input automatically" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — global search › finds the registered Dashboard route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — global search › supports case-insensitive searching" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — global search › supports partial Dashboard search terms" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — global search › does not return Dashboard for an unrelated query" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — global search › does not expose unavailable CAD workspace as a selectable result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — global search › navigates using a registered search result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — global search › closes search using Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — global search › restores focus to the search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — global search › does not change the current route when search is dismissed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard shortcuts › opens global search using Control+K" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard shortcuts › opens global search using Meta+K" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard shortcuts › does not open duplicate search dialogs" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard shortcuts › supports keyboard-only search dismissal" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard shortcuts › supports keyboard selection of Dashboard search result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — registered navigation › exposes only implemented desktop navigation routes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — registered navigation › exposes only implemented mobile navigation routes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — registered navigation › does not expose the 404 page as a Sidebar link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — registered navigation › does not navigate to external URLs through Sidebar items" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — registered navigation › maintains Dashboard active state after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — unavailable modules › does not expose upcoming desktop modules as active links" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — unavailable modules › does not expose upcoming mobile modules as active links" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — unavailable modules › prevents navigation through disabled Sidebar items" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — unavailable modules › does not treat unavailable modules as implemented search results" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — URL state › preserves Dashboard query parameters" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — URL state › preserves Dashboard hash fragments" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — URL state › preserves query parameters after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — URL state › keeps Dashboard active when query parameters are present" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — browser history › supports browser back navigation from the 404 route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — browser history › supports browser forward navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — browser history › preserves browser history during Sidebar toggles" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — browser history › preserves browser history during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — browser history › does not create history entries when opening or closing search" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — browser history › does not create history entries when opening or closing the mobile drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — 404 handling › renders the explicit 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — 404 handling › renders the wildcard 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — 404 handling › preserves the unknown URL" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — 404 handling › does not render the standard AppLayout on the 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — 404 handling › returns to Dashboard from the 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — 404 handling › renders the 404 page after direct browser refresh" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — 404 handling › renders the 404 page on mobile" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — 404 handling › preserves theme preference when returning from 404" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — Footer integration › preserves the standard Dashboard Footer visibility policy" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — Footer integration › does not introduce a duplicate Footer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — Footer integration › does not introduce a Footer on the standalone 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — Footer integration › preserves Footer visibility during responsive resizing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard accessibility › provides an accessible desktop Sidebar toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard accessibility › provides an accessible mobile navigation toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard accessibility › provides an accessible Dashboard navigation link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard accessibility › reaches the Sidebar toggle through Tab navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard accessibility › reaches Dashboard navigation through Tab" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard accessibility › activates Dashboard navigation through Enter" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard accessibility › opens the mobile drawer through keyboard activation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard accessibility › provides the minimum mobile menu touch target" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — keyboard accessibility › provides the minimum mobile Dashboard navigation touch target" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — skip navigation › provides a skip-to-content link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — skip navigation › makes skip navigation reachable through the keyboard" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — skip navigation › moves focus to application content" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — skip navigation › preserves the registered route when skipping navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — drawer focus management › moves focus into the opened drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — drawer focus management › keeps Tab focus within the open drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — drawer focus management › keeps reverse Tab focus within the open drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — drawer focus management › restores focus after closing with Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — drawer focus management › restores focus after backdrop dismissal" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — drawer focus management › does not leave focus inside a hidden drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — search focus management › moves focus directly to the search input" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — search focus management › keeps Tab focus inside the search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — search focus management › keeps reverse Tab focus inside the search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — search focus management › restores focus to the originating search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — touch interactions › opens and closes mobile navigation using touch" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — touch interactions › supports touch navigation in collapsed mobile layout" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — security regression › does not interpret HTML search input as executable markup" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — security regression › does not execute script-like search text" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — security regression › does not treat external URLs as registered search destinations" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — security regression › does not enable upcoming routes using localStorage metadata" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — security regression › does not create executable markup from URL query parameters" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — reload and recovery › reloads the Dashboard without runtime errors" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — reload and recovery › supports repeated page reloads" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — reload and recovery › does not preserve an open search dialog after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — reload and recovery › restores a usable application after visiting an unknown route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — lifecycle regression › does not accumulate visible application shells" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — lifecycle regression › does not accumulate search dialogs after repeated interactions" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — lifecycle regression › does not leave an active drawer after repeated breakpoint changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — cross-browser compatibility › runs successfully in a supported browser engine" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — cross-browser compatibility › supports desktop interactions across browser engines" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — cross-browser compatibility › supports mobile interactions across browser engines" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — final desktop regression › completes the desktop application shell workflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — final mobile regression › completes the mobile application shell workflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — pending production verification › renders the workspace Footer and live CAD status" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — pending production verification › verifies backend service connectivity indicators" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — pending production verification › verifies native CAD engine status" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — pending production verification › verifies native touch swipe gestures across browser engines" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — pending production verification › verifies full RTL application layout" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — pending production verification › verifies screen-reader route announcements" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — pending production verification › verifies complete WCAG accessibility compliance" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — pending production verification › verifies server-side authentication and authorization" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[chromium] Application shell — pending production verification › verifies production deployment under a custom router basename" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="tests/e2e/application-shell.spec.js" timestamp="2026-12-10T11:18:51.322Z" hostname="firefox" tests="180" failures="0" skipped="180" time="0" errors="0">
+<testcase name="[firefox] Application shell — initialization › loads the root route and redirects to Dashboard" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — initialization › loads Dashboard directly" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — initialization › mounts the application successfully" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — initialization › renders a single Header and content container" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — initialization › sets the application document title" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — initialization › removes the route loading indicator after initialization" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — initialization › renders the application brand" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — desktop layout › renders desktop navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — desktop layout › renders the active Dashboard navigation item" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — desktop layout › keeps the Header within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — desktop layout › keeps the Sidebar within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — desktop layout › keeps content within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — desktop layout › does not introduce horizontal overflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — desktop layout › renders Sidebar and content without horizontal overlap" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar state › uses the centralized expanded Sidebar width" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar state › collapses the Sidebar through Header controls" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar state › expands a collapsed Sidebar" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar state › preserves Dashboard navigation when collapsed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar state › preserves the current route when collapsing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar state › preserves the current route when expanding" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar state › increases available content width when collapsed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar state › does not introduce overflow after repeated toggling" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar state › supports keyboard activation of the Sidebar toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar persistence › stores the collapsed preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar persistence › restores collapsed Sidebar after page reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar persistence › restores expanded Sidebar after page reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar persistence › handles corrupted Sidebar preference safely" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Sidebar persistence › preserves desktop preference across mobile viewport changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — responsive viewport matrix › renders correctly at small mobile — 320px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — responsive viewport matrix › renders correctly at mobile — 390px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — responsive viewport matrix › renders correctly at large mobile — 430px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — responsive viewport matrix › renders correctly at tablet — 768px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — responsive viewport matrix › renders correctly at desktop breakpoint below — 899px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — responsive viewport matrix › renders correctly at desktop breakpoint — 900px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — responsive viewport matrix › renders correctly at desktop — 1440px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — responsive viewport matrix › renders correctly at large desktop — 1920px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — responsive viewport matrix › preserves application state during desktop-to-mobile resizing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › does not display the desktop Sidebar" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › starts with the mobile drawer closed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › opens through the Header menu button" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › renders Dashboard inside the mobile navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › renders a single visible drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › keeps drawer geometry within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › closes through Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › closes through a backdrop click" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › closes after selecting the registered Dashboard route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › closes when switching to desktop mode" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › does not reopen automatically after returning to mobile" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › does not persist the open drawer after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › does not introduce horizontal overflow when open" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer › supports repeated opening and closing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer dimensions › keeps the drawer within a 320px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer dimensions › keeps the drawer within a 360px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer dimensions › keeps the drawer within a 390px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer dimensions › keeps the drawer within a 430px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer dimensions › keeps the drawer within a 600px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer dimensions › keeps the drawer within a 768px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — MobileDrawer dimensions › keeps the drawer within a 899px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — centralized theme › publishes centralized theme metadata" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — centralized theme › provides an accessible theme switcher" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — centralized theme › switches to light mode" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — centralized theme › switches to dark mode" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — centralized theme › updates actual application surface colors" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — centralized theme › preserves the current route during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — centralized theme › preserves collapsed Sidebar during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — centralized theme › does not introduce horizontal overflow in either theme" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — system theme › resolves system mode to light" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — system theme › resolves system mode to dark" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — system theme › reacts to operating system color scheme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — system theme › does not override explicit light mode when system becomes dark" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — system theme › does not override explicit dark mode when system becomes light" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — theme persistence › restores light mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — theme persistence › restores dark mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — theme persistence › restores system mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — theme persistence › preserves theme preference during responsive layout changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — theme persistence › preserves theme and Sidebar preferences together" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — reduced motion › recognizes reduced-motion system preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — reduced motion › supports ordinary motion preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — reduced motion › reacts to runtime reduced-motion preference changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — reduced motion › keeps Sidebar controls functional with reduced motion" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — reduced motion › keeps MobileDrawer functional with reduced motion" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — global search › renders an accessible search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — global search › opens the global search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — global search › focuses the search input automatically" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — global search › finds the registered Dashboard route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — global search › supports case-insensitive searching" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — global search › supports partial Dashboard search terms" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — global search › does not return Dashboard for an unrelated query" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — global search › does not expose unavailable CAD workspace as a selectable result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — global search › navigates using a registered search result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — global search › closes search using Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — global search › restores focus to the search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — global search › does not change the current route when search is dismissed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard shortcuts › opens global search using Control+K" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard shortcuts › opens global search using Meta+K" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard shortcuts › does not open duplicate search dialogs" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard shortcuts › supports keyboard-only search dismissal" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard shortcuts › supports keyboard selection of Dashboard search result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — registered navigation › exposes only implemented desktop navigation routes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — registered navigation › exposes only implemented mobile navigation routes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — registered navigation › does not expose the 404 page as a Sidebar link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — registered navigation › does not navigate to external URLs through Sidebar items" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — registered navigation › maintains Dashboard active state after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — unavailable modules › does not expose upcoming desktop modules as active links" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — unavailable modules › does not expose upcoming mobile modules as active links" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — unavailable modules › prevents navigation through disabled Sidebar items" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — unavailable modules › does not treat unavailable modules as implemented search results" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — URL state › preserves Dashboard query parameters" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — URL state › preserves Dashboard hash fragments" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — URL state › preserves query parameters after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — URL state › keeps Dashboard active when query parameters are present" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — browser history › supports browser back navigation from the 404 route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — browser history › supports browser forward navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — browser history › preserves browser history during Sidebar toggles" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — browser history › preserves browser history during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — browser history › does not create history entries when opening or closing search" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — browser history › does not create history entries when opening or closing the mobile drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — 404 handling › renders the explicit 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — 404 handling › renders the wildcard 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — 404 handling › preserves the unknown URL" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — 404 handling › does not render the standard AppLayout on the 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — 404 handling › returns to Dashboard from the 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — 404 handling › renders the 404 page after direct browser refresh" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — 404 handling › renders the 404 page on mobile" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — 404 handling › preserves theme preference when returning from 404" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Footer integration › preserves the standard Dashboard Footer visibility policy" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Footer integration › does not introduce a duplicate Footer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Footer integration › does not introduce a Footer on the standalone 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — Footer integration › preserves Footer visibility during responsive resizing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard accessibility › provides an accessible desktop Sidebar toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard accessibility › provides an accessible mobile navigation toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard accessibility › provides an accessible Dashboard navigation link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard accessibility › reaches the Sidebar toggle through Tab navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard accessibility › reaches Dashboard navigation through Tab" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard accessibility › activates Dashboard navigation through Enter" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard accessibility › opens the mobile drawer through keyboard activation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard accessibility › provides the minimum mobile menu touch target" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — keyboard accessibility › provides the minimum mobile Dashboard navigation touch target" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — skip navigation › provides a skip-to-content link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — skip navigation › makes skip navigation reachable through the keyboard" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — skip navigation › moves focus to application content" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — skip navigation › preserves the registered route when skipping navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — drawer focus management › moves focus into the opened drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — drawer focus management › keeps Tab focus within the open drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — drawer focus management › keeps reverse Tab focus within the open drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — drawer focus management › restores focus after closing with Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — drawer focus management › restores focus after backdrop dismissal" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — drawer focus management › does not leave focus inside a hidden drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — search focus management › moves focus directly to the search input" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — search focus management › keeps Tab focus inside the search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — search focus management › keeps reverse Tab focus inside the search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — search focus management › restores focus to the originating search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — touch interactions › opens and closes mobile navigation using touch" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — touch interactions › supports touch navigation in collapsed mobile layout" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — security regression › does not interpret HTML search input as executable markup" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — security regression › does not execute script-like search text" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — security regression › does not treat external URLs as registered search destinations" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — security regression › does not enable upcoming routes using localStorage metadata" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — security regression › does not create executable markup from URL query parameters" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — reload and recovery › reloads the Dashboard without runtime errors" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — reload and recovery › supports repeated page reloads" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — reload and recovery › does not preserve an open search dialog after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — reload and recovery › restores a usable application after visiting an unknown route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — lifecycle regression › does not accumulate visible application shells" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — lifecycle regression › does not accumulate search dialogs after repeated interactions" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — lifecycle regression › does not leave an active drawer after repeated breakpoint changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — cross-browser compatibility › runs successfully in a supported browser engine" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — cross-browser compatibility › supports desktop interactions across browser engines" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — cross-browser compatibility › supports mobile interactions across browser engines" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — final desktop regression › completes the desktop application shell workflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — final mobile regression › completes the mobile application shell workflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — pending production verification › renders the workspace Footer and live CAD status" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — pending production verification › verifies backend service connectivity indicators" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — pending production verification › verifies native CAD engine status" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — pending production verification › verifies native touch swipe gestures across browser engines" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — pending production verification › verifies full RTL application layout" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — pending production verification › verifies screen-reader route announcements" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — pending production verification › verifies complete WCAG accessibility compliance" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — pending production verification › verifies server-side authentication and authorization" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[firefox] Application shell — pending production verification › verifies production deployment under a custom router basename" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="tests/e2e/application-shell.spec.js" timestamp="2026-12-10T11:18:51.322Z" hostname="webkit" tests="180" failures="0" skipped="180" time="0" errors="0">
+<testcase name="[webkit] Application shell — initialization › loads the root route and redirects to Dashboard" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — initialization › loads Dashboard directly" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — initialization › mounts the application successfully" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — initialization › renders a single Header and content container" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — initialization › sets the application document title" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — initialization › removes the route loading indicator after initialization" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — initialization › renders the application brand" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — desktop layout › renders desktop navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — desktop layout › renders the active Dashboard navigation item" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — desktop layout › keeps the Header within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — desktop layout › keeps the Sidebar within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — desktop layout › keeps content within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — desktop layout › does not introduce horizontal overflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — desktop layout › renders Sidebar and content without horizontal overlap" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar state › uses the centralized expanded Sidebar width" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar state › collapses the Sidebar through Header controls" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar state › expands a collapsed Sidebar" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar state › preserves Dashboard navigation when collapsed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar state › preserves the current route when collapsing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar state › preserves the current route when expanding" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar state › increases available content width when collapsed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar state › does not introduce overflow after repeated toggling" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar state › supports keyboard activation of the Sidebar toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar persistence › stores the collapsed preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar persistence › restores collapsed Sidebar after page reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar persistence › restores expanded Sidebar after page reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar persistence › handles corrupted Sidebar preference safely" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Sidebar persistence › preserves desktop preference across mobile viewport changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — responsive viewport matrix › renders correctly at small mobile — 320px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — responsive viewport matrix › renders correctly at mobile — 390px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — responsive viewport matrix › renders correctly at large mobile — 430px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — responsive viewport matrix › renders correctly at tablet — 768px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — responsive viewport matrix › renders correctly at desktop breakpoint below — 899px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — responsive viewport matrix › renders correctly at desktop breakpoint — 900px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — responsive viewport matrix › renders correctly at desktop — 1440px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — responsive viewport matrix › renders correctly at large desktop — 1920px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — responsive viewport matrix › preserves application state during desktop-to-mobile resizing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › does not display the desktop Sidebar" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › starts with the mobile drawer closed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › opens through the Header menu button" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › renders Dashboard inside the mobile navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › renders a single visible drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › keeps drawer geometry within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › closes through Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › closes through a backdrop click" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › closes after selecting the registered Dashboard route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › closes when switching to desktop mode" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › does not reopen automatically after returning to mobile" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › does not persist the open drawer after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › does not introduce horizontal overflow when open" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer › supports repeated opening and closing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer dimensions › keeps the drawer within a 320px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer dimensions › keeps the drawer within a 360px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer dimensions › keeps the drawer within a 390px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer dimensions › keeps the drawer within a 430px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer dimensions › keeps the drawer within a 600px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer dimensions › keeps the drawer within a 768px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — MobileDrawer dimensions › keeps the drawer within a 899px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — centralized theme › publishes centralized theme metadata" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — centralized theme › provides an accessible theme switcher" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — centralized theme › switches to light mode" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — centralized theme › switches to dark mode" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — centralized theme › updates actual application surface colors" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — centralized theme › preserves the current route during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — centralized theme › preserves collapsed Sidebar during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — centralized theme › does not introduce horizontal overflow in either theme" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — system theme › resolves system mode to light" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — system theme › resolves system mode to dark" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — system theme › reacts to operating system color scheme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — system theme › does not override explicit light mode when system becomes dark" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — system theme › does not override explicit dark mode when system becomes light" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — theme persistence › restores light mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — theme persistence › restores dark mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — theme persistence › restores system mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — theme persistence › preserves theme preference during responsive layout changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — theme persistence › preserves theme and Sidebar preferences together" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — reduced motion › recognizes reduced-motion system preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — reduced motion › supports ordinary motion preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — reduced motion › reacts to runtime reduced-motion preference changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — reduced motion › keeps Sidebar controls functional with reduced motion" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — reduced motion › keeps MobileDrawer functional with reduced motion" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — global search › renders an accessible search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — global search › opens the global search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — global search › focuses the search input automatically" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — global search › finds the registered Dashboard route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — global search › supports case-insensitive searching" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — global search › supports partial Dashboard search terms" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — global search › does not return Dashboard for an unrelated query" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — global search › does not expose unavailable CAD workspace as a selectable result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — global search › navigates using a registered search result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — global search › closes search using Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — global search › restores focus to the search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — global search › does not change the current route when search is dismissed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard shortcuts › opens global search using Control+K" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard shortcuts › opens global search using Meta+K" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard shortcuts › does not open duplicate search dialogs" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard shortcuts › supports keyboard-only search dismissal" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard shortcuts › supports keyboard selection of Dashboard search result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — registered navigation › exposes only implemented desktop navigation routes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — registered navigation › exposes only implemented mobile navigation routes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — registered navigation › does not expose the 404 page as a Sidebar link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — registered navigation › does not navigate to external URLs through Sidebar items" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — registered navigation › maintains Dashboard active state after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — unavailable modules › does not expose upcoming desktop modules as active links" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — unavailable modules › does not expose upcoming mobile modules as active links" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — unavailable modules › prevents navigation through disabled Sidebar items" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — unavailable modules › does not treat unavailable modules as implemented search results" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — URL state › preserves Dashboard query parameters" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — URL state › preserves Dashboard hash fragments" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — URL state › preserves query parameters after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — URL state › keeps Dashboard active when query parameters are present" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — browser history › supports browser back navigation from the 404 route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — browser history › supports browser forward navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — browser history › preserves browser history during Sidebar toggles" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — browser history › preserves browser history during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — browser history › does not create history entries when opening or closing search" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — browser history › does not create history entries when opening or closing the mobile drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — 404 handling › renders the explicit 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — 404 handling › renders the wildcard 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — 404 handling › preserves the unknown URL" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — 404 handling › does not render the standard AppLayout on the 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — 404 handling › returns to Dashboard from the 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — 404 handling › renders the 404 page after direct browser refresh" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — 404 handling › renders the 404 page on mobile" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — 404 handling › preserves theme preference when returning from 404" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Footer integration › preserves the standard Dashboard Footer visibility policy" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Footer integration › does not introduce a duplicate Footer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Footer integration › does not introduce a Footer on the standalone 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — Footer integration › preserves Footer visibility during responsive resizing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard accessibility › provides an accessible desktop Sidebar toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard accessibility › provides an accessible mobile navigation toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard accessibility › provides an accessible Dashboard navigation link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard accessibility › reaches the Sidebar toggle through Tab navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard accessibility › reaches Dashboard navigation through Tab" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard accessibility › activates Dashboard navigation through Enter" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard accessibility › opens the mobile drawer through keyboard activation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard accessibility › provides the minimum mobile menu touch target" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — keyboard accessibility › provides the minimum mobile Dashboard navigation touch target" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — skip navigation › provides a skip-to-content link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — skip navigation › makes skip navigation reachable through the keyboard" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — skip navigation › moves focus to application content" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — skip navigation › preserves the registered route when skipping navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — drawer focus management › moves focus into the opened drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — drawer focus management › keeps Tab focus within the open drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — drawer focus management › keeps reverse Tab focus within the open drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — drawer focus management › restores focus after closing with Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — drawer focus management › restores focus after backdrop dismissal" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — drawer focus management › does not leave focus inside a hidden drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — search focus management › moves focus directly to the search input" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — search focus management › keeps Tab focus inside the search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — search focus management › keeps reverse Tab focus inside the search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — search focus management › restores focus to the originating search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — touch interactions › opens and closes mobile navigation using touch" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — touch interactions › supports touch navigation in collapsed mobile layout" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — security regression › does not interpret HTML search input as executable markup" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — security regression › does not execute script-like search text" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — security regression › does not treat external URLs as registered search destinations" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — security regression › does not enable upcoming routes using localStorage metadata" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — security regression › does not create executable markup from URL query parameters" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — reload and recovery › reloads the Dashboard without runtime errors" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — reload and recovery › supports repeated page reloads" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — reload and recovery › does not preserve an open search dialog after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — reload and recovery › restores a usable application after visiting an unknown route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — lifecycle regression › does not accumulate visible application shells" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — lifecycle regression › does not accumulate search dialogs after repeated interactions" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — lifecycle regression › does not leave an active drawer after repeated breakpoint changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — cross-browser compatibility › runs successfully in a supported browser engine" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — cross-browser compatibility › supports desktop interactions across browser engines" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — cross-browser compatibility › supports mobile interactions across browser engines" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — final desktop regression › completes the desktop application shell workflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — final mobile regression › completes the mobile application shell workflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — pending production verification › renders the workspace Footer and live CAD status" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — pending production verification › verifies backend service connectivity indicators" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — pending production verification › verifies native CAD engine status" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — pending production verification › verifies native touch swipe gestures across browser engines" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — pending production verification › verifies full RTL application layout" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — pending production verification › verifies screen-reader route announcements" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — pending production verification › verifies complete WCAG accessibility compliance" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — pending production verification › verifies server-side authentication and authorization" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[webkit] Application shell — pending production verification › verifies production deployment under a custom router basename" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="tests/e2e/application-shell.spec.js" timestamp="2026-12-10T11:18:51.322Z" hostname="mobile-chrome" tests="180" failures="0" skipped="180" time="0" errors="0">
+<testcase name="[mobile-chrome] Application shell — initialization › loads the root route and redirects to Dashboard" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — initialization › loads Dashboard directly" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — initialization › mounts the application successfully" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — initialization › renders a single Header and content container" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — initialization › sets the application document title" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — initialization › removes the route loading indicator after initialization" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — initialization › renders the application brand" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — desktop layout › renders desktop navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — desktop layout › renders the active Dashboard navigation item" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — desktop layout › keeps the Header within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — desktop layout › keeps the Sidebar within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — desktop layout › keeps content within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — desktop layout › does not introduce horizontal overflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — desktop layout › renders Sidebar and content without horizontal overlap" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar state › uses the centralized expanded Sidebar width" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar state › collapses the Sidebar through Header controls" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar state › expands a collapsed Sidebar" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar state › preserves Dashboard navigation when collapsed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar state › preserves the current route when collapsing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar state › preserves the current route when expanding" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar state › increases available content width when collapsed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar state › does not introduce overflow after repeated toggling" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar state › supports keyboard activation of the Sidebar toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar persistence › stores the collapsed preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar persistence › restores collapsed Sidebar after page reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar persistence › restores expanded Sidebar after page reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar persistence › handles corrupted Sidebar preference safely" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Sidebar persistence › preserves desktop preference across mobile viewport changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — responsive viewport matrix › renders correctly at small mobile — 320px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — responsive viewport matrix › renders correctly at mobile — 390px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — responsive viewport matrix › renders correctly at large mobile — 430px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — responsive viewport matrix › renders correctly at tablet — 768px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — responsive viewport matrix › renders correctly at desktop breakpoint below — 899px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — responsive viewport matrix › renders correctly at desktop breakpoint — 900px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — responsive viewport matrix › renders correctly at desktop — 1440px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — responsive viewport matrix › renders correctly at large desktop — 1920px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — responsive viewport matrix › preserves application state during desktop-to-mobile resizing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › does not display the desktop Sidebar" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › starts with the mobile drawer closed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › opens through the Header menu button" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › renders Dashboard inside the mobile navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › renders a single visible drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › keeps drawer geometry within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › closes through Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › closes through a backdrop click" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › closes after selecting the registered Dashboard route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › closes when switching to desktop mode" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › does not reopen automatically after returning to mobile" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › does not persist the open drawer after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › does not introduce horizontal overflow when open" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer › supports repeated opening and closing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer dimensions › keeps the drawer within a 320px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer dimensions › keeps the drawer within a 360px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer dimensions › keeps the drawer within a 390px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer dimensions › keeps the drawer within a 430px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer dimensions › keeps the drawer within a 600px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer dimensions › keeps the drawer within a 768px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — MobileDrawer dimensions › keeps the drawer within a 899px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — centralized theme › publishes centralized theme metadata" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — centralized theme › provides an accessible theme switcher" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — centralized theme › switches to light mode" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — centralized theme › switches to dark mode" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — centralized theme › updates actual application surface colors" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — centralized theme › preserves the current route during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — centralized theme › preserves collapsed Sidebar during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — centralized theme › does not introduce horizontal overflow in either theme" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — system theme › resolves system mode to light" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — system theme › resolves system mode to dark" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — system theme › reacts to operating system color scheme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — system theme › does not override explicit light mode when system becomes dark" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — system theme › does not override explicit dark mode when system becomes light" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — theme persistence › restores light mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — theme persistence › restores dark mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — theme persistence › restores system mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — theme persistence › preserves theme preference during responsive layout changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — theme persistence › preserves theme and Sidebar preferences together" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — reduced motion › recognizes reduced-motion system preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — reduced motion › supports ordinary motion preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — reduced motion › reacts to runtime reduced-motion preference changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — reduced motion › keeps Sidebar controls functional with reduced motion" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — reduced motion › keeps MobileDrawer functional with reduced motion" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — global search › renders an accessible search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — global search › opens the global search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — global search › focuses the search input automatically" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — global search › finds the registered Dashboard route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — global search › supports case-insensitive searching" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — global search › supports partial Dashboard search terms" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — global search › does not return Dashboard for an unrelated query" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — global search › does not expose unavailable CAD workspace as a selectable result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — global search › navigates using a registered search result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — global search › closes search using Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — global search › restores focus to the search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — global search › does not change the current route when search is dismissed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard shortcuts › opens global search using Control+K" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard shortcuts › opens global search using Meta+K" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard shortcuts › does not open duplicate search dialogs" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard shortcuts › supports keyboard-only search dismissal" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard shortcuts › supports keyboard selection of Dashboard search result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — registered navigation › exposes only implemented desktop navigation routes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — registered navigation › exposes only implemented mobile navigation routes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — registered navigation › does not expose the 404 page as a Sidebar link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — registered navigation › does not navigate to external URLs through Sidebar items" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — registered navigation › maintains Dashboard active state after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — unavailable modules › does not expose upcoming desktop modules as active links" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — unavailable modules › does not expose upcoming mobile modules as active links" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — unavailable modules › prevents navigation through disabled Sidebar items" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — unavailable modules › does not treat unavailable modules as implemented search results" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — URL state › preserves Dashboard query parameters" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — URL state › preserves Dashboard hash fragments" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — URL state › preserves query parameters after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — URL state › keeps Dashboard active when query parameters are present" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — browser history › supports browser back navigation from the 404 route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — browser history › supports browser forward navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — browser history › preserves browser history during Sidebar toggles" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — browser history › preserves browser history during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — browser history › does not create history entries when opening or closing search" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — browser history › does not create history entries when opening or closing the mobile drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — 404 handling › renders the explicit 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — 404 handling › renders the wildcard 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — 404 handling › preserves the unknown URL" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — 404 handling › does not render the standard AppLayout on the 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — 404 handling › returns to Dashboard from the 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — 404 handling › renders the 404 page after direct browser refresh" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — 404 handling › renders the 404 page on mobile" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — 404 handling › preserves theme preference when returning from 404" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Footer integration › preserves the standard Dashboard Footer visibility policy" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Footer integration › does not introduce a duplicate Footer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Footer integration › does not introduce a Footer on the standalone 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — Footer integration › preserves Footer visibility during responsive resizing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard accessibility › provides an accessible desktop Sidebar toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard accessibility › provides an accessible mobile navigation toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard accessibility › provides an accessible Dashboard navigation link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard accessibility › reaches the Sidebar toggle through Tab navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard accessibility › reaches Dashboard navigation through Tab" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard accessibility › activates Dashboard navigation through Enter" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard accessibility › opens the mobile drawer through keyboard activation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard accessibility › provides the minimum mobile menu touch target" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — keyboard accessibility › provides the minimum mobile Dashboard navigation touch target" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — skip navigation › provides a skip-to-content link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — skip navigation › makes skip navigation reachable through the keyboard" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — skip navigation › moves focus to application content" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — skip navigation › preserves the registered route when skipping navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — drawer focus management › moves focus into the opened drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — drawer focus management › keeps Tab focus within the open drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — drawer focus management › keeps reverse Tab focus within the open drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — drawer focus management › restores focus after closing with Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — drawer focus management › restores focus after backdrop dismissal" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — drawer focus management › does not leave focus inside a hidden drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — search focus management › moves focus directly to the search input" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — search focus management › keeps Tab focus inside the search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — search focus management › keeps reverse Tab focus inside the search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — search focus management › restores focus to the originating search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — touch interactions › opens and closes mobile navigation using touch" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — touch interactions › supports touch navigation in collapsed mobile layout" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — security regression › does not interpret HTML search input as executable markup" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — security regression › does not execute script-like search text" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — security regression › does not treat external URLs as registered search destinations" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — security regression › does not enable upcoming routes using localStorage metadata" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — security regression › does not create executable markup from URL query parameters" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — reload and recovery › reloads the Dashboard without runtime errors" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — reload and recovery › supports repeated page reloads" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — reload and recovery › does not preserve an open search dialog after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — reload and recovery › restores a usable application after visiting an unknown route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — lifecycle regression › does not accumulate visible application shells" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — lifecycle regression › does not accumulate search dialogs after repeated interactions" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — lifecycle regression › does not leave an active drawer after repeated breakpoint changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — cross-browser compatibility › runs successfully in a supported browser engine" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — cross-browser compatibility › supports desktop interactions across browser engines" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — cross-browser compatibility › supports mobile interactions across browser engines" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — final desktop regression › completes the desktop application shell workflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — final mobile regression › completes the mobile application shell workflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — pending production verification › renders the workspace Footer and live CAD status" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — pending production verification › verifies backend service connectivity indicators" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — pending production verification › verifies native CAD engine status" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — pending production verification › verifies native touch swipe gestures across browser engines" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — pending production verification › verifies full RTL application layout" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — pending production verification › verifies screen-reader route announcements" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — pending production verification › verifies complete WCAG accessibility compliance" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — pending production verification › verifies server-side authentication and authorization" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-chrome] Application shell — pending production verification › verifies production deployment under a custom router basename" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="tests/e2e/application-shell.spec.js" timestamp="2026-12-10T11:18:51.322Z" hostname="mobile-safari" tests="180" failures="0" skipped="180" time="0" errors="0">
+<testcase name="[mobile-safari] Application shell — initialization › loads the root route and redirects to Dashboard" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — initialization › loads Dashboard directly" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — initialization › mounts the application successfully" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — initialization › renders a single Header and content container" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — initialization › sets the application document title" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — initialization › removes the route loading indicator after initialization" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — initialization › renders the application brand" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — desktop layout › renders desktop navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — desktop layout › renders the active Dashboard navigation item" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — desktop layout › keeps the Header within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — desktop layout › keeps the Sidebar within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — desktop layout › keeps content within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — desktop layout › does not introduce horizontal overflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — desktop layout › renders Sidebar and content without horizontal overlap" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar state › uses the centralized expanded Sidebar width" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar state › collapses the Sidebar through Header controls" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar state › expands a collapsed Sidebar" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar state › preserves Dashboard navigation when collapsed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar state › preserves the current route when collapsing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar state › preserves the current route when expanding" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar state › increases available content width when collapsed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar state › does not introduce overflow after repeated toggling" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar state › supports keyboard activation of the Sidebar toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar persistence › stores the collapsed preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar persistence › restores collapsed Sidebar after page reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar persistence › restores expanded Sidebar after page reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar persistence › handles corrupted Sidebar preference safely" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Sidebar persistence › preserves desktop preference across mobile viewport changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — responsive viewport matrix › renders correctly at small mobile — 320px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — responsive viewport matrix › renders correctly at mobile — 390px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — responsive viewport matrix › renders correctly at large mobile — 430px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — responsive viewport matrix › renders correctly at tablet — 768px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — responsive viewport matrix › renders correctly at desktop breakpoint below — 899px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — responsive viewport matrix › renders correctly at desktop breakpoint — 900px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — responsive viewport matrix › renders correctly at desktop — 1440px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — responsive viewport matrix › renders correctly at large desktop — 1920px" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — responsive viewport matrix › preserves application state during desktop-to-mobile resizing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › does not display the desktop Sidebar" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › starts with the mobile drawer closed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › opens through the Header menu button" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › renders Dashboard inside the mobile navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › renders a single visible drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › keeps drawer geometry within the viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › closes through Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › closes through a backdrop click" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › closes after selecting the registered Dashboard route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › closes when switching to desktop mode" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › does not reopen automatically after returning to mobile" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › does not persist the open drawer after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › does not introduce horizontal overflow when open" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer › supports repeated opening and closing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer dimensions › keeps the drawer within a 320px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer dimensions › keeps the drawer within a 360px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer dimensions › keeps the drawer within a 390px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer dimensions › keeps the drawer within a 430px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer dimensions › keeps the drawer within a 600px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer dimensions › keeps the drawer within a 768px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — MobileDrawer dimensions › keeps the drawer within a 899px viewport" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — centralized theme › publishes centralized theme metadata" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — centralized theme › provides an accessible theme switcher" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — centralized theme › switches to light mode" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — centralized theme › switches to dark mode" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — centralized theme › updates actual application surface colors" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — centralized theme › preserves the current route during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — centralized theme › preserves collapsed Sidebar during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — centralized theme › does not introduce horizontal overflow in either theme" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — system theme › resolves system mode to light" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — system theme › resolves system mode to dark" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — system theme › reacts to operating system color scheme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — system theme › does not override explicit light mode when system becomes dark" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — system theme › does not override explicit dark mode when system becomes light" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — theme persistence › restores light mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — theme persistence › restores dark mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — theme persistence › restores system mode after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — theme persistence › preserves theme preference during responsive layout changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — theme persistence › preserves theme and Sidebar preferences together" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — reduced motion › recognizes reduced-motion system preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — reduced motion › supports ordinary motion preference" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — reduced motion › reacts to runtime reduced-motion preference changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — reduced motion › keeps Sidebar controls functional with reduced motion" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — reduced motion › keeps MobileDrawer functional with reduced motion" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — global search › renders an accessible search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — global search › opens the global search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — global search › focuses the search input automatically" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — global search › finds the registered Dashboard route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — global search › supports case-insensitive searching" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — global search › supports partial Dashboard search terms" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — global search › does not return Dashboard for an unrelated query" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — global search › does not expose unavailable CAD workspace as a selectable result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — global search › navigates using a registered search result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — global search › closes search using Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — global search › restores focus to the search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — global search › does not change the current route when search is dismissed" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard shortcuts › opens global search using Control+K" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard shortcuts › opens global search using Meta+K" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard shortcuts › does not open duplicate search dialogs" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard shortcuts › supports keyboard-only search dismissal" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard shortcuts › supports keyboard selection of Dashboard search result" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — registered navigation › exposes only implemented desktop navigation routes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — registered navigation › exposes only implemented mobile navigation routes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — registered navigation › does not expose the 404 page as a Sidebar link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — registered navigation › does not navigate to external URLs through Sidebar items" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — registered navigation › maintains Dashboard active state after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — unavailable modules › does not expose upcoming desktop modules as active links" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — unavailable modules › does not expose upcoming mobile modules as active links" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — unavailable modules › prevents navigation through disabled Sidebar items" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — unavailable modules › does not treat unavailable modules as implemented search results" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — URL state › preserves Dashboard query parameters" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — URL state › preserves Dashboard hash fragments" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — URL state › preserves query parameters after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — URL state › keeps Dashboard active when query parameters are present" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — browser history › supports browser back navigation from the 404 route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — browser history › supports browser forward navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — browser history › preserves browser history during Sidebar toggles" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — browser history › preserves browser history during theme changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — browser history › does not create history entries when opening or closing search" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — browser history › does not create history entries when opening or closing the mobile drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — 404 handling › renders the explicit 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — 404 handling › renders the wildcard 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — 404 handling › preserves the unknown URL" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — 404 handling › does not render the standard AppLayout on the 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — 404 handling › returns to Dashboard from the 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — 404 handling › renders the 404 page after direct browser refresh" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — 404 handling › renders the 404 page on mobile" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — 404 handling › preserves theme preference when returning from 404" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Footer integration › preserves the standard Dashboard Footer visibility policy" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Footer integration › does not introduce a duplicate Footer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Footer integration › does not introduce a Footer on the standalone 404 page" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — Footer integration › preserves Footer visibility during responsive resizing" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard accessibility › provides an accessible desktop Sidebar toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard accessibility › provides an accessible mobile navigation toggle" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard accessibility › provides an accessible Dashboard navigation link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard accessibility › reaches the Sidebar toggle through Tab navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard accessibility › reaches Dashboard navigation through Tab" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard accessibility › activates Dashboard navigation through Enter" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard accessibility › opens the mobile drawer through keyboard activation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard accessibility › provides the minimum mobile menu touch target" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — keyboard accessibility › provides the minimum mobile Dashboard navigation touch target" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — skip navigation › provides a skip-to-content link" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — skip navigation › makes skip navigation reachable through the keyboard" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — skip navigation › moves focus to application content" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — skip navigation › preserves the registered route when skipping navigation" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — drawer focus management › moves focus into the opened drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — drawer focus management › keeps Tab focus within the open drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — drawer focus management › keeps reverse Tab focus within the open drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — drawer focus management › restores focus after closing with Escape" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — drawer focus management › restores focus after backdrop dismissal" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — drawer focus management › does not leave focus inside a hidden drawer" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — search focus management › moves focus directly to the search input" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — search focus management › keeps Tab focus inside the search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — search focus management › keeps reverse Tab focus inside the search dialog" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — search focus management › restores focus to the originating search trigger" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — touch interactions › opens and closes mobile navigation using touch" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — touch interactions › supports touch navigation in collapsed mobile layout" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — security regression › does not interpret HTML search input as executable markup" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — security regression › does not execute script-like search text" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — security regression › does not treat external URLs as registered search destinations" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — security regression › does not enable upcoming routes using localStorage metadata" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — security regression › does not create executable markup from URL query parameters" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — reload and recovery › reloads the Dashboard without runtime errors" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — reload and recovery › supports repeated page reloads" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — reload and recovery › does not preserve an open search dialog after reload" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — reload and recovery › restores a usable application after visiting an unknown route" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — lifecycle regression › does not accumulate visible application shells" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — lifecycle regression › does not accumulate search dialogs after repeated interactions" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — lifecycle regression › does not leave an active drawer after repeated breakpoint changes" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — cross-browser compatibility › runs successfully in a supported browser engine" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — cross-browser compatibility › supports desktop interactions across browser engines" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — cross-browser compatibility › supports mobile interactions across browser engines" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — final desktop regression › completes the desktop application shell workflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — final mobile regression › completes the mobile application shell workflow" classname="tests/e2e/application-shell.spec.js">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — pending production verification › renders the workspace Footer and live CAD status" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — pending production verification › verifies backend service connectivity indicators" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — pending production verification › verifies native CAD engine status" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — pending production verification › verifies native touch swipe gestures across browser engines" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — pending production verification › verifies full RTL application layout" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — pending production verification › verifies screen-reader route announcements" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — pending production verification › verifies complete WCAG accessibility compliance" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — pending production verification › verifies server-side authentication and authorization" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="[mobile-safari] Application shell — pending production verification › verifies production deployment under a custom router basename" classname="tests/e2e/application-shell.spec.js">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
 <skipped>
 </skipped>
 </testcase>

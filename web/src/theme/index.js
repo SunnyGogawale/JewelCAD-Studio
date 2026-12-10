@@ -1,1317 +1,1403 @@
-import { createTheme, responsiveFontSizes } from '@mui/material/styles';
+/**
+ * File: web/src/theme/index.js
+ *
+ * JewelCAD Studio
+ * Phase 2 — Centralized Material UI Theme Integration
+ *
+ * Integrates:
+ * - Phase 1 palette.js
+ * - designTokens.js
+ * - typography.js
+ * - componentOverrides.js
+ * - shadows.js
+ * - iconRegistry.jsx
+ * - workspaceTokens.js
+ *
+ * Compatibility:
+ * - Preserves the Phase 1 theme architecture.
+ * - Preserves existing application configuration.
+ * - Does not modify CAD or manufacturing business logic.
+ *
+ * Verification limitations:
+ * - Previous module export signatures require local verification.
+ * - ThemeContext compatibility must be regression tested.
+ * - Browser rendering and accessibility remain unverified.
+ * - No native CAD or manufacturing certification is implied.
+ */
 
-import appConfig from '../config/appConfig.js';
+import { createTheme, responsiveFontSizes } from "@mui/material/styles";
+
+import appConfig from "../config/appConfig.js";
+
+import * as paletteSystem from "./palette.js";
+import * as designSystem from "./designTokens.js";
+import * as typographySystem from "./typography.js";
+import * as componentSystem from "./componentOverrides.js";
+import * as shadowSystem from "./shadows.js";
+import * as iconSystem from "./iconRegistry.jsx";
 
 import {
-  DESIGN_SYSTEM_NAME,
-  DESIGN_SYSTEM_VERSION,
-  DEFAULT_THEME_MODE,
-  THEME_MODES,
-  SUPPORTED_THEME_MODES,
-  deepFreeze,
-  getPalette,
-  getDesignTokens,
-  resolveThemeMode,
-  normalizeThemeMode,
-  getSystemThemeMode,
-  createThemeCssVariables,
-  withAlpha,
-} from './palette.js';
+  getWorkspaceTokens,
+  createWorkspaceCssVariables,
+  getWorkspaceRendererTokens,
+  validateWorkspaceTokens,
+} from "./workspaceTokens.js";
 
 /* =========================================================
-   JEWELCAD STUDIO
-   CENTRALIZED MATERIAL UI THEME
-========================================================= */
+ * Design system metadata
+ * ======================================================= */
 
-export const THEME_VERSION = '1.0.0';
+export const THEME_VERSION = "2.0.0";
 
-export const THEME_CACHE_MAX_SIZE = 16;
+export const THEME_NAME = "JewelCAD Studio";
 
-const config = appConfig.theme;
+export const DESIGN_SYSTEM_NAME =
+  paletteSystem.DESIGN_SYSTEM_NAME ?? "JewelCAD Studio Design System";
 
-/* =========================================================
-   BREAKPOINTS
-========================================================= */
+export const DESIGN_SYSTEM_VERSION =
+  designSystem.DESIGN_SYSTEM_VERSION ?? THEME_VERSION;
 
-export const THEME_BREAKPOINTS = deepFreeze({
-  xs: config.breakpoints?.xs ?? 0,
-  sm: config.breakpoints?.sm ?? 600,
-  md: config.breakpoints?.md ?? 900,
-  lg: config.breakpoints?.lg ?? 1200,
-  xl: config.breakpoints?.xl ?? 1536,
+export const THEME_MODES = Object.freeze({
+  LIGHT: "light",
+  DARK: "dark",
+  SYSTEM: "system",
+});
+
+export const SUPPORTED_THEME_MODES = Object.freeze([
+  THEME_MODES.LIGHT,
+  THEME_MODES.DARK,
+  THEME_MODES.SYSTEM,
+]);
+
+export const DEFAULT_THEME_MODE =
+  appConfig.theme?.defaultMode === "light" ? "light" : "dark";
+
+export const THEME_DENSITIES = Object.freeze({
+  COMFORTABLE: "comfortable",
+  COMPACT: "compact",
 });
 
 /* =========================================================
-   SPACING SYSTEM
-========================================================= */
+ * Immutable configuration utilities
+ * ======================================================= */
 
-export const SPACING_UNIT = 8;
+function isPlainObject(value) {
+  if (value === null || typeof value !== "object") {
+    return false;
+  }
 
-export const SPACING_TOKENS = deepFreeze({
-  none: 0,
-  xxs: 2,
-  xs: 4,
-  sm: 8,
-  md: 16,
-  lg: 24,
-  xl: 32,
-  xxl: 48,
-  xxxl: 64,
-});
+  const prototype = Object.getPrototypeOf(value);
+
+  return prototype === Object.prototype || prototype === null;
+}
+
+function freezeDeep(value) {
+  if (!Array.isArray(value) && !isPlainObject(value)) {
+    return value;
+  }
+
+  Object.values(value).forEach(freezeDeep);
+
+  return Object.freeze(value);
+}
+
+function cloneConfiguration(value) {
+  if (Array.isArray(value)) {
+    return value.map(cloneConfiguration);
+  }
+
+  if (isPlainObject(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        cloneConfiguration(item),
+      ]),
+    );
+  }
+
+  return value;
+}
+
+function mergeConfiguration(...sources) {
+  const result = {};
+
+  for (const source of sources) {
+    if (!isPlainObject(source)) {
+      continue;
+    }
+
+    for (const [key, value] of Object.entries(source)) {
+      if (["__proto__", "prototype", "constructor"].includes(key)) {
+        continue;
+      }
+
+      if (value === undefined) {
+        continue;
+      }
+
+      result[key] = isPlainObject(value)
+        ? mergeConfiguration(result[key], value)
+        : cloneConfiguration(value);
+    }
+  }
+
+  return result;
+}
+
+function clampNumber(value, fallback, minimum, maximum) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.min(maximum, Math.max(minimum, value))
+    : fallback;
+}
 
 /* =========================================================
-   BORDER RADIUS
-========================================================= */
+ * Theme preference normalization
+ * ======================================================= */
 
-export const RADIUS_TOKENS = deepFreeze({
-  none: 0,
-  xs: 2,
-  sm: 4,
-  md: config.shape?.borderRadius ?? 8,
-  lg: 12,
-  xl: 16,
-  xxl: 24,
-  round: 9999,
+export const DEFAULT_THEME_OPTIONS = freezeDeep({
+  mode: DEFAULT_THEME_MODE,
+  systemMode: DEFAULT_THEME_MODE,
+  highContrast: false,
+  reducedMotion: false,
+  forcedColors: false,
+  fontScale: 1,
+  responsiveTypography: true,
+  animationsEnabled: true,
+  density: THEME_DENSITIES.COMFORTABLE,
+  direction: "ltr",
 });
 
+export function normalizeThemeMode(mode, fallback = DEFAULT_THEME_MODE) {
+  return SUPPORTED_THEME_MODES.includes(mode) ? mode : fallback;
+}
+
+export function getSystemThemeMode() {
+  if (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function"
+  ) {
+    return DEFAULT_THEME_MODE;
+  }
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
+export function resolveThemeMode(
+  mode = DEFAULT_THEME_MODE,
+  systemMode = getSystemThemeMode(),
+) {
+  const normalized = normalizeThemeMode(mode);
+
+  if (normalized === THEME_MODES.SYSTEM) {
+    return systemMode === THEME_MODES.LIGHT
+      ? THEME_MODES.LIGHT
+      : THEME_MODES.DARK;
+  }
+
+  return normalized;
+}
+
+export function normalizeThemeOptions(options = {}) {
+  let source = {};
+
+  if (typeof options === "string") {
+    source = { mode: options };
+  } else if (isPlainObject(options)) {
+    source = options;
+  }
+
+  const requestedMode = normalizeThemeMode(source.requestedMode ?? source.mode);
+
+  const systemMode =
+    source.systemMode === "light" || source.systemMode === "dark"
+      ? source.systemMode
+      : getSystemThemeMode();
+
+  const animationsEnabled = source.animationsEnabled !== false;
+
+  return freezeDeep({
+    mode: resolveThemeMode(requestedMode, systemMode),
+
+    requestedMode,
+    systemMode,
+
+    highContrast: source.highContrast === true || source.forcedColors === true,
+
+    reducedMotion: source.reducedMotion === true || !animationsEnabled,
+
+    forcedColors: source.forcedColors === true,
+
+    fontScale: clampNumber(source.fontScale, 1, 0.85, 2),
+
+    responsiveTypography: source.responsiveTypography !== false,
+
+    animationsEnabled,
+
+    density:
+      source.density === THEME_DENSITIES.COMPACT
+        ? THEME_DENSITIES.COMPACT
+        : THEME_DENSITIES.COMFORTABLE,
+
+    direction: source.direction === "rtl" ? "rtl" : "ltr",
+  });
+}
+
 /* =========================================================
-   APPLICATION LAYOUT
-========================================================= */
+ * Theme dependency adapters
+ *
+ * Supports the known factory naming conventions from
+ * the previous theme modules.
+ *
+ * Factory availability does not establish compatibility.
+ * Invalid or missing configurations fail explicitly.
+ * ======================================================= */
 
-export const LAYOUT_TOKENS = deepFreeze({
-  sidebar: {
-    width: config.layout?.sidebarWidth ?? 260,
-    collapsedWidth: config.layout?.sidebarCollapsedWidth ?? 72,
-    mobileWidth: 280,
-  },
+export class ThemeIntegrationError extends Error {
+  constructor(moduleName, message, cause) {
+    super(`[JewelCAD Theme: ${moduleName}] ${message}`, { cause });
 
-  header: {
-    height: config.layout?.headerHeight ?? 64,
-    mobileHeight: config.layout?.mobileHeaderHeight ?? 56,
-  },
+    this.name = "ThemeIntegrationError";
+    this.moduleName = moduleName;
+  }
+}
 
-  footer: {
-    height: config.layout?.footerHeight ?? 32,
-  },
+function resolveFactory(module, names) {
+  const name = names.find(
+    (candidate) => typeof module[candidate] === "function",
+  );
 
-  content: {
-    maximumWidth: 1920,
-    padding: {
-      xs: 12,
-      sm: 16,
-      md: 24,
-      lg: 32,
+  return name
+    ? Object.freeze({
+        name,
+        factory: module[name],
+      })
+    : null;
+}
+
+const THEME_FACTORIES = Object.freeze({
+  palette: resolveFactory(paletteSystem, ["getPalette", "createPalette"]),
+
+  legacyTokens: resolveFactory(paletteSystem, [
+    "getDesignTokens",
+    "createDesignTokens",
+  ]),
+
+  design: resolveFactory(designSystem, [
+    "getDesignTokens",
+    "createDesignTokens",
+  ]),
+
+  typography: resolveFactory(typographySystem, [
+    "getTypographyConfiguration",
+    "createTypographyConfiguration",
+    "getTypography",
+    "createTypography",
+  ]),
+
+  components: resolveFactory(componentSystem, [
+    "getComponentOverrides",
+    "createComponentOverrides",
+    "getComponentOverrideConfiguration",
+  ]),
+
+  shadows: resolveFactory(shadowSystem, [
+    "getShadowConfiguration",
+    "createShadowConfiguration",
+    "getShadows",
+    "createShadows",
+  ]),
+});
+
+export function getThemeIntegrationStatus() {
+  return freezeDeep({
+    ...Object.fromEntries(
+      Object.entries(THEME_FACTORIES).map(([name, dependency]) => [
+        name,
+        {
+          available: dependency !== null,
+          factory: dependency?.name ?? null,
+        },
+      ]),
+    ),
+
+    icons: {
+      available: Boolean(
+        iconSystem.ICON_SIZES &&
+          iconSystem.ICON_CONTEXT_SIZES &&
+          iconSystem.ICON_BUTTON_SIZES &&
+          iconSystem.CAD_TOOL_ICON_MAP &&
+          iconSystem.CAMERA_VIEW_ICON_MAP,
+      ),
+    },
+
+    workspace: {
+      available: typeof getWorkspaceTokens === "function",
+    },
+  });
+}
+
+function invokeFactory(
+  name,
+  options,
+  { required = true, modeArgument = false } = {},
+) {
+  const dependency = THEME_FACTORIES[name];
+
+  if (!dependency) {
+    if (!required) {
+      return null;
+    }
+
+    throw new ThemeIntegrationError(
+      name,
+      "Required theme factory is unavailable.",
+    );
+  }
+
+  try {
+    const result = modeArgument
+      ? dependency.factory(options.mode, options)
+      : dependency.factory(options);
+
+    if (!isPlainObject(result) && !Array.isArray(result)) {
+      throw new TypeError(
+        "Factory must return a configuration object or array.",
+      );
+    }
+
+    return result;
+  } catch (error) {
+    throw new ThemeIntegrationError(
+      name,
+      `Factory ${dependency.name} failed.`,
+      error,
+    );
+  }
+}
+
+/* =========================================================
+ * Phase 1 compatible palette defaults
+ * ======================================================= */
+
+const BASE_PALETTES = freezeDeep({
+  dark: {
+    mode: "dark",
+
+    primary: {
+      main: "#0D9488",
+      light: "#5EEAD4",
+      dark: "#0F766E",
+      contrastText: "#071C1B",
+    },
+
+    secondary: {
+      main: "#D4B477",
+      light: "#F1D9A6",
+      dark: "#A88B52",
+      contrastText: "#111827",
+    },
+
+    background: {
+      default: "#111827",
+      paper: "#1F2937",
+    },
+
+    text: {
+      primary: "#F3F4F6",
+      secondary: "#CBD5E1",
+      disabled: "#9CA3AF",
+    },
+
+    divider: "#374151",
+
+    error: {
+      main: "#F87171",
+    },
+
+    warning: {
+      main: "#FBBF24",
+    },
+
+    success: {
+      main: "#4ADE80",
+    },
+
+    info: {
+      main: "#60A5FA",
+    },
+
+    action: {
+      active: "#CBD5E1",
+      hover: "rgba(148, 163, 184, 0.10)",
+      selected: "rgba(45, 212, 191, 0.14)",
+      disabled: "rgba(203, 213, 225, 0.38)",
+      disabledBackground: "rgba(148, 163, 184, 0.12)",
+      focus: "rgba(45, 212, 191, 0.20)",
+      hoverOpacity: 0.08,
+      selectedOpacity: 0.14,
+      disabledOpacity: 0.38,
+      focusOpacity: 0.12,
+      activatedOpacity: 0.16,
     },
   },
 
-  workspace: {
-    toolbarHeight: config.layout?.workspaceToolbarHeight ?? 48,
+  light: {
+    mode: "light",
 
-    leftToolbarWidth: config.layout?.workspaceLeftToolbarWidth ?? 72,
+    primary: {
+      main: "#0F766E",
+      light: "#14B8A6",
+      dark: "#115E59",
+      contrastText: "#FFFFFF",
+    },
 
-    rightPanelWidth: config.layout?.workspaceRightPanelWidth ?? 320,
+    secondary: {
+      main: "#94712E",
+      light: "#C8A96A",
+      dark: "#72531E",
+      contrastText: "#FFFFFF",
+    },
 
-    bottomPanelHeight: config.layout?.workspaceBottomPanelHeight ?? 220,
+    background: {
+      default: "#F8FAFC",
+      paper: "#FFFFFF",
+    },
 
-    minimumViewportWidth: config.layout?.minimumViewportWidth ?? 320,
+    text: {
+      primary: "#111827",
+      secondary: "#475569",
+      disabled: "#64748B",
+    },
 
-    statusBarHeight: 28,
+    divider: "#E2E8F0",
 
-    panelHeaderHeight: 40,
+    error: {
+      main: "#B91C1C",
+    },
 
-    commandBarHeight: 36,
+    warning: {
+      main: "#92400E",
+    },
 
-    minimumPanelWidth: 200,
+    success: {
+      main: "#15803D",
+    },
 
-    maximumPanelWidth: 480,
+    info: {
+      main: "#1D4ED8",
+    },
 
-    resizeHandleWidth: 6,
-
-    toolButtonSize: 40,
-
-    compactToolButtonSize: 32,
-
-    viewCubeSize: 88,
+    action: {
+      active: "#334155",
+      hover: "rgba(51, 65, 85, 0.06)",
+      selected: "rgba(15, 118, 110, 0.10)",
+      disabled: "rgba(51, 65, 85, 0.38)",
+      disabledBackground: "rgba(51, 65, 85, 0.10)",
+      focus: "rgba(15, 118, 110, 0.14)",
+      hoverOpacity: 0.06,
+      selectedOpacity: 0.1,
+      disabledOpacity: 0.38,
+      focusOpacity: 0.12,
+      activatedOpacity: 0.12,
+    },
   },
 });
 
 /* =========================================================
-   Z-INDEX SYSTEM
-========================================================= */
+ * Palette composition
+ * ======================================================= */
 
-export const Z_INDEX_TOKENS = deepFreeze({
-  viewport: 0,
-  viewportGrid: 1,
-  viewportGeometry: 2,
-  viewportOverlay: 10,
-  viewportControls: 20,
-  viewportViewCube: 30,
-  workspacePanel: 40,
-  workspaceToolbar: 50,
-  workspaceResizeHandle: 60,
-  workspaceContextMenu: 100,
+function applyHighContrastPalette(palette, options) {
+  if (!options.highContrast) {
+    return palette;
+  }
 
+  const dark = options.mode === "dark";
+
+  return mergeConfiguration(palette, {
+    text: {
+      primary: dark ? "#FFFFFF" : "#000000",
+      secondary: dark ? "#F1F5F9" : "#1E293B",
+    },
+
+    divider: dark ? "#CBD5E1" : "#334155",
+
+    primary: {
+      main: dark ? "#67E8F9" : "#075985",
+      contrastText: dark ? "#000000" : "#FFFFFF",
+    },
+  });
+}
+
+export function createThemePalette(options = {}, designTokens = {}) {
+  const normalized = normalizeThemeOptions(options);
+
+  /*
+   * Phase 1 getPalette is expected to accept a mode
+   * followed by optional configuration.
+   */
+
+  const legacy = invokeFactory("palette", normalized, {
+    required: false,
+    modeArgument: true,
+  });
+
+  const legacyPalette = legacy?.palette ?? legacy ?? {};
+
+  const semanticPalette = designTokens.muiPalette ?? designTokens.palette ?? {};
+
+  const palette = mergeConfiguration(
+    BASE_PALETTES[normalized.mode],
+    legacyPalette,
+    semanticPalette,
+    {
+      mode: normalized.mode,
+    },
+  );
+
+  return applyHighContrastPalette(palette, normalized);
+}
+
+/* =========================================================
+ * Responsive breakpoints
+ * ======================================================= */
+
+export const THEME_BREAKPOINTS = freezeDeep({
+  xs: 0,
+  sm: 600,
+  md: 900,
+  lg: 1200,
+  xl: 1536,
+});
+
+export function createThemeBreakpoints() {
+  const configured = appConfig.theme?.breakpoints ?? {};
+
+  const values = mergeConfiguration(
+    THEME_BREAKPOINTS,
+    configured.values ?? configured,
+  );
+
+  const keys = ["xs", "sm", "md", "lg", "xl"];
+
+  const valid = keys.every((key, index) => {
+    const value = values[key];
+
+    return (
+      typeof value === "number" &&
+      Number.isFinite(value) &&
+      value >= 0 &&
+      (index === 0 || value > values[keys[index - 1]])
+    );
+  });
+
+  if (!valid || values.xs !== 0) {
+    throw new ThemeIntegrationError(
+      "breakpoints",
+      "Breakpoints must be finite and strictly increasing.",
+    );
+  }
+
+  return {
+    values: Object.fromEntries(keys.map((key) => [key, values[key]])),
+  };
+}
+
+/* =========================================================
+ * Application layout
+ * ======================================================= */
+
+export const DEFAULT_THEME_LAYOUT = freezeDeep({
+  sidebarWidth: 260,
+  sidebarCollapsedWidth: 72,
+  headerHeight: 64,
+  mobileHeaderHeight: 56,
+  footerHeight: 32,
+
+  workspaceToolbarHeight: 48,
+  workspaceLeftToolbarWidth: 72,
+  workspaceRightPanelWidth: 320,
+  workspaceBottomPanelHeight: 220,
+
+  minimumViewportWidth: 320,
+
+  contentPadding: {
+    mobile: 16,
+    tablet: 24,
+    desktop: 32,
+  },
+
+  contentMaximumWidth: 1600,
+
+  drawer: {
+    mobileWidth: 280,
+    maximumWidth: "90vw",
+  },
+
+  panel: {
+    borderRadius: 8,
+    padding: 16,
+  },
+});
+
+export function createThemeLayout(designTokens = {}, legacyTokens = {}) {
+  return freezeDeep(
+    mergeConfiguration(
+      DEFAULT_THEME_LAYOUT,
+      appConfig.theme?.layout,
+      legacyTokens.layout,
+      designTokens.layout,
+    ),
+  );
+}
+
+/* =========================================================
+ * Typography composition
+ * ======================================================= */
+
+const TYPOGRAPHY_VARIANTS = Object.freeze([
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "subtitle1",
+  "subtitle2",
+  "body1",
+  "body2",
+  "button",
+  "caption",
+  "overline",
+]);
+
+function extractMuiTypography(configuration) {
+  const typography =
+    configuration.muiTypography ?? configuration.typography ?? configuration;
+
+  if (!isPlainObject(typography)) {
+    throw new ThemeIntegrationError(
+      "typography",
+      "Invalid Material UI typography configuration.",
+    );
+  }
+
+  return typography;
+}
+
+export function createThemeTypography(options = {}, designTokens = {}) {
+  const normalized = normalizeThemeOptions(options);
+
+  const configuration = invokeFactory("typography", {
+    ...normalized,
+    designTokens,
+  });
+
+  const supplied = extractMuiTypography(configuration);
+
+  const typography = mergeConfiguration(
+    {
+      fontFamily: "Inter, Arial, sans-serif",
+
+      fontSize: 14,
+
+      htmlFontSize: 16,
+
+      fontWeightLight: 300,
+      fontWeightRegular: 400,
+      fontWeightMedium: 500,
+      fontWeightBold: 700,
+
+      button: {
+        textTransform: "none",
+        fontWeight: 600,
+      },
+    },
+    supplied,
+  );
+
+  return {
+    mui: typography,
+
+    semantic: configuration.semantic ?? configuration.tokens ?? {},
+
+    workspace:
+      configuration.workspace ?? configuration.workspaceTypography ?? {},
+
+    configuration,
+  };
+}
+
+/* =========================================================
+ * Elevation and shadow composition
+ * ======================================================= */
+
+function extractMuiShadows(configuration) {
+  if (Array.isArray(configuration)) {
+    return configuration;
+  }
+
+  return (
+    configuration.muiShadows ?? configuration.shadows ?? configuration.elevation
+  );
+}
+
+export function createThemeShadows(options = {}, designTokens = {}) {
+  const normalized = normalizeThemeOptions(options);
+
+  const configuration = invokeFactory("shadows", {
+    ...normalized,
+    designTokens,
+  });
+
+  const shadows = extractMuiShadows(configuration);
+
+  if (
+    !Array.isArray(shadows) ||
+    shadows.length !== 25 ||
+    shadows.some((shadow) => typeof shadow !== "string") ||
+    shadows[0] !== "none"
+  ) {
+    throw new ThemeIntegrationError(
+      "shadows",
+      "Material UI requires exactly 25 valid shadow levels, starting with none.",
+    );
+  }
+
+  return {
+    mui: normalized.highContrast ? Array(25).fill("none") : [...shadows],
+
+    semantic: configuration.semantic ?? configuration.surfaces ?? {},
+
+    interaction: configuration.interaction ?? {},
+
+    workspace: configuration.workspace ?? {},
+
+    configuration,
+  };
+}
+
+/* =========================================================
+ * Theme spacing
+ * ======================================================= */
+
+export function createThemeSpacing(designTokens = {}) {
+  const configured =
+    designTokens.spacing?.base ??
+    designTokens.spacing?.unit ??
+    designTokens.spacing?.baseUnit ??
+    8;
+
+  return clampNumber(configured, 8, 2, 16);
+}
+
+/* =========================================================
+ * Theme shape
+ * ======================================================= */
+
+export function createThemeShape(designTokens = {}) {
+  const configured =
+    designTokens.shape?.borderRadius ??
+    designTokens.borders?.radius?.md ??
+    designTokens.radius?.md ??
+    8;
+
+  return {
+    borderRadius: clampNumber(configured, 8, 0, 24),
+  };
+}
+
+/* =========================================================
+ * Theme transitions
+ * ======================================================= */
+
+export const THEME_TRANSITIONS = freezeDeep({
+  easing: {
+    easeInOut: "cubic-bezier(0.4, 0, 0.2, 1)",
+
+    easeOut: "cubic-bezier(0, 0, 0.2, 1)",
+
+    easeIn: "cubic-bezier(0.4, 0, 1, 1)",
+
+    sharp: "cubic-bezier(0.4, 0, 0.6, 1)",
+  },
+
+  duration: {
+    shortest: 100,
+    shorter: 150,
+    short: 200,
+    standard: 250,
+    complex: 300,
+    enteringScreen: 225,
+    leavingScreen: 195,
+  },
+});
+
+export function createThemeTransitions(options = {}, designTokens = {}) {
+  const normalized = normalizeThemeOptions(options);
+
+  const transitions = mergeConfiguration(
+    THEME_TRANSITIONS,
+    designTokens.transitions,
+  );
+
+  if (normalized.reducedMotion) {
+    transitions.duration = Object.fromEntries(
+      Object.keys(transitions.duration).map((key) => [key, 0]),
+    );
+  }
+
+  return transitions;
+}
+
+/* =========================================================
+ * Application stacking order
+ * ======================================================= */
+
+export const THEME_Z_INDEX = freezeDeep({
   mobileStepper: 1000,
+  fab: 1050,
   speedDial: 1050,
   appBar: 1100,
   drawer: 1200,
   modal: 1300,
   snackbar: 1400,
   tooltip: 1500,
-
-  applicationLoader: 1600,
-  fatalError: 1700,
 });
 
 /* =========================================================
-   TYPOGRAPHY TOKENS
-========================================================= */
-
-export const TYPOGRAPHY_TOKENS = deepFreeze({
-  fontFamily: config.typography?.fontFamily ?? '"Inter", "Roboto", "Arial", sans-serif',
-
-  monospaceFontFamily: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace',
-
-  fontSize: config.typography?.fontSize ?? 14,
-
-  fontWeightLight: config.typography?.fontWeightLight ?? 300,
-
-  fontWeightRegular: config.typography?.fontWeightRegular ?? 400,
-
-  fontWeightMedium: config.typography?.fontWeightMedium ?? 500,
-
-  fontWeightSemiBold: 600,
-
-  fontWeightBold: config.typography?.fontWeightBold ?? 700,
-
-  lineHeight: {
-    compact: 1.2,
-    normal: 1.5,
-    relaxed: 1.7,
-  },
-
-  letterSpacing: {
-    tight: '-0.025em',
-    normal: '0',
-    wide: '0.025em',
-    uppercase: '0.06em',
-  },
-});
-
-/* =========================================================
-   ANIMATION TOKENS
-========================================================= */
-
-export const ANIMATION_TOKENS = deepFreeze({
-  enabled: config.animations?.enabled !== false,
-
-  respectReducedMotion: config.animations?.respectReducedMotion !== false,
-
-  duration: {
-    shortest: config.animations?.duration?.shortest ?? 150,
-
-    shorter: config.animations?.duration?.shorter ?? 200,
-
-    short: 250,
-
-    standard: config.animations?.duration?.standard ?? 300,
-
-    complex: config.animations?.duration?.complex ?? 375,
-
-    enteringScreen: 225,
-
-    leavingScreen: 195,
-  },
-
-  easing: {
-    easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
-    easeOut: 'cubic-bezier(0, 0, 0.2, 1)',
-    easeIn: 'cubic-bezier(0.4, 0, 1, 1)',
-    sharp: 'cubic-bezier(0.4, 0, 0.6, 1)',
-  },
-});
-
-/* =========================================================
-   ACCESSIBILITY TOKENS
-========================================================= */
-
-export const ACCESSIBILITY_TOKENS = deepFreeze({
-  focusRingWidth: 2,
-  focusRingOffset: 3,
-
-  highContrastFocusRingWidth: 3,
-
-  minimumInteractiveSize: 24,
-
-  recommendedTouchTargetSize: 44,
-
-  minimumFontScale: 0.85,
-
-  maximumFontScale: 1.5,
-
-  defaultFontScale: 1,
-
-  reducedMotionDuration: 0,
-
-  keyboardNavigationEnabled: true,
-
-  colorOnlyStatusIndicatorsAllowed: false,
-});
-
-/* =========================================================
-   COMPONENT SIZE TOKENS
-========================================================= */
-
-export const COMPONENT_SIZE_TOKENS = deepFreeze({
-  button: {
-    small: 32,
-    medium: 40,
-    large: 48,
-  },
-
-  input: {
-    small: 36,
-    medium: 44,
-  },
-
-  iconButton: {
-    small: 28,
-    medium: 36,
-    large: 44,
-  },
-
-  chip: {
-    small: 24,
-    medium: 30,
-  },
-
-  table: {
-    headerHeight: 44,
-    rowHeight: 48,
-    compactRowHeight: 36,
-  },
-
-  avatar: {
-    small: 28,
-    medium: 36,
-    large: 48,
-  },
-});
-
-/* =========================================================
-   SYSTEM REDUCED MOTION
-========================================================= */
-
-export function getSystemReducedMotion() {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-export function resolveReducedMotion(
-  preference = 'system',
-  systemPreference = getSystemReducedMotion(),
-) {
-  if (!ANIMATION_TOKENS.enabled) {
-    return true;
-  }
-
-  if (preference === true || preference === 'reduce') {
-    return true;
-  }
-
-  if (ANIMATION_TOKENS.respectReducedMotion && systemPreference) {
-    return true;
-  }
-
-  return false;
-}
-
-export function subscribeToReducedMotion(listener, { emitInitial = true } = {}) {
-  if (typeof listener !== 'function') {
-    throw new TypeError('Reduced motion listener must be a function.');
-  }
-
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    if (emitInitial) {
-      listener(false);
-    }
-
-    return () => {};
-  }
-
-  const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  const handleChange = (event) => {
-    listener(event.matches);
-  };
-
-  if (emitInitial) {
-    handleChange(query);
-  }
-
-  if (typeof query.addEventListener === 'function') {
-    query.addEventListener('change', handleChange);
-
-    return () => {
-      query.removeEventListener('change', handleChange);
-    };
-  }
-
-  query.addListener?.(handleChange);
-
-  return () => {
-    query.removeListener?.(handleChange);
-  };
-}
-
-/* =========================================================
-   THEME OPTION NORMALIZATION
-========================================================= */
-
-export function normalizeFontScale(value = 1) {
-  if (!Number.isFinite(value)) {
-    return ACCESSIBILITY_TOKENS.defaultFontScale;
-  }
-
-  const clamped = Math.min(
-    ACCESSIBILITY_TOKENS.maximumFontScale,
-    Math.max(ACCESSIBILITY_TOKENS.minimumFontScale, value),
-  );
-
-  return Math.round(clamped * 100) / 100;
-}
-
-export function normalizeThemeOptions(options = {}) {
-  if (typeof options === 'string') {
-    return normalizeThemeOptions({ mode: options });
-  }
-
-  if (!options || typeof options !== 'object') {
-    throw new TypeError('Theme options must be an object or theme mode.');
-  }
-
-  const mode = normalizeThemeMode(options.mode ?? DEFAULT_THEME_MODE);
-
-  const systemMode =
-    options.systemMode === THEME_MODES.LIGHT || options.systemMode === THEME_MODES.DARK
-      ? options.systemMode
-      : getSystemThemeMode();
-
-  const reducedMotion = resolveReducedMotion(
-    options.reducedMotion ?? 'system',
-    options.systemReducedMotion ?? getSystemReducedMotion(),
-  );
-
-  return {
-    mode,
-    systemMode,
-
-    resolvedMode: resolveThemeMode(mode, systemMode),
-
-    highContrast: options.highContrast === true,
-
-    reducedMotion,
-
-    fontScale: normalizeFontScale(options.fontScale),
-
-    responsiveTypography: options.responsiveTypography ?? config.responsive ?? true,
-
-    direction: options.direction === 'rtl' ? 'rtl' : 'ltr',
-  };
-}
-
-/* =========================================================
-   RESPONSIVE TYPOGRAPHY FACTORY
-========================================================= */
-
-export function createTypography(fontScale = 1) {
-  const scale = normalizeFontScale(fontScale);
-
-  const rem = (pixels) => `${Number(((pixels / 16) * scale).toFixed(4))}rem`;
-
-  const heading = (size, weight = 600, lineHeight = 1.3) => ({
-    fontSize: rem(size),
-    fontWeight: weight,
-    lineHeight,
-    letterSpacing: '-0.025em',
-  });
-
-  return {
-    fontFamily: TYPOGRAPHY_TOKENS.fontFamily,
-
-    htmlFontSize: 16,
-
-    fontSize: TYPOGRAPHY_TOKENS.fontSize,
-
-    fontWeightLight: TYPOGRAPHY_TOKENS.fontWeightLight,
-
-    fontWeightRegular: TYPOGRAPHY_TOKENS.fontWeightRegular,
-
-    fontWeightMedium: TYPOGRAPHY_TOKENS.fontWeightMedium,
-
-    fontWeightBold: TYPOGRAPHY_TOKENS.fontWeightBold,
-
-    h1: heading(40, 700, 1.2),
-
-    h2: heading(32, 700, 1.25),
-
-    h3: heading(28, 600, 1.3),
-
-    h4: heading(24, 600, 1.35),
-
-    h5: heading(20, 600, 1.4),
-
-    h6: heading(18, 600, 1.4),
-
-    subtitle1: {
-      fontSize: rem(16),
-      fontWeight: 600,
-      lineHeight: 1.5,
-    },
-
-    subtitle2: {
-      fontSize: rem(14),
-      fontWeight: 600,
-      lineHeight: 1.5,
-    },
-
-    body1: {
-      fontSize: rem(14),
-      fontWeight: 400,
-      lineHeight: 1.6,
-    },
-
-    body2: {
-      fontSize: rem(13),
-      fontWeight: 400,
-      lineHeight: 1.6,
-    },
-
-    button: {
-      fontSize: rem(13),
-      fontWeight: 600,
-      lineHeight: 1.5,
-      textTransform: 'none',
-      letterSpacing: '0.01em',
-    },
-
-    caption: {
-      fontSize: rem(12),
-      fontWeight: 400,
-      lineHeight: 1.5,
-    },
-
-    overline: {
-      fontSize: rem(11),
-      fontWeight: 600,
-      lineHeight: 1.6,
-      letterSpacing: '0.08em',
-      textTransform: 'uppercase',
-    },
-
-    pageTitle: heading(28, 700),
-
-    sectionTitle: heading(18, 600),
-
-    panelTitle: heading(13, 600),
-
-    toolbarLabel: {
-      fontSize: rem(11),
-      fontWeight: 500,
-      lineHeight: 1.4,
-    },
-
-    metricValue: {
-      fontSize: rem(30),
-      fontWeight: 700,
-      lineHeight: 1.2,
-      fontVariantNumeric: 'tabular-nums',
-    },
-
-    metricLabel: {
-      fontSize: rem(12),
-      fontWeight: 500,
-      lineHeight: 1.5,
-    },
-
-    measurement: {
-      fontFamily: TYPOGRAPHY_TOKENS.monospaceFontFamily,
-      fontSize: rem(12),
-      fontWeight: 500,
-      fontVariantNumeric: 'tabular-nums',
-      lineHeight: 1.5,
-    },
-
-    command: {
-      fontFamily: TYPOGRAPHY_TOKENS.monospaceFontFamily,
-      fontSize: rem(12),
-      lineHeight: 1.6,
-    },
-
-    statusLabel: {
-      fontSize: rem(11),
-      fontWeight: 600,
-      lineHeight: 1.4,
-    },
-
-    keyboardShortcut: {
-      fontFamily: TYPOGRAPHY_TOKENS.monospaceFontFamily,
-      fontSize: rem(11),
-      lineHeight: 1.4,
-    },
-  };
-}
-
-/* =========================================================
-   MATERIAL UI SHADOW FACTORY
-========================================================= */
-
-export function createShadows(mode = DEFAULT_THEME_MODE) {
-  const palette = getPalette(mode);
-
-  const dark = palette.mode === THEME_MODES.DARK;
-
-  const color = dark ? '#000000' : '#0F172A';
-
-  const shadows = ['none'];
-
-  for (let level = 1; level <= 24; level += 1) {
-    const y = Math.max(1, Math.round(level * 0.75));
-
-    const blur = Math.round(level * 2.5 + 2);
-
-    const opacity = Math.min(dark ? 0.42 : 0.2, (dark ? 0.14 : 0.045) + level * 0.009);
-
-    shadows.push(
-      [
-        `0 ${y}px ${blur}px ${withAlpha(color, opacity)}`,
-        `0 1px 3px ${withAlpha(color, opacity / 2)}`,
-      ].join(', '),
+ * Icon registry integration
+ * ======================================================= */
+
+export function createThemeIconConfiguration() {
+  const required = [
+    "ICON_SIZES",
+    "ICON_CONTEXT_SIZES",
+    "ICON_BUTTON_SIZES",
+    "CAD_TOOL_ICON_MAP",
+    "CAMERA_VIEW_ICON_MAP",
+  ];
+
+  const missing = required.filter((name) => !iconSystem[name]);
+
+  if (missing.length > 0) {
+    throw new ThemeIntegrationError(
+      "icons",
+      `Missing icon exports: ${missing.join(", ")}`,
     );
   }
 
-  shadows[1] = palette.elevation.xs;
-  shadows[2] = palette.elevation.sm;
-  shadows[4] = palette.elevation.md;
-  shadows[8] = palette.elevation.lg;
-  shadows[16] = palette.elevation.xl;
-  shadows[24] = palette.elevation.dialog;
+  return freezeDeep(
+    cloneConfiguration({
+      sizes: iconSystem.ICON_SIZES,
 
-  return shadows;
-}
+      contextSizes: iconSystem.ICON_CONTEXT_SIZES,
 
-/* =========================================================
-   TRANSITION FACTORY
-========================================================= */
+      buttonSizes: iconSystem.ICON_BUTTON_SIZES,
 
-export function createTransitions(reducedMotion = false) {
-  const duration = Object.fromEntries(
-    Object.entries(ANIMATION_TOKENS.duration).map(([name, value]) => [
-      name,
-      reducedMotion ? 0 : value,
-    ]),
-  );
+      tools: iconSystem.CAD_TOOL_ICON_MAP,
 
-  return {
-    duration,
+      cameraViews: iconSystem.CAMERA_VIEW_ICON_MAP,
 
-    easing: {
-      ...ANIMATION_TOKENS.easing,
-    },
-  };
-}
+      categories: iconSystem.ICON_CATEGORIES ?? {},
 
-/* =========================================================
-   FOCUS INDICATOR
-========================================================= */
-
-export function createFocusVisibleStyles(theme) {
-  const highContrast = theme.palette.accessibility.highContrast;
-
-  return {
-    outline: `${
-      highContrast
-        ? ACCESSIBILITY_TOKENS.highContrastFocusRingWidth
-        : ACCESSIBILITY_TOKENS.focusRingWidth
-    }px solid ${theme.palette.accessibility.focusRing}`,
-
-    outlineOffset: ACCESSIBILITY_TOKENS.focusRingOffset,
-  };
-}
-
-/* =========================================================
-   SCROLLBAR STYLING
-========================================================= */
-
-export function createScrollbarStyles(theme) {
-  const surfaces = theme.palette.surfaces;
-
-  return {
-    scrollbarWidth: 'thin',
-
-    scrollbarColor: `${surfaces.scrollbarThumb} ${surfaces.scrollbarTrack}`,
-
-    '&::-webkit-scrollbar': {
-      width: 8,
-      height: 8,
-    },
-
-    '&::-webkit-scrollbar-track': {
-      backgroundColor: surfaces.scrollbarTrack,
-    },
-
-    '&::-webkit-scrollbar-thumb': {
-      backgroundColor: surfaces.scrollbarThumb,
-      borderRadius: RADIUS_TOKENS.round,
-      border: `2px solid ${surfaces.scrollbarTrack}`,
-    },
-
-    '&::-webkit-scrollbar-thumb:hover': {
-      backgroundColor: surfaces.scrollbarThumbHover,
-    },
-
-    '&::-webkit-scrollbar-corner': {
-      backgroundColor: surfaces.scrollbarTrack,
-    },
-  };
-}
-
-/* =========================================================
-   GLOBAL CSS VARIABLES
-========================================================= */
-
-export function createGlobalThemeVariables(theme) {
-  return {
-    ...createThemeCssVariables(theme.palette.mode, {
-      highContrast: theme.palette.accessibility.highContrast,
+      accessibility: {
+        decorativeIconsHidden: true,
+        interactiveIconsRequireLabels: true,
+        tooltipDoesNotReplaceAccessibleName: true,
+      },
     }),
-
-    '--jc-spacing-unit': `${SPACING_UNIT}px`,
-
-    '--jc-radius-sm': `${RADIUS_TOKENS.sm}px`,
-
-    '--jc-radius-md': `${RADIUS_TOKENS.md}px`,
-
-    '--jc-radius-lg': `${RADIUS_TOKENS.lg}px`,
-
-    '--jc-radius-xl': `${RADIUS_TOKENS.xl}px`,
-
-    '--jc-sidebar-width': `${LAYOUT_TOKENS.sidebar.width}px`,
-
-    '--jc-sidebar-collapsed-width': `${LAYOUT_TOKENS.sidebar.collapsedWidth}px`,
-
-    '--jc-header-height': `${LAYOUT_TOKENS.header.height}px`,
-
-    '--jc-mobile-header-height': `${LAYOUT_TOKENS.header.mobileHeight}px`,
-
-    '--jc-workspace-toolbar-height': `${LAYOUT_TOKENS.workspace.toolbarHeight}px`,
-
-    '--jc-workspace-left-toolbar-width': `${LAYOUT_TOKENS.workspace.leftToolbarWidth}px`,
-
-    '--jc-workspace-right-panel-width': `${LAYOUT_TOKENS.workspace.rightPanelWidth}px`,
-
-    '--jc-workspace-bottom-panel-height': `${LAYOUT_TOKENS.workspace.bottomPanelHeight}px`,
-
-    '--jc-workspace-status-bar-height': `${LAYOUT_TOKENS.workspace.statusBarHeight}px`,
-
-    '--jc-transition-shortest': `${theme.transitions.duration.shortest}ms`,
-
-    '--jc-transition-standard': `${theme.transitions.duration.standard}ms`,
-
-    '--jc-font-family': TYPOGRAPHY_TOKENS.fontFamily,
-
-    '--jc-monospace-font-family': TYPOGRAPHY_TOKENS.monospaceFontFamily,
-  };
+  );
 }
 
 /* =========================================================
-   GLOBAL BASELINE STYLES
-========================================================= */
+ * Accessibility configuration
+ * ======================================================= */
 
-function createBaselineStyles(theme, options) {
-  const palette = theme.palette;
+export function createThemeAccessibility(options = {}, workspace) {
+  const normalized = normalizeThemeOptions(options);
 
-  return {
-    ':root': {
-      ...createGlobalThemeVariables(theme),
+  return freezeDeep({
+    highContrast: normalized.highContrast,
+    reducedMotion: normalized.reducedMotion,
+    forcedColors: normalized.forcedColors,
+    fontScale: normalized.fontScale,
 
-      colorScheme: palette.mode,
+    minimumTouchTarget: 44,
+    preferredTouchTarget: 48,
+
+    focus: {
+      color: workspace.colors.interaction.focus,
+
+      width: normalized.highContrast ? 3 : 2,
+
+      offset: 2,
+
+      style: "solid",
     },
 
-    html: {
-      boxSizing: 'border-box',
-      width: '100%',
-      minHeight: '100%',
-      WebkitTextSizeAdjust: '100%',
+    contrastTargets: {
+      normalText: 4.5,
+      largeText: 3,
+      nonText: 3,
     },
 
-    '*, *::before, *::after': {
-      boxSizing: 'inherit',
+    keyboard: {
+      visibleFocusRequired: true,
+      skipNavigationRequired: true,
+      modalFocusManagementRequired: true,
     },
 
-    body: {
-      margin: 0,
-      width: '100%',
-      minHeight: '100vh',
+    motion: {
+      decorativeAnimationsEnabled: !normalized.reducedMotion,
+
+      respectSystemPreference: true,
+    },
+
+    accessibilityCertified: false,
+  });
+}
+
+/* =========================================================
+ * Application styles
+ * ======================================================= */
+
+function createApplicationStyles(palette, layout, accessibility) {
+  const focus = accessibility.focus;
+
+  return freezeDeep({
+    root: {
+      display: "flex",
+      flexDirection: "column",
+      minWidth: 0,
+      minHeight: "100dvh",
 
       backgroundColor: palette.background.default,
 
       color: palette.text.primary,
-
-      fontFamily: TYPOGRAPHY_TOKENS.fontFamily,
-
-      WebkitFontSmoothing: 'antialiased',
-
-      MozOsxFontSmoothing: 'grayscale',
-
-      ...createScrollbarStyles(theme),
     },
 
-    '#root': {
-      width: '100%',
-      minHeight: '100vh',
-    },
-
-    'button, input, textarea, select': {
-      fontFamily: 'inherit',
-    },
-
-    'button, [role="button"]': {
-      WebkitTapHighlightColor: 'transparent',
-    },
-
-    a: {
-      color: palette.typographyColors.link,
-      textDecorationThickness: '1px',
-      textUnderlineOffset: '3px',
-    },
-
-    'a:hover': {
-      color: palette.typographyColors.linkHover,
-    },
-
-    'a:focus-visible': {
-      ...createFocusVisibleStyles(theme),
-    },
-
-    'img, video': {
-      maxWidth: '100%',
-    },
-
-    '::selection': {
-      backgroundColor: palette.surfaces.sidebarSelected,
-      color: palette.typographyColors.selected,
-    },
-
-    '.jc-scrollable': {
-      ...createScrollbarStyles(theme),
-      overflow: 'auto',
-      minHeight: 0,
+    shell: {
+      display: "flex",
+      flex: "1 1 auto",
       minWidth: 0,
+      minHeight: 0,
     },
 
-    '.jc-visually-hidden': {
-      position: 'absolute',
-      width: 1,
-      height: 1,
-      padding: 0,
-      margin: -1,
-      overflow: 'hidden',
-      clip: 'rect(0, 0, 0, 0)',
-      whiteSpace: 'nowrap',
-      border: 0,
+    header: {
+      minHeight: layout.headerHeight,
+
+      backgroundColor: palette.background.paper,
+
+      color: palette.text.primary,
+
+      borderBottom: `1px solid ${palette.divider}`,
     },
 
-    '.jc-skip-link': {
-      position: 'fixed',
-      top: 8,
-      left: 8,
-      padding: theme.spacing(1.5, 2),
-      borderRadius: RADIUS_TOKENS.md,
-      backgroundColor: palette.primary.main,
-      color: palette.primary.contrastText,
-      zIndex: Z_INDEX_TOKENS.fatalError,
-      transform: 'translateY(-200%)',
+    sidebar: {
+      width: layout.sidebarWidth,
+      flexShrink: 0,
 
-      '&:focus': {
-        transform: 'translateY(0)',
-        ...createFocusVisibleStyles(theme),
+      backgroundColor: palette.background.paper,
+
+      borderInlineEnd: `1px solid ${palette.divider}`,
+    },
+
+    sidebarCollapsed: {
+      width: layout.sidebarCollapsedWidth,
+    },
+
+    main: {
+      flex: "1 1 auto",
+      minWidth: 0,
+      minHeight: 0,
+    },
+
+    content: {
+      width: "100%",
+      maxWidth: layout.contentMaximumWidth,
+      marginInline: "auto",
+
+      padding: {
+        xs: `${layout.contentPadding.mobile}px`,
+        sm: `${layout.contentPadding.tablet}px`,
+        lg: `${layout.contentPadding.desktop}px`,
       },
     },
 
-    '.jc-numeric': {
-      fontVariantNumeric: 'tabular-nums',
+    footer: {
+      minHeight: layout.footerHeight,
+
+      backgroundColor: palette.background.paper,
+
+      color: palette.text.secondary,
+
+      borderTop: `1px solid ${palette.divider}`,
     },
 
-    '.jc-monospace': {
-      fontFamily: TYPOGRAPHY_TOKENS.monospaceFontFamily,
-      fontVariantNumeric: 'tabular-nums',
+    navigationItem: {
+      borderRadius: "8px",
+      color: palette.text.secondary,
+
+      "&:hover": {
+        backgroundColor: palette.action.hover,
+      },
+
+      '&.Mui-selected, &[aria-current="page"]': {
+        color: palette.primary.main,
+        backgroundColor: palette.action.selected,
+        fontWeight: 600,
+      },
+
+      "&:focus-visible, &.Mui-focusVisible": {
+        outline: `${focus.width}px solid ${focus.color}`,
+
+        outlineOffset: focus.offset,
+      },
+    },
+  });
+}
+
+/* =========================================================
+ * Dashboard styles
+ * ======================================================= */
+
+function createDashboardStyles(palette, shadows) {
+  return freezeDeep({
+    root: {
+      display: "flex",
+      flexDirection: "column",
+      minWidth: 0,
+      gap: {
+        xs: "16px",
+        md: "24px",
+      },
+    },
+
+    header: {
+      display: "flex",
+
+      flexDirection: {
+        xs: "column",
+        sm: "row",
+      },
+
+      alignItems: {
+        xs: "stretch",
+        sm: "center",
+      },
+
+      justifyContent: "space-between",
+      gap: "16px",
+    },
+
+    statisticsGrid: {
+      display: "grid",
+
+      gridTemplateColumns: {
+        xs: "minmax(0, 1fr)",
+        sm: "repeat(2, minmax(0, 1fr))",
+        lg: "repeat(4, minmax(0, 1fr))",
+      },
+
+      gap: "16px",
+    },
+
+    card: {
+      minWidth: 0,
+      height: "100%",
+      padding: "20px",
+      borderRadius: "12px",
+
+      backgroundColor: palette.background.paper,
+
+      border: `1px solid ${palette.divider}`,
+
+      boxShadow: shadows[1],
+    },
+
+    cardTitle: {
+      color: palette.text.secondary,
+      fontSize: "0.875rem",
+      fontWeight: 500,
+    },
+
+    cardValue: {
+      color: palette.text.primary,
+      fontSize: "1.75rem",
+      fontWeight: 700,
+      fontVariantNumeric: "tabular-nums",
+    },
+
+    section: {
+      minWidth: 0,
+      borderRadius: "12px",
+      backgroundColor: palette.background.paper,
+      border: `1px solid ${palette.divider}`,
+    },
+
+    emptyState: {
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      textAlign: "center",
+      minHeight: 200,
+      padding: "24px",
+      color: palette.text.secondary,
+    },
+  });
+}
+
+/* =========================================================
+ * Scrollbar and keyboard shortcut styles
+ * ======================================================= */
+
+function createScrollbarStyles(palette) {
+  return freezeDeep({
+    scrollbarWidth: "thin",
+
+    scrollbarColor: `${palette.text.disabled} transparent`,
+
+    "&::-webkit-scrollbar": {
+      width: 8,
+      height: 8,
+    },
+
+    "&::-webkit-scrollbar-thumb": {
+      backgroundColor: palette.text.disabled,
+      borderRadius: "8px",
+      border: "2px solid transparent",
+      backgroundClip: "padding-box",
+    },
+
+    "&::-webkit-scrollbar-track": {
+      backgroundColor: "transparent",
+    },
+  });
+}
+
+function createKeyboardShortcutStyles(palette) {
+  return freezeDeep({
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    minWidth: 22,
+    minHeight: 22,
+    padding: "2px 6px",
+    borderRadius: "4px",
+    border: `1px solid ${palette.divider}`,
+
+    backgroundColor: palette.background.default,
+
+    color: palette.text.secondary,
+
+    fontFamily: '"SFMono-Regular", Consolas, monospace',
+
+    fontSize: "0.6875rem",
+    fontWeight: 500,
+    lineHeight: 1.4,
+    whiteSpace: "nowrap",
+  });
+}
+
+/* =========================================================
+ * Global accessibility styles
+ * ======================================================= */
+
+function createGlobalStyles(options, palette, accessibility, cssVariables) {
+  const focus = accessibility.focus;
+
+  return {
+    ":root": {
+      ...cssVariables,
+      colorScheme: options.mode,
+    },
+
+    html: {
+      minWidth: 0,
+      colorScheme: options.mode,
+      WebkitTextSizeAdjust: "100%",
+    },
+
+    body: {
+      margin: 0,
+      minWidth: 0,
+      backgroundColor: palette.background.default,
+      color: palette.text.primary,
+    },
+
+    "*, *::before, *::after": {
+      boxSizing: "border-box",
+    },
+
+    ":focus-visible": {
+      outline: `${focus.width}px solid ${focus.color}`,
+
+      outlineOffset: focus.offset,
+    },
+
+    "::selection": {
+      backgroundColor: palette.primary.main,
+      color: palette.primary.contrastText,
+    },
+
+    '[data-jewelcad-numeric="true"]': {
+      fontVariantNumeric: "tabular-nums",
+    },
+
+    "@media (prefers-reduced-motion: reduce)": {
+      html: {
+        scrollBehavior: "auto",
+      },
+
+      '[data-decorative-animation="true"]': {
+        animation: "none !important",
+        transition: "none !important",
+      },
+    },
+
+    "@media (forced-colors: active)": {
+      ":focus-visible": {
+        outline: "2px solid Highlight",
+        boxShadow: "none",
+      },
+
+      '[aria-selected="true"], [aria-pressed="true"]': {
+        outline: "2px solid Highlight",
+      },
     },
 
     ...(options.reducedMotion
       ? {
-          '*, *::before, *::after': {
-            boxSizing: 'inherit',
-            animationDuration: '0.01ms !important',
-            animationIterationCount: '1 !important',
-            transitionDuration: '0.01ms !important',
-            scrollBehavior: 'auto !important',
+          '[data-decorative-animation="true"]': {
+            animation: "none !important",
+            transition: "none !important",
           },
         }
       : {}),
-
-    ...(ANIMATION_TOKENS.respectReducedMotion
-      ? {
-          '@media (prefers-reduced-motion: reduce)': {
-            '*, *::before, *::after': {
-              animationDuration: '0.01ms !important',
-              animationIterationCount: '1 !important',
-              transitionDuration: '0.01ms !important',
-              scrollBehavior: 'auto !important',
-            },
-          },
-        }
-      : {}),
-
-    '@media (forced-colors: active)': {
-      ':focus-visible': {
-        outline: '2px solid Highlight',
-        outlineOffset: 3,
-      },
-
-      '.jc-status-chip': {
-        border: '1px solid CanvasText',
-      },
-    },
   };
 }
 
 /* =========================================================
-   BUTTON COMPONENT OVERRIDES
-========================================================= */
+ * Component override composition
+ *
+ * Preserves function-based MUI style overrides.
+ * Avoids JSON serialization of theme callbacks.
+ * ======================================================= */
 
-function createButtonComponents(theme, options) {
-  const palette = theme.palette;
+function composeStyleOverrides(previous, next) {
+  if (previous === undefined) {
+    return next;
+  }
+
+  if (next === undefined) {
+    return previous;
+  }
+
+  if (
+    typeof previous === "function" ||
+    typeof next === "function" ||
+    Array.isArray(previous) ||
+    Array.isArray(next)
+  ) {
+    return (parameters) => [
+      typeof previous === "function" ? previous(parameters) : previous,
+
+      typeof next === "function" ? next(parameters) : next,
+    ];
+  }
+
+  return mergeConfiguration(previous, next);
+}
+
+function composeComponents(previous = {}, next = {}) {
+  const result = cloneConfiguration(previous);
+
+  for (const [name, configuration] of Object.entries(next)) {
+    const existing = result[name] ?? {};
+
+    const merged = mergeConfiguration(existing, configuration);
+
+    const previousStyles = existing.styleOverrides ?? {};
+
+    const nextStyles = configuration.styleOverrides ?? {};
+
+    const slots = new Set([
+      ...Object.keys(previousStyles),
+      ...Object.keys(nextStyles),
+    ]);
+
+    if (slots.size > 0) {
+      merged.styleOverrides = Object.fromEntries(
+        [...slots].map((slot) => [
+          slot,
+
+          composeStyleOverrides(previousStyles[slot], nextStyles[slot]),
+        ]),
+      );
+    }
+
+    if (existing.variants || configuration.variants) {
+      merged.variants = [
+        ...(existing.variants ?? []),
+        ...(configuration.variants ?? []),
+      ];
+    }
+
+    result[name] = merged;
+  }
+
+  return result;
+}
+
+function createAccessibilityOverrides(options, accessibility) {
+  const focus = accessibility.focus;
+
+  const focusStyle = {
+    outline: `${focus.width}px solid ${focus.color}`,
+
+    outlineOffset: focus.offset,
+  };
+
+  const touchTarget = {
+    "@media (pointer: coarse)": {
+      minHeight: accessibility.minimumTouchTarget,
+      minWidth: accessibility.minimumTouchTarget,
+    },
+  };
+
+  const motionStyle = options.reducedMotion
+    ? {
+        transition: "none",
+      }
+    : {};
 
   return {
     MuiButtonBase: {
-      defaultProps: {
-        disableRipple: options.reducedMotion,
-      },
-
       styleOverrides: {
         root: {
-          '&.Mui-focusVisible': {
-            ...createFocusVisibleStyles(theme),
-          },
+          "&.Mui-focusVisible": focusStyle,
+          ...motionStyle,
         },
       },
     },
 
     MuiButton: {
-      defaultProps: {
-        disableElevation: true,
-        size: 'medium',
-        variant: 'contained',
-      },
-
       styleOverrides: {
         root: {
-          borderRadius: RADIUS_TOKENS.md,
-          fontWeight: 600,
-          textTransform: 'none',
-          whiteSpace: 'nowrap',
-
-          transition: theme.transitions.create([
-            'background-color',
-            'border-color',
-            'box-shadow',
-            'color',
-          ]),
-
-          '&.Mui-disabled': {
-            opacity: 1,
-          },
-        },
-
-        sizeSmall: {
-          minHeight: COMPONENT_SIZE_TOKENS.button.small,
-          padding: theme.spacing(0.5, 1.5),
-          fontSize: '0.75rem',
-        },
-
-        sizeMedium: {
-          minHeight: COMPONENT_SIZE_TOKENS.button.medium,
-          padding: theme.spacing(1, 2),
-        },
-
-        sizeLarge: {
-          minHeight: COMPONENT_SIZE_TOKENS.button.large,
-          padding: theme.spacing(1.25, 3),
-        },
-
-        containedPrimary: {
-          backgroundColor: palette.primary.main,
-          color: palette.primary.contrastText,
-
-          '&:hover': {
-            backgroundColor: palette.primary.dark,
-            color: palette.getContrastText(palette.primary.dark),
-          },
-        },
-
-        outlined: {
-          borderWidth: 1,
-        },
-
-        outlinedPrimary: {
-          borderColor: palette.primary.main,
-
-          '&:hover': {
-            borderColor: palette.primary.main,
-            backgroundColor: palette.interaction.hover,
-          },
-        },
-
-        text: {
-          '&:hover': {
-            backgroundColor: palette.interaction.hover,
-          },
-        },
-
-        startIcon: {
-          marginRight: theme.spacing(1),
-        },
-
-        endIcon: {
-          marginLeft: theme.spacing(1),
+          textTransform: "none",
+          ...touchTarget,
         },
       },
     },
 
     MuiIconButton: {
-      defaultProps: {
-        size: 'medium',
-      },
-
       styleOverrides: {
         root: {
-          borderRadius: RADIUS_TOKENS.md,
-          color: palette.text.secondary,
-
-          '&:hover': {
-            color: palette.text.primary,
-            backgroundColor: palette.interaction.hover,
-          },
-
-          '&.Mui-focusVisible': {
-            ...createFocusVisibleStyles(theme),
-          },
-
-          '@media (pointer: coarse)': {
-            minWidth: ACCESSIBILITY_TOKENS.recommendedTouchTargetSize,
-
-            minHeight: ACCESSIBILITY_TOKENS.recommendedTouchTargetSize,
-          },
-        },
-
-        sizeSmall: {
-          width: COMPONENT_SIZE_TOKENS.iconButton.small,
-          height: COMPONENT_SIZE_TOKENS.iconButton.small,
-        },
-
-        sizeMedium: {
-          width: COMPONENT_SIZE_TOKENS.iconButton.medium,
-          height: COMPONENT_SIZE_TOKENS.iconButton.medium,
-        },
-
-        sizeLarge: {
-          width: COMPONENT_SIZE_TOKENS.iconButton.large,
-          height: COMPONENT_SIZE_TOKENS.iconButton.large,
-        },
-      },
-    },
-
-    MuiButtonGroup: {
-      defaultProps: {
-        disableElevation: true,
-      },
-
-      styleOverrides: {
-        root: {
-          borderRadius: RADIUS_TOKENS.md,
-        },
-
-        grouped: {
-          minWidth: 36,
-        },
-      },
-    },
-
-    MuiToggleButton: {
-      styleOverrides: {
-        root: {
-          color: palette.text.secondary,
-          borderColor: palette.borders.default,
-          textTransform: 'none',
-          borderRadius: RADIUS_TOKENS.sm,
-
-          '&:hover': {
-            backgroundColor: palette.interaction.hover,
-          },
-
-          '&.Mui-selected': {
-            color: palette.typographyColors.selected,
-            backgroundColor: palette.interaction.selected,
-
-            '&:hover': {
-              backgroundColor: palette.interaction.selectedHover,
-            },
-          },
-        },
-      },
-    },
-
-    MuiToggleButtonGroup: {
-      styleOverrides: {
-        root: {
-          borderRadius: RADIUS_TOKENS.md,
-        },
-
-        grouped: {
-          minHeight: 32,
-        },
-      },
-    },
-
-    MuiFab: {
-      styleOverrides: {
-        root: {
-          boxShadow: palette.elevation.md,
-        },
-      },
-    },
-  };
-}
-
-/* =========================================================
-   SURFACE COMPONENT OVERRIDES
-========================================================= */
-
-function createSurfaceComponents(theme) {
-  const palette = theme.palette;
-
-  return {
-    MuiPaper: {
-      defaultProps: {
-        elevation: 0,
-      },
-
-      styleOverrides: {
-        root: {
-          backgroundImage: 'none',
-          backgroundColor: palette.background.paper,
-        },
-
-        rounded: {
-          borderRadius: RADIUS_TOKENS.md,
-        },
-
-        outlined: {
-          borderColor: palette.borders.default,
-        },
-      },
-    },
-
-    MuiCard: {
-      defaultProps: {
-        elevation: 0,
-      },
-
-      styleOverrides: {
-        root: {
-          borderRadius: RADIUS_TOKENS.lg,
-
-          border: `1px solid ${palette.borders.default}`,
-
-          backgroundColor: palette.surfaces.card,
-
-          backgroundImage: 'none',
-
-          boxShadow: palette.elevation.xs,
-
-          transition: theme.transitions.create(['box-shadow', 'border-color']),
-
-          '&.jc-interactive-card:hover': {
-            borderColor: palette.borders.hover,
-            boxShadow: palette.elevation.md,
-          },
-        },
-      },
-    },
-
-    MuiCardHeader: {
-      styleOverrides: {
-        root: {
-          padding: theme.spacing(2, 2, 1),
-        },
-
-        title: {
-          fontSize: '1rem',
-          fontWeight: 600,
-        },
-
-        subheader: {
-          fontSize: '0.8125rem',
-          color: palette.text.secondary,
-        },
-      },
-    },
-
-    MuiCardContent: {
-      styleOverrides: {
-        root: {
-          padding: theme.spacing(2),
-
-          '&:last-child': {
-            paddingBottom: theme.spacing(2),
-          },
-        },
-      },
-    },
-
-    MuiCardActions: {
-      styleOverrides: {
-        root: {
-          padding: theme.spacing(1, 2, 2),
-        },
-      },
-    },
-
-    MuiCardActionArea: {
-      styleOverrides: {
-        root: {
-          borderRadius: 'inherit',
-
-          '&.Mui-focusVisible': {
-            outlineOffset: -3,
-          },
-        },
-      },
-    },
-
-    MuiDivider: {
-      styleOverrides: {
-        root: {
-          borderColor: palette.divider,
-        },
-      },
-    },
-
-    MuiAccordion: {
-      defaultProps: {
-        disableGutters: true,
-        elevation: 0,
-      },
-
-      styleOverrides: {
-        root: {
-          backgroundImage: 'none',
-          borderBottom: `1px solid ${palette.divider}`,
-
-          '&::before': {
-            display: 'none',
-          },
-
-          '&.Mui-expanded': {
-            margin: 0,
-          },
-        },
-      },
-    },
-
-    MuiAccordionSummary: {
-      styleOverrides: {
-        root: {
-          minHeight: 40,
-          padding: theme.spacing(0, 1.5),
-
-          '&.Mui-expanded': {
-            minHeight: 40,
-          },
-        },
-
-        content: {
-          margin: theme.spacing(1, 0),
-
-          '&.Mui-expanded': {
-            margin: theme.spacing(1, 0),
-          },
-        },
-      },
-    },
-
-    MuiAccordionDetails: {
-      styleOverrides: {
-        root: {
-          padding: theme.spacing(1.5),
-        },
-      },
-    },
-  };
-}
-
-/* =========================================================
-   FORM COMPONENT OVERRIDES
-========================================================= */
-
-function createFormComponents(theme) {
-  const palette = theme.palette;
-
-  return {
-    MuiTextField: {
-      defaultProps: {
-        variant: 'outlined',
-        size: 'small',
-        fullWidth: true,
-      },
-    },
-
-    MuiFormControl: {
-      defaultProps: {
-        size: 'small',
-        variant: 'outlined',
-      },
-    },
-
-    MuiFormLabel: {
-      styleOverrides: {
-        root: {
-          color: palette.text.secondary,
-          fontWeight: 500,
-
-          '&.Mui-focused': {
-            color: palette.primary.main,
-          },
-
-          '&.Mui-error': {
-            color: palette.error.main,
-          },
-        },
-
-        asterisk: {
-          color: palette.error.main,
-        },
-      },
-    },
-
-    MuiInputLabel: {
-      styleOverrides: {
-        root: {
-          fontSize: '0.875rem',
+          ...touchTarget,
         },
       },
     },
@@ -1319,2405 +1405,528 @@ function createFormComponents(theme) {
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          backgroundColor: palette.surfaces.input,
-
-          borderRadius: RADIUS_TOKENS.md,
-
-          transition: theme.transitions.create(['border-color', 'background-color', 'box-shadow']),
-
-          '&:hover .MuiOutlinedInput-notchedOutline': {
-            borderColor: palette.borders.hover,
+          "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+            borderWidth: options.highContrast ? 3 : 2,
           },
-
-          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-            borderColor: palette.primary.main,
-            borderWidth: 2,
-          },
-
-          '&.Mui-error .MuiOutlinedInput-notchedOutline': {
-            borderColor: palette.error.main,
-          },
-
-          '&.Mui-disabled': {
-            backgroundColor: palette.surfaces.inputDisabled,
-          },
-
-          '&.Mui-disabled .MuiOutlinedInput-notchedOutline': {
-            borderColor: palette.borders.disabled,
-          },
-        },
-
-        notchedOutline: {
-          borderColor: palette.accessibility.highContrast
-            ? palette.borders.interactive
-            : palette.borders.default,
-        },
-
-        input: {
-          fontSize: '0.875rem',
-
-          '&::placeholder': {
-            color: palette.typographyColors.placeholder,
-            opacity: 1,
-          },
-        },
-
-        inputSizeSmall: {
-          paddingTop: 9,
-          paddingBottom: 9,
         },
       },
     },
 
-    MuiInputBase: {
+    MuiTab: {
       styleOverrides: {
         root: {
-          fontSize: '0.875rem',
-        },
-
-        input: {
-          fontVariantNumeric: 'tabular-nums',
-        },
-      },
-    },
-
-    MuiFormHelperText: {
-      styleOverrides: {
-        root: {
-          fontSize: '0.75rem',
-          lineHeight: 1.5,
-          marginTop: 5,
-        },
-      },
-    },
-
-    MuiSelect: {
-      defaultProps: {
-        size: 'small',
-      },
-
-      styleOverrides: {
-        select: {
-          fontSize: '0.875rem',
-        },
-
-        icon: {
-          color: palette.text.secondary,
-        },
-      },
-    },
-
-    MuiAutocomplete: {
-      defaultProps: {
-        size: 'small',
-        autoHighlight: true,
-      },
-
-      styleOverrides: {
-        paper: {
-          border: `1px solid ${palette.borders.default}`,
-          borderRadius: RADIUS_TOKENS.md,
-          boxShadow: palette.elevation.lg,
-        },
-
-        listbox: {
-          padding: theme.spacing(0.5),
-          ...createScrollbarStyles(theme),
-        },
-
-        option: {
-          borderRadius: RADIUS_TOKENS.sm,
-          fontSize: '0.8125rem',
-          minHeight: 36,
-
-          '&[aria-selected="true"]': {
-            backgroundColor: palette.interaction.selected,
-          },
-
-          '&.Mui-focused': {
-            backgroundColor: palette.interaction.hover,
-          },
-        },
-      },
-    },
-
-    MuiCheckbox: {
-      defaultProps: {
-        size: 'small',
-        color: 'primary',
-      },
-
-      styleOverrides: {
-        root: {
-          padding: 7,
-
-          '&.Mui-focusVisible': {
-            ...createFocusVisibleStyles(theme),
-          },
-        },
-      },
-    },
-
-    MuiRadio: {
-      defaultProps: {
-        size: 'small',
-        color: 'primary',
-      },
-
-      styleOverrides: {
-        root: {
-          padding: 7,
-        },
-      },
-    },
-
-    MuiSwitch: {
-      defaultProps: {
-        size: 'small',
-        color: 'primary',
-      },
-
-      styleOverrides: {
-        root: {
-          padding: 6,
-        },
-
-        track: {
-          borderRadius: 20,
-        },
-
-        switchBase: {
-          '&.Mui-focusVisible .MuiSwitch-thumb': {
-            outline: `2px solid ${palette.accessibility.focusRing}`,
-            outlineOffset: 3,
-          },
-        },
-      },
-    },
-
-    MuiSlider: {
-      defaultProps: {
-        size: 'small',
-        color: 'primary',
-      },
-
-      styleOverrides: {
-        root: {
-          paddingTop: 12,
-          paddingBottom: 12,
-        },
-
-        thumb: {
-          width: 14,
-          height: 14,
-
-          '&.Mui-focusVisible': {
-            ...createFocusVisibleStyles(theme),
-          },
-        },
-
-        rail: {
-          backgroundColor: palette.borders.strong,
-          opacity: 1,
-        },
-
-        valueLabel: {
-          backgroundColor: palette.surfaces.tooltip,
-          color: palette.typographyColors.tooltip,
-          borderRadius: RADIUS_TOKENS.sm,
-        },
-      },
-    },
-
-    MuiFormControlLabel: {
-      styleOverrides: {
-        label: {
-          fontSize: '0.8125rem',
-        },
-      },
-    },
-  };
-}
-
-/* =========================================================
-   TABLE COMPONENT OVERRIDES
-========================================================= */
-
-function createTableComponents(theme) {
-  const palette = theme.palette;
-
-  return {
-    MuiTableContainer: {
-      styleOverrides: {
-        root: {
-          width: '100%',
-          overflowX: 'auto',
-
-          borderRadius: RADIUS_TOKENS.md,
-
-          border: `1px solid ${palette.borders.default}`,
-
-          ...createScrollbarStyles(theme),
-        },
-      },
-    },
-
-    MuiTable: {
-      defaultProps: {
-        size: 'small',
-      },
-
-      styleOverrides: {
-        root: {
-          backgroundColor: palette.surfaces.table,
-          borderCollapse: 'separate',
-          borderSpacing: 0,
-        },
-      },
-    },
-
-    MuiTableHead: {
-      styleOverrides: {
-        root: {
-          backgroundColor: palette.surfaces.tableHeader,
-        },
-      },
-    },
-
-    MuiTableCell: {
-      styleOverrides: {
-        root: {
-          padding: theme.spacing(1.25, 2),
-          fontSize: '0.8125rem',
-          borderBottom: `1px solid ${palette.divider}`,
-        },
-
-        head: {
-          height: COMPONENT_SIZE_TOKENS.table.headerHeight,
-
-          backgroundColor: palette.surfaces.tableHeader,
-
-          color: palette.text.secondary,
-
-          fontWeight: 600,
-
-          whiteSpace: 'nowrap',
-        },
-
-        body: {
-          color: palette.text.primary,
-          fontVariantNumeric: 'tabular-nums',
-        },
-
-        sizeSmall: {
-          padding: theme.spacing(0.875, 1.5),
-        },
-
-        stickyHeader: {
-          backgroundColor: palette.surfaces.tableHeader,
-          zIndex: 2,
-        },
-      },
-    },
-
-    MuiTableRow: {
-      defaultProps: {
-        hover: true,
-      },
-
-      styleOverrides: {
-        root: {
-          height: COMPONENT_SIZE_TOKENS.table.rowHeight,
-
-          '&.MuiTableRow-hover:hover': {
-            backgroundColor: palette.surfaces.tableHover,
-          },
-
-          '&.Mui-selected': {
-            backgroundColor: palette.surfaces.tableSelected,
-
-            '&:hover': {
-              backgroundColor: palette.interaction.selectedHover,
-            },
-          },
-
-          '&:last-child .MuiTableCell-body': {
-            borderBottom: 0,
-          },
-        },
-
-        head: {
-          height: COMPONENT_SIZE_TOKENS.table.headerHeight,
-        },
-      },
-    },
-
-    MuiTableSortLabel: {
-      styleOverrides: {
-        root: {
-          fontWeight: 600,
-
-          '&.Mui-active': {
-            color: palette.primary.main,
-          },
-
-          '&.Mui-active .MuiTableSortLabel-icon': {
-            color: palette.primary.main,
-          },
-        },
-      },
-    },
-
-    MuiTablePagination: {
-      styleOverrides: {
-        root: {
-          borderTop: `1px solid ${palette.divider}`,
-          color: palette.text.secondary,
-        },
-
-        toolbar: {
-          minHeight: 48,
-        },
-
-        selectLabel: {
-          fontSize: '0.75rem',
-        },
-
-        displayedRows: {
-          fontSize: '0.75rem',
-          fontVariantNumeric: 'tabular-nums',
-        },
-      },
-    },
-
-    MuiPagination: {
-      defaultProps: {
-        size: 'small',
-        shape: 'rounded',
-        color: 'primary',
-      },
-    },
-
-    MuiPaginationItem: {
-      styleOverrides: {
-        root: {
-          borderRadius: RADIUS_TOKENS.sm,
-
-          '&.Mui-selected': {
-            fontWeight: 600,
-          },
-        },
-      },
-    },
-  };
-}
-
-/* =========================================================
-   DIALOG AND OVERLAY COMPONENTS
-========================================================= */
-
-function createOverlayComponents(theme, options) {
-  const palette = theme.palette;
-
-  return {
-    MuiDialog: {
-      defaultProps: {
-        fullWidth: true,
-        maxWidth: 'sm',
-
-        transitionDuration: options.reducedMotion ? 0 : undefined,
-      },
-
-      styleOverrides: {
-        paper: {
-          borderRadius: RADIUS_TOKENS.xl,
-
-          backgroundColor: palette.surfaces.dialog,
-
-          backgroundImage: 'none',
-
-          border: `1px solid ${palette.borders.default}`,
-
-          boxShadow: palette.elevation.dialog,
-
-          [theme.breakpoints.down('sm')]: {
-            margin: theme.spacing(2),
-            maxWidth: `calc(100% - ${theme.spacing(4)})`,
-          },
-        },
-      },
-    },
-
-    MuiDialogTitle: {
-      styleOverrides: {
-        root: {
-          fontSize: '1.125rem',
-          fontWeight: 600,
-          padding: theme.spacing(2.5, 3),
-          borderBottom: `1px solid ${palette.divider}`,
-        },
-      },
-    },
-
-    MuiDialogContent: {
-      styleOverrides: {
-        root: {
-          padding: theme.spacing(2.5, 3),
-          ...createScrollbarStyles(theme),
-
-          '&.MuiDialogContent-dividers': {
-            borderColor: palette.divider,
-          },
-        },
-      },
-    },
-
-    MuiDialogActions: {
-      styleOverrides: {
-        root: {
-          padding: theme.spacing(2, 3),
-          gap: theme.spacing(1),
-          borderTop: `1px solid ${palette.divider}`,
-
-          [theme.breakpoints.down('sm')]: {
-            flexWrap: 'wrap',
-          },
-        },
-      },
-    },
-
-    MuiBackdrop: {
-      styleOverrides: {
-        root: {
-          backgroundColor: palette.interaction.overlay,
-        },
-
-        invisible: {
-          backgroundColor: 'transparent',
-        },
-      },
-    },
-
-    MuiPopover: {
-      styleOverrides: {
-        paper: {
-          borderRadius: RADIUS_TOKENS.md,
-          border: `1px solid ${palette.borders.default}`,
-          backgroundColor: palette.surfaces.popover,
-          boxShadow: palette.elevation.lg,
-        },
-      },
-    },
-
-    MuiMenu: {
-      styleOverrides: {
-        paper: {
-          minWidth: 160,
-          backgroundColor: palette.surfaces.menu,
-          borderRadius: RADIUS_TOKENS.md,
-          border: `1px solid ${palette.borders.default}`,
-          boxShadow: palette.elevation.lg,
-        },
-
-        list: {
-          padding: theme.spacing(0.5),
+          "&.Mui-focusVisible": focusStyle,
+          ...touchTarget,
         },
       },
     },
 
     MuiMenuItem: {
-      defaultProps: {
-        dense: true,
-      },
-
       styleOverrides: {
         root: {
-          minHeight: 36,
-          padding: theme.spacing(0.875, 1.25),
-          borderRadius: RADIUS_TOKENS.sm,
-          fontSize: '0.8125rem',
-
-          '&:hover': {
-            backgroundColor: palette.interaction.hover,
-          },
-
-          '&.Mui-selected': {
-            color: palette.typographyColors.selected,
-            backgroundColor: palette.interaction.selected,
-
-            '&:hover': {
-              backgroundColor: palette.interaction.selectedHover,
-            },
-          },
+          "&.Mui-focusVisible": focusStyle,
+          ...touchTarget,
         },
       },
     },
 
     MuiTooltip: {
       defaultProps: {
-        arrow: true,
         enterDelay: 400,
-        enterNextDelay: 150,
-        leaveDelay: 0,
-      },
-
-      styleOverrides: {
-        tooltip: {
-          maxWidth: 320,
-          padding: theme.spacing(0.75, 1.25),
-          borderRadius: RADIUS_TOKENS.sm,
-          fontSize: '0.75rem',
-          fontWeight: 500,
-          lineHeight: 1.5,
-          backgroundColor: palette.surfaces.tooltip,
-          color: palette.typographyColors.tooltip,
-          boxShadow: palette.elevation.sm,
-        },
-
-        arrow: {
-          color: palette.surfaces.tooltip,
-        },
+        enterNextDelay: 100,
       },
     },
 
-    MuiDrawer: {
-      styleOverrides: {
-        paper: {
-          backgroundColor: palette.surfaces.sidebar,
-          backgroundImage: 'none',
-          borderColor: palette.borders.default,
-          ...createScrollbarStyles(theme),
-        },
-
-        paperAnchorDockedLeft: {
-          borderRight: `1px solid ${palette.divider}`,
-        },
-
-        paperAnchorDockedRight: {
-          borderLeft: `1px solid ${palette.divider}`,
-        },
-      },
-    },
-  };
-}
-
-/* =========================================================
-   NAVIGATION COMPONENTS
-========================================================= */
-
-function createNavigationComponents(theme) {
-  const palette = theme.palette;
-
-  return {
-    MuiAppBar: {
-      defaultProps: {
-        elevation: 0,
-        color: 'default',
-      },
-
-      styleOverrides: {
-        root: {
-          backgroundColor: palette.surfaces.header,
-          color: palette.text.primary,
-          backgroundImage: 'none',
-          borderBottom: `1px solid ${palette.divider}`,
-        },
-      },
-    },
-
-    MuiToolbar: {
-      styleOverrides: {
-        root: {
-          minHeight: LAYOUT_TOKENS.header.height,
-
-          [theme.breakpoints.down('sm')]: {
-            minHeight: LAYOUT_TOKENS.header.mobileHeight,
-          },
-        },
-
-        dense: {
-          minHeight: LAYOUT_TOKENS.workspace.toolbarHeight,
-        },
-      },
-    },
-
-    MuiList: {
-      styleOverrides: {
-        root: {
-          paddingTop: 4,
-          paddingBottom: 4,
-        },
-      },
-    },
-
-    MuiListItemButton: {
-      styleOverrides: {
-        root: {
-          minHeight: 42,
-
-          padding: theme.spacing(1, 1.5),
-
-          borderRadius: RADIUS_TOKENS.md,
-
-          margin: theme.spacing(0.25, 0.75),
-
-          color: palette.text.secondary,
-
-          '&:hover': {
-            color: palette.text.primary,
-            backgroundColor: palette.surfaces.sidebarHover,
-          },
-
-          '&.Mui-selected': {
-            backgroundColor: palette.surfaces.sidebarSelected,
-            color: palette.typographyColors.selected,
-
-            '& .MuiListItemIcon-root': {
-              color: palette.primary.main,
-            },
-
-            '& .MuiListItemText-primary': {
-              fontWeight: 600,
-            },
-
-            '&:hover': {
-              backgroundColor: palette.surfaces.sidebarSelected,
+    ...(options.reducedMotion
+      ? {
+          MuiSkeleton: {
+            defaultProps: {
+              animation: false,
             },
           },
-        },
-      },
-    },
 
-    MuiListItemIcon: {
-      styleOverrides: {
-        root: {
-          minWidth: 36,
-          color: 'inherit',
-        },
-      },
-    },
-
-    MuiListItemText: {
-      styleOverrides: {
-        primary: {
-          fontSize: '0.8125rem',
-          fontWeight: 500,
-        },
-
-        secondary: {
-          fontSize: '0.75rem',
-        },
-      },
-    },
-
-    MuiListSubheader: {
-      styleOverrides: {
-        root: {
-          backgroundColor: 'transparent',
-          color: palette.typographyColors.tertiary,
-          fontSize: '0.6875rem',
-          fontWeight: 600,
-          lineHeight: '32px',
-          letterSpacing: '0.06em',
-          textTransform: 'uppercase',
-        },
-      },
-    },
-
-    MuiBreadcrumbs: {
-      styleOverrides: {
-        root: {
-          fontSize: '0.75rem',
-          color: palette.text.secondary,
-        },
-
-        separator: {
-          marginLeft: 6,
-          marginRight: 6,
-          color: palette.typographyColors.tertiary,
-        },
-      },
-    },
-
-    MuiLink: {
-      defaultProps: {
-        underline: 'hover',
-      },
-
-      styleOverrides: {
-        root: {
-          color: palette.typographyColors.link,
-
-          '&:hover': {
-            color: palette.typographyColors.linkHover,
+          MuiDialog: {
+            defaultProps: {
+              transitionDuration: 0,
+            },
           },
 
-          '&:focus-visible': {
-            ...createFocusVisibleStyles(theme),
+          MuiDrawer: {
+            defaultProps: {
+              transitionDuration: 0,
+            },
           },
-        },
-      },
-    },
 
-    MuiTabs: {
-      defaultProps: {
-        textColor: 'primary',
-        indicatorColor: 'primary',
-        variant: 'scrollable',
-        scrollButtons: 'auto',
-      },
-
-      styleOverrides: {
-        root: {
-          minHeight: 44,
-          borderBottom: `1px solid ${palette.divider}`,
-        },
-
-        indicator: {
-          height: 3,
-          borderRadius: '3px 3px 0 0',
-        },
-      },
-    },
-
-    MuiTab: {
-      defaultProps: {
-        disableRipple: true,
-      },
-
-      styleOverrides: {
-        root: {
-          minHeight: 44,
-          minWidth: 72,
-          padding: theme.spacing(1, 2),
-          textTransform: 'none',
-          fontWeight: 500,
-          fontSize: '0.8125rem',
-
-          '&.Mui-selected': {
-            fontWeight: 600,
+          MuiCollapse: {
+            defaultProps: {
+              timeout: 0,
+            },
           },
-        },
-      },
-    },
 
-    MuiBottomNavigation: {
-      styleOverrides: {
-        root: {
-          height: 60,
-          borderTop: `1px solid ${palette.divider}`,
-          backgroundColor: palette.surfaces.paper,
-        },
-      },
-    },
-
-    MuiBottomNavigationAction: {
-      styleOverrides: {
-        root: {
-          minWidth: 48,
-
-          '&.Mui-selected': {
-            color: palette.primary.main,
+          MuiSnackbar: {
+            defaultProps: {
+              transitionDuration: 0,
+            },
           },
-        },
-
-        label: {
-          fontSize: '0.6875rem',
-
-          '&.Mui-selected': {
-            fontSize: '0.75rem',
-          },
-        },
-      },
-    },
+        }
+      : {}),
   };
 }
 
-/* =========================================================
-   FEEDBACK AND STATUS COMPONENTS
-========================================================= */
+export function createThemeComponentOverrides(options, dependencies) {
+  const configuration = invokeFactory("components", {
+    ...options,
 
-function createFeedbackComponents(theme, options) {
-  const palette = theme.palette;
+    designTokens: dependencies.designTokens,
 
-  return {
-    MuiChip: {
-      defaultProps: {
-        size: 'small',
-        variant: 'filled',
-      },
+    typography: dependencies.typography.mui,
 
-      styleOverrides: {
-        root: {
-          fontSize: '0.6875rem',
-          fontWeight: 600,
-          borderRadius: RADIUS_TOKENS.sm,
-        },
+    shadows: dependencies.shadows.mui,
 
-        sizeSmall: {
-          height: COMPONENT_SIZE_TOKENS.chip.small,
-        },
+    palette: dependencies.palette,
 
-        sizeMedium: {
-          height: COMPONENT_SIZE_TOKENS.chip.medium,
-        },
+    workspace: dependencies.workspace,
 
-        filledDefault: {
-          backgroundColor: palette.semantic.neutral.background,
-          color: palette.semantic.neutral.foreground,
-        },
+    theme: dependencies.baseTheme,
+  });
 
-        filledSuccess: {
-          backgroundColor: palette.semantic.success.background,
-          color: palette.semantic.success.foreground,
-        },
+  const supplied =
+    configuration.components ?? configuration.overrides ?? configuration;
 
-        filledError: {
-          backgroundColor: palette.semantic.error.background,
-          color: palette.semantic.error.foreground,
-        },
+  if (!isPlainObject(supplied)) {
+    throw new ThemeIntegrationError(
+      "components",
+      "Invalid Material UI component override configuration.",
+    );
+  }
 
-        filledWarning: {
-          backgroundColor: palette.semantic.warning.background,
-          color: palette.semantic.warning.foreground,
-        },
+  const componentNames = Object.keys(supplied);
 
-        filledInfo: {
-          backgroundColor: palette.semantic.info.background,
-          color: palette.semantic.info.foreground,
-        },
-      },
-    },
+  if (
+    componentNames.length === 0 ||
+    componentNames.some((name) => !name.startsWith("Mui"))
+  ) {
+    throw new ThemeIntegrationError(
+      "components",
+      "Expected a non-empty map of Mui component names.",
+    );
+  }
 
-    MuiAlert: {
-      defaultProps: {
-        variant: 'standard',
-      },
+  const globalStyles = createGlobalStyles(
+    options,
+    dependencies.palette,
+    dependencies.accessibility,
+    dependencies.cssVariables,
+  );
 
-      styleOverrides: {
-        root: {
-          borderRadius: RADIUS_TOKENS.md,
-          fontSize: '0.8125rem',
-          alignItems: 'flex-start',
-        },
-
-        standardSuccess: {
-          backgroundColor: palette.semantic.success.background,
-          color: palette.semantic.success.foreground,
-        },
-
-        standardError: {
-          backgroundColor: palette.semantic.error.background,
-          color: palette.semantic.error.foreground,
-        },
-
-        standardWarning: {
-          backgroundColor: palette.semantic.warning.background,
-          color: palette.semantic.warning.foreground,
-        },
-
-        standardInfo: {
-          backgroundColor: palette.semantic.info.background,
-          color: palette.semantic.info.foreground,
-        },
-
-        icon: {
-          alignItems: 'center',
-        },
-      },
-    },
-
-    MuiAlertTitle: {
-      styleOverrides: {
-        root: {
-          fontWeight: 600,
-          fontSize: '0.875rem',
-        },
-      },
-    },
-
-    MuiSnackbar: {
-      defaultProps: {
-        anchorOrigin: {
-          vertical: 'bottom',
-          horizontal: 'right',
-        },
-      },
-
-      styleOverrides: {
-        root: {
-          zIndex: Z_INDEX_TOKENS.snackbar,
-        },
-      },
-    },
-
-    MuiSnackbarContent: {
-      styleOverrides: {
-        root: {
-          backgroundColor: palette.surfaces.tooltip,
-          color: palette.typographyColors.tooltip,
-          borderRadius: RADIUS_TOKENS.md,
-          boxShadow: palette.elevation.lg,
-        },
-      },
-    },
-
-    MuiSkeleton: {
-      defaultProps: {
-        animation: options.reducedMotion ? false : 'wave',
-      },
-
-      styleOverrides: {
-        root: {
-          backgroundColor: palette.surfaces.skeleton,
-        },
-
-        rounded: {
-          borderRadius: RADIUS_TOKENS.md,
-        },
-      },
-    },
-
-    MuiCircularProgress: {
-      defaultProps: {
-        color: 'primary',
-        thickness: 4,
-        disableShrink: options.reducedMotion,
-      },
-    },
-
-    MuiLinearProgress: {
-      defaultProps: {
-        color: 'primary',
-      },
-
-      styleOverrides: {
-        root: {
-          height: 5,
-          borderRadius: RADIUS_TOKENS.round,
-          backgroundColor: palette.surfaces.skeleton,
-        },
-
-        bar: {
-          borderRadius: RADIUS_TOKENS.round,
-        },
-      },
-    },
-
-    MuiBadge: {
-      styleOverrides: {
-        badge: {
-          fontSize: '0.625rem',
-          fontWeight: 600,
-          minWidth: 17,
-          height: 17,
-        },
-      },
-    },
-
-    MuiAvatar: {
-      styleOverrides: {
-        root: {
-          width: COMPONENT_SIZE_TOKENS.avatar.medium,
-          height: COMPONENT_SIZE_TOKENS.avatar.medium,
-          fontSize: '0.875rem',
-          fontWeight: 600,
-          backgroundColor: palette.primary.main,
-          color: palette.primary.contrastText,
-        },
-
-        rounded: {
-          borderRadius: RADIUS_TOKENS.md,
-        },
-      },
-    },
-
-    MuiAvatarGroup: {
-      styleOverrides: {
-        avatar: {
-          borderColor: palette.background.paper,
-        },
-      },
-    },
-  };
-}
-
-/* =========================================================
-   TYPOGRAPHY COMPONENT CONFIGURATION
-========================================================= */
-
-function createTypographyComponents() {
-  return {
-    MuiTypography: {
-      defaultProps: {
-        variantMapping: {
-          h1: 'h1',
-          h2: 'h2',
-          h3: 'h3',
-          h4: 'h4',
-          h5: 'h5',
-          h6: 'h6',
-
-          subtitle1: 'p',
-          subtitle2: 'p',
-
-          body1: 'p',
-          body2: 'p',
-
-          pageTitle: 'h1',
-          sectionTitle: 'h2',
-          panelTitle: 'h3',
-
-          toolbarLabel: 'span',
-          metricValue: 'span',
-          metricLabel: 'span',
-          measurement: 'span',
-          command: 'code',
-          statusLabel: 'span',
-          keyboardShortcut: 'kbd',
-        },
-      },
-    },
-  };
-}
-
-/* =========================================================
-   STEP COMPONENT OVERRIDES
-========================================================= */
-
-function createStepperComponents(theme) {
-  return {
-    MuiStepLabel: {
-      styleOverrides: {
-        label: {
-          fontSize: '0.8125rem',
-
-          '&.Mui-active': {
-            fontWeight: 600,
-          },
-
-          '&.Mui-completed': {
-            fontWeight: 500,
-          },
-        },
-      },
-    },
-
-    MuiStepIcon: {
-      styleOverrides: {
-        root: {
-          color: theme.palette.borders.strong,
-
-          '&.Mui-active': {
-            color: theme.palette.primary.main,
-          },
-
-          '&.Mui-completed': {
-            color: theme.palette.success.main,
-          },
-        },
-      },
-    },
-
-    MuiStepConnector: {
-      styleOverrides: {
-        line: {
-          borderColor: theme.palette.borders.default,
-        },
-      },
-    },
-  };
-}
-
-/* =========================================================
-   CENTRALIZED COMPONENT OVERRIDES
-========================================================= */
-
-export function createComponentOverrides(theme, options = {}) {
-  return {
+  const globalOverrides = {
     MuiCssBaseline: {
-      styleOverrides: createBaselineStyles(theme, options),
+      styleOverrides: globalStyles,
     },
-
-    ...createButtonComponents(theme, options),
-
-    ...createSurfaceComponents(theme),
-
-    ...createFormComponents(theme),
-
-    ...createTableComponents(theme),
-
-    ...createOverlayComponents(theme, options),
-
-    ...createNavigationComponents(theme),
-
-    ...createFeedbackComponents(theme, options),
-
-    ...createTypographyComponents(),
-
-    ...createStepperComponents(theme),
   };
+
+  const accessibilityOverrides = createAccessibilityOverrides(
+    options,
+    dependencies.accessibility,
+  );
+
+  /*
+   * MuiCssBaseline accepts a complete style object
+   * or callback, rather than normal component slots.
+   */
+
+  const baseline = supplied.MuiCssBaseline?.styleOverrides;
+
+  const components = composeComponents(supplied, accessibilityOverrides);
+
+  components.MuiCssBaseline = {
+    ...components.MuiCssBaseline,
+
+    styleOverrides: composeStyleOverrides(
+      baseline,
+      globalOverrides.MuiCssBaseline.styleOverrides,
+    ),
+  };
+
+  return components;
 }
 
 /* =========================================================
-   CAD WORKSPACE CONTAINER STYLES
-========================================================= */
+ * CSS variable generation
+ * ======================================================= */
 
-function createWorkspaceContainerStyles(theme) {
-  const palette = theme.palette;
+function toKebabCase(value) {
+  return value
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replaceAll("_", "-")
+    .toLowerCase();
+}
 
-  return {
-    root: {
-      display: 'flex',
-      flexDirection: 'column',
+function appendCssVariables(target, source, prefix) {
+  if (!isPlainObject(source)) {
+    return;
+  }
 
-      width: '100%',
-      height: '100%',
+  for (const [key, value] of Object.entries(source)) {
+    const name = `${prefix}-${toKebabCase(key)}`;
 
-      minWidth: 0,
-      minHeight: 0,
+    if (isPlainObject(value)) {
+      appendCssVariables(target, value, name);
+    } else if (typeof value === "string" || typeof value === "number") {
+      target[name] = String(value);
+    }
+  }
+}
 
-      overflow: 'hidden',
+function resolveLegacyCssVariables(options) {
+  if (typeof paletteSystem.createThemeCssVariables !== "function") {
+    return {};
+  }
 
-      backgroundColor: palette.surfaces.application,
+  const variables = paletteSystem.createThemeCssVariables(
+    options.mode,
+    options,
+  );
 
-      color: palette.text.primary,
+  return isPlainObject(variables) ? variables : {};
+}
+
+function buildThemeCssVariables(
+  options,
+  palette,
+  designTokens,
+  layout,
+  workspace,
+) {
+  const variables = mergeConfiguration(
+    resolveLegacyCssVariables(options),
+
+    designTokens.cssVariables,
+
+    createWorkspaceCssVariables(options),
+  );
+
+  appendCssVariables(
+    variables,
+    {
+      primary: palette.primary,
+      secondary: palette.secondary,
+      background: palette.background,
+      text: palette.text,
+      divider: palette.divider,
+      success: palette.success,
+      warning: palette.warning,
+      error: palette.error,
+      info: palette.info,
     },
+    "--jc-color",
+  );
 
-    content: {
-      display: 'flex',
-      flex: '1 1 auto',
-      minWidth: 0,
-      minHeight: 0,
-      overflow: 'hidden',
-    },
+  for (const [name, value] of Object.entries(layout)) {
+    if (typeof value === "number") {
+      variables[`--jc-layout-${toKebabCase(name)}`] = `${value}px`;
+    }
+  }
 
-    viewport: {
-      position: 'relative',
+  variables["--jc-font-scale"] = String(options.fontScale);
 
-      flex: '1 1 auto',
+  variables["--jc-color-scheme"] = options.mode;
 
-      minWidth: 0,
-      minHeight: 0,
+  variables["--jc-focus-color"] = workspace.colors.interaction.focus;
 
-      overflow: 'hidden',
+  variables["--jc-focus-width"] = options.highContrast ? "3px" : "2px";
 
-      isolation: 'isolate',
+  variables["--jc-sidebar-width"] = `${layout.sidebarWidth}px`;
 
-      backgroundColor: palette.cad.viewport.background,
+  variables["--jc-sidebar-collapsed-width"] =
+    `${layout.sidebarCollapsedWidth}px`;
 
-      '& canvas': {
-        display: 'block',
-        width: '100%',
-        height: '100%',
-      },
-    },
+  variables["--jc-header-height"] = `${layout.headerHeight}px`;
 
-    viewportOverlay: {
-      position: 'absolute',
-      inset: 0,
-      pointerEvents: 'none',
-      zIndex: Z_INDEX_TOKENS.viewportOverlay,
-    },
+  variables["--jc-mobile-header-height"] = `${layout.mobileHeaderHeight}px`;
 
-    viewportControls: {
-      position: 'absolute',
-      top: 12,
-      left: 12,
-      display: 'flex',
-      alignItems: 'center',
-      gap: theme.spacing(0.5),
-      pointerEvents: 'auto',
-      zIndex: Z_INDEX_TOKENS.viewportControls,
-    },
+  variables["--jc-footer-height"] = `${layout.footerHeight}px`;
 
-    viewportControlGroup: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: theme.spacing(0.5),
+  variables["--jc-workspace-toolbar-height"] =
+    `${layout.workspaceToolbarHeight}px`;
 
-      padding: theme.spacing(0.5),
-
-      backgroundColor: palette.cad.viewport.overlayBackground,
-
-      border: `1px solid ${palette.cad.viewport.overlayBorder}`,
-
-      borderRadius: RADIUS_TOKENS.md,
-
-      boxShadow: palette.elevation.sm,
-    },
-
-    viewportLabel: {
-      padding: theme.spacing(0.5, 1),
-
-      backgroundColor: palette.cad.viewport.overlayBackground,
-
-      color: palette.cad.viewport.overlayText,
-
-      borderRadius: RADIUS_TOKENS.sm,
-
-      fontSize: '0.6875rem',
-
-      fontWeight: 600,
-    },
-
-    viewCube: {
-      position: 'absolute',
-      top: 12,
-      right: 12,
-
-      width: LAYOUT_TOKENS.workspace.viewCubeSize,
-
-      height: LAYOUT_TOKENS.workspace.viewCubeSize,
-
-      pointerEvents: 'auto',
-
-      zIndex: Z_INDEX_TOKENS.viewportViewCube,
-    },
-
-    loadingOverlay: {
-      position: 'absolute',
-      inset: 0,
-
-      display: 'flex',
-      flexDirection: 'column',
-
-      alignItems: 'center',
-      justifyContent: 'center',
-
-      gap: theme.spacing(2),
-
-      backgroundColor: palette.cad.viewport.loading.background,
-
-      color: palette.cad.viewport.loading.text,
-
-      zIndex: Z_INDEX_TOKENS.viewportControls + 1,
-    },
-  };
+  return freezeDeep(variables);
 }
 
 /* =========================================================
-   CAD WORKSPACE TOOLBAR STYLES
-========================================================= */
-
-function createWorkspaceToolbarStyles(theme) {
-  const palette = theme.palette;
-
-  return {
-    top: {
-      display: 'flex',
-      alignItems: 'center',
-      flexShrink: 0,
-
-      minHeight: LAYOUT_TOKENS.workspace.toolbarHeight,
-
-      padding: theme.spacing(0.5, 1),
-
-      gap: theme.spacing(0.5),
-
-      backgroundColor: palette.surfaces.toolbar,
-
-      borderBottom: `1px solid ${palette.divider}`,
-
-      overflowX: 'auto',
-
-      zIndex: Z_INDEX_TOKENS.workspaceToolbar,
-
-      ...createScrollbarStyles(theme),
-    },
-
-    left: {
-      display: 'flex',
-      flexDirection: 'column',
-
-      alignItems: 'center',
-
-      flexShrink: 0,
-
-      width: LAYOUT_TOKENS.workspace.leftToolbarWidth,
-
-      padding: theme.spacing(1, 0.5),
-
-      gap: theme.spacing(0.75),
-
-      backgroundColor: palette.surfaces.toolbar,
-
-      borderRight: `1px solid ${palette.divider}`,
-
-      overflowY: 'auto',
-
-      ...createScrollbarStyles(theme),
-    },
-
-    group: {
-      display: 'flex',
-      alignItems: 'center',
-      flexShrink: 0,
-      gap: theme.spacing(0.5),
-    },
-
-    verticalGroup: {
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      gap: theme.spacing(0.5),
-      width: '100%',
-    },
-
-    button: {
-      width: LAYOUT_TOKENS.workspace.toolButtonSize,
-
-      height: LAYOUT_TOKENS.workspace.toolButtonSize,
-
-      borderRadius: RADIUS_TOKENS.md,
-
-      color: palette.text.secondary,
-
-      border: '1px solid transparent',
-
-      flexShrink: 0,
-
-      '&:hover': {
-        backgroundColor: palette.surfaces.toolbarHover,
-        color: palette.text.primary,
-      },
-
-      '&.Mui-selected, &[aria-pressed="true"]': {
-        backgroundColor: palette.surfaces.toolbarSelected,
-
-        color: palette.typographyColors.selected,
-
-        borderColor: palette.borders.selected,
-      },
-
-      '&:focus-visible': {
-        ...createFocusVisibleStyles(theme),
-      },
-
-      '&:disabled, &.Mui-disabled': {
-        color: palette.text.disabled,
-      },
-    },
-
-    compactButton: {
-      width: LAYOUT_TOKENS.workspace.compactToolButtonSize,
-      height: LAYOUT_TOKENS.workspace.compactToolButtonSize,
-      borderRadius: RADIUS_TOKENS.sm,
-    },
-
-    separator: {
-      flexShrink: 0,
-      width: 1,
-      height: 24,
-      margin: theme.spacing(0, 0.5),
-      backgroundColor: palette.divider,
-    },
-
-    verticalSeparator: {
-      width: '80%',
-      height: 1,
-      margin: theme.spacing(0.5, 0),
-      backgroundColor: palette.divider,
-    },
-
-    label: {
-      fontSize: '0.625rem',
-      lineHeight: 1.3,
-      textAlign: 'center',
-      color: palette.text.secondary,
-    },
-  };
-}
-
-/* =========================================================
-   CAD WORKSPACE PANEL STYLES
-========================================================= */
-
-function createWorkspacePanelStyles(theme) {
-  const palette = theme.palette;
-
-  return {
-    root: {
-      display: 'flex',
-      flexDirection: 'column',
-      minWidth: 0,
-      minHeight: 0,
-
-      backgroundColor: palette.surfaces.panel,
-
-      overflow: 'hidden',
-    },
-
-    right: {
-      width: LAYOUT_TOKENS.workspace.rightPanelWidth,
-
-      flexShrink: 0,
-
-      minHeight: 0,
-
-      display: 'flex',
-      flexDirection: 'column',
-
-      backgroundColor: palette.surfaces.panel,
-
-      borderLeft: `1px solid ${palette.borders.panel}`,
-
-      overflow: 'hidden',
-    },
-
-    bottom: {
-      display: 'flex',
-      flexDirection: 'column',
-
-      height: LAYOUT_TOKENS.workspace.bottomPanelHeight,
-
-      flexShrink: 0,
-
-      minWidth: 0,
-
-      backgroundColor: palette.surfaces.panel,
-
-      borderTop: `1px solid ${palette.borders.panel}`,
-
-      overflow: 'hidden',
-    },
-
-    header: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-
-      minHeight: LAYOUT_TOKENS.workspace.panelHeaderHeight,
-
-      flexShrink: 0,
-
-      padding: theme.spacing(0.5, 1.5),
-
-      backgroundColor: palette.surfaces.panelHeader,
-
-      borderBottom: `1px solid ${palette.divider}`,
-    },
-
-    title: {
-      fontSize: '0.8125rem',
-      fontWeight: 600,
-      color: palette.text.primary,
-    },
-
-    body: {
-      flex: '1 1 auto',
-      minHeight: 0,
-      minWidth: 0,
-
-      overflow: 'auto',
-
-      ...createScrollbarStyles(theme),
-    },
-
-    section: {
-      padding: theme.spacing(1.5),
-      borderBottom: `1px solid ${palette.divider}`,
-    },
-
-    sectionTitle: {
-      fontSize: '0.6875rem',
-      fontWeight: 600,
-      letterSpacing: '0.04em',
-      textTransform: 'uppercase',
-      color: palette.text.secondary,
-      marginBottom: theme.spacing(1),
-    },
-
-    propertyRow: {
-      display: 'grid',
-
-      gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.2fr)',
-
-      alignItems: 'center',
-
-      gap: theme.spacing(1),
-
-      minHeight: 34,
-
-      marginBottom: theme.spacing(0.5),
-    },
-
-    propertyLabel: {
-      fontSize: '0.75rem',
-      color: palette.text.secondary,
-      overflowWrap: 'anywhere',
-    },
-
-    propertyValue: {
-      minWidth: 0,
-
-      fontSize: '0.75rem',
-
-      color: palette.text.primary,
-
-      fontVariantNumeric: 'tabular-nums',
-    },
-
-    emptyState: {
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-
-      gap: theme.spacing(1),
-
-      padding: theme.spacing(3),
-
-      color: palette.text.secondary,
-
-      textAlign: 'center',
-    },
-  };
-}
-
-/* =========================================================
-   CAD OBJECT EXPLORER AND FEATURE TREE
-========================================================= */
-
-function createObjectExplorerStyles(theme) {
-  const palette = theme.palette;
-
-  return {
-    root: {
-      minWidth: 0,
-      minHeight: 0,
-      overflow: 'auto',
-      ...createScrollbarStyles(theme),
-    },
-
-    row: {
-      display: 'flex',
-      alignItems: 'center',
-
-      gap: theme.spacing(0.5),
-
-      minHeight: 32,
-
-      padding: theme.spacing(0.25, 0.75),
-
-      border: '1px solid transparent',
-
-      borderRadius: RADIUS_TOKENS.sm,
-
-      color: palette.text.secondary,
-
-      cursor: 'pointer',
-
-      '&:hover': {
-        backgroundColor: palette.interaction.hover,
-      },
-
-      '&[aria-selected="true"]': {
-        backgroundColor: palette.interaction.selected,
-
-        color: palette.typographyColors.selected,
-
-        borderColor: palette.borders.selected,
-      },
-
-      '&:focus-visible': {
-        ...createFocusVisibleStyles(theme),
-        outlineOffset: -2,
-      },
-    },
-
-    name: {
-      flex: '1 1 auto',
-      minWidth: 0,
-
-      fontSize: '0.75rem',
-
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-    },
-
-    icon: {
-      flexShrink: 0,
-      fontSize: 16,
-      color: 'inherit',
-    },
-
-    hiddenObject: {
-      opacity: 0.55,
-    },
-
-    lockedObject: {
-      color: palette.cad.geometry.locked,
-    },
-
-    invalidObject: {
-      color: palette.cad.geometry.invalid,
-    },
-
-    staleFeature: {
-      color: palette.cad.geometry.stale,
-    },
-
-    suppressedFeature: {
-      color: palette.cad.geometry.suppressed,
-      textDecoration: 'line-through',
-    },
-
-    layerSwatch: {
-      width: 12,
-      height: 12,
-      flexShrink: 0,
-      borderRadius: 3,
-      border: `1px solid ${palette.borders.interactive}`,
-    },
-
-    treeConnector: {
-      borderLeft: `1px solid ${palette.borders.default}`,
-    },
-  };
-}
-
-/* =========================================================
-   CAD STATUS BAR AND COMMAND LINE
-========================================================= */
-
-function createWorkspaceStatusStyles(theme) {
-  const palette = theme.palette;
-
-  return {
-    statusBar: {
-      display: 'flex',
-      alignItems: 'center',
-      flexShrink: 0,
-
-      minHeight: LAYOUT_TOKENS.workspace.statusBarHeight,
-
-      gap: theme.spacing(1.5),
-
-      padding: theme.spacing(0.25, 1.5),
-
-      backgroundColor: palette.surfaces.statusBar,
-
-      borderTop: `1px solid ${palette.divider}`,
-
-      color: palette.text.secondary,
-
-      fontSize: '0.6875rem',
-
-      overflowX: 'auto',
-
-      whiteSpace: 'nowrap',
-    },
-
-    statusItem: {
-      display: 'inline-flex',
-      alignItems: 'center',
-      flexShrink: 0,
-      gap: theme.spacing(0.5),
-    },
-
-    statusDot: {
-      width: 7,
-      height: 7,
-      borderRadius: '50%',
-      flexShrink: 0,
-      backgroundColor: 'currentColor',
-    },
-
-    coordinates: {
-      fontFamily: TYPOGRAPHY_TOKENS.monospaceFontFamily,
-      fontSize: '0.6875rem',
-      fontVariantNumeric: 'tabular-nums',
-    },
-
-    commandBar: {
-      display: 'flex',
-      alignItems: 'center',
-
-      minHeight: LAYOUT_TOKENS.workspace.commandBarHeight,
-
-      gap: theme.spacing(1),
-
-      padding: theme.spacing(0.5, 1.5),
-
-      backgroundColor: palette.surfaces.commandLine,
-
-      borderTop: `1px solid ${palette.divider}`,
-    },
-
-    commandPrompt: {
-      fontFamily: TYPOGRAPHY_TOKENS.monospaceFontFamily,
-      fontSize: '0.75rem',
-      color: palette.primary.main,
-    },
-
-    commandInput: {
-      flex: '1 1 auto',
-      minWidth: 0,
-
-      backgroundColor: 'transparent',
-
-      color: palette.text.primary,
-
-      border: 0,
-
-      padding: theme.spacing(0.5),
-
-      fontFamily: TYPOGRAPHY_TOKENS.monospaceFontFamily,
-
-      fontSize: '0.75rem',
-
-      '&:focus-visible': {
-        ...createFocusVisibleStyles(theme),
-        outlineOffset: 0,
-      },
-    },
-
-    commandHistory: {
-      padding: theme.spacing(1.5),
-      fontFamily: TYPOGRAPHY_TOKENS.monospaceFontFamily,
-      fontSize: '0.75rem',
-      lineHeight: 1.7,
-      whiteSpace: 'pre-wrap',
-      overflowWrap: 'anywhere',
-      overflow: 'auto',
-      ...createScrollbarStyles(theme),
-    },
-  };
-}
-
-/* =========================================================
-   CAD RESIZE HANDLES
-========================================================= */
-
-function createResizeHandleStyles(theme) {
-  const palette = theme.palette;
-
-  const common = {
-    flexShrink: 0,
-    backgroundColor: 'transparent',
-    zIndex: Z_INDEX_TOKENS.workspaceResizeHandle,
-    touchAction: 'none',
-
-    '&:hover, &[data-resizing="true"]': {
-      backgroundColor: palette.primary.main,
-    },
-
-    '&:focus-visible': {
-      ...createFocusVisibleStyles(theme),
-      outlineOffset: -1,
-    },
-  };
-
-  return {
-    vertical: {
-      ...common,
-      width: LAYOUT_TOKENS.workspace.resizeHandleWidth,
-      cursor: 'col-resize',
-    },
-
-    horizontal: {
-      ...common,
-      height: LAYOUT_TOKENS.workspace.resizeHandleWidth,
-      cursor: 'row-resize',
-    },
-  };
-}
-
-/* =========================================================
-   CAD MEASUREMENT AND AXIS LABEL STYLES
-========================================================= */
-
-function createMeasurementStyles(theme) {
-  const palette = theme.palette;
-
-  return {
-    label: {
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: theme.spacing(0.5),
-
-      padding: theme.spacing(0.5, 0.75),
-
-      backgroundColor: palette.cad.measurement.labelBackground,
-
-      color: palette.cad.measurement.text,
-
-      border: `1px solid ${palette.cad.measurement.labelBorder}`,
-
-      borderRadius: RADIUS_TOKENS.sm,
-
-      fontFamily: TYPOGRAPHY_TOKENS.monospaceFontFamily,
-
-      fontSize: '0.6875rem',
-
-      fontVariantNumeric: 'tabular-nums',
-
-      whiteSpace: 'nowrap',
-
-      pointerEvents: 'none',
-    },
-
-    xAxis: {
-      color: palette.cad.viewport.orientation.xLabel,
-      fontWeight: 700,
-    },
-
-    yAxis: {
-      color: palette.cad.viewport.orientation.yLabel,
-      fontWeight: 700,
-    },
-
-    zAxis: {
-      color: palette.cad.viewport.orientation.zLabel,
-      fontWeight: 700,
-    },
-
-    invalid: {
-      color: palette.cad.measurement.invalid,
-    },
-
-    toleranceExceeded: {
-      color: palette.cad.measurement.toleranceExceeded,
-      fontWeight: 600,
-    },
-  };
-}
-
-/* =========================================================
-   CENTRALIZED CAD WORKSPACE STYLES
-========================================================= */
-
-export function createCadWorkspaceStyles(theme) {
-  return {
-    container: createWorkspaceContainerStyles(theme),
-
-    toolbar: createWorkspaceToolbarStyles(theme),
-
-    panel: createWorkspacePanelStyles(theme),
-
-    objectExplorer: createObjectExplorerStyles(theme),
-
-    status: createWorkspaceStatusStyles(theme),
-
-    resizeHandle: createResizeHandleStyles(theme),
-
-    measurement: createMeasurementStyles(theme),
-  };
-}
-
-/* =========================================================
-   APPLICATION SHELL STYLES
-========================================================= */
-
-export function createApplicationShellStyles(theme) {
-  const palette = theme.palette;
-
-  return {
-    root: {
-      display: 'flex',
-      minHeight: '100vh',
-      width: '100%',
-      backgroundColor: palette.background.default,
-    },
-
-    sidebar: {
-      display: 'flex',
-      flexDirection: 'column',
-
-      width: LAYOUT_TOKENS.sidebar.width,
-
-      flexShrink: 0,
-
-      backgroundColor: palette.surfaces.sidebar,
-
-      borderRight: `1px solid ${palette.divider}`,
-
-      transition: theme.transitions.create('width'),
-
-      overflow: 'hidden',
-    },
-
-    collapsedSidebar: {
-      width: LAYOUT_TOKENS.sidebar.collapsedWidth,
-    },
-
-    sidebarBrand: {
-      display: 'flex',
-      alignItems: 'center',
-
-      minHeight: LAYOUT_TOKENS.header.height,
-
-      gap: theme.spacing(1.5),
-
-      padding: theme.spacing(1.5, 2),
-
-      borderBottom: `1px solid ${palette.divider}`,
-    },
-
-    sidebarNavigation: {
-      flex: '1 1 auto',
-      minHeight: 0,
-      overflowY: 'auto',
-      ...createScrollbarStyles(theme),
-    },
-
-    main: {
-      display: 'flex',
-      flexDirection: 'column',
-
-      flex: '1 1 auto',
-
-      minWidth: 0,
-
-      minHeight: '100vh',
-    },
-
-    header: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-
-      minHeight: LAYOUT_TOKENS.header.height,
-
-      padding: theme.spacing(0, 3),
-
-      backgroundColor: palette.surfaces.header,
-
-      borderBottom: `1px solid ${palette.divider}`,
-
-      [theme.breakpoints.down('sm')]: {
-        minHeight: LAYOUT_TOKENS.header.mobileHeight,
-        padding: theme.spacing(0, 1.5),
-      },
-    },
-
-    content: {
-      flex: '1 1 auto',
-      minWidth: 0,
-
-      padding: theme.spacing(3),
-
-      [theme.breakpoints.down('md')]: {
-        padding: theme.spacing(2),
-      },
-
-      [theme.breakpoints.down('sm')]: {
-        padding: theme.spacing(1.5),
-      },
-    },
-
-    contentContainer: {
-      width: '100%',
-      maxWidth: LAYOUT_TOKENS.content.maximumWidth,
-      marginInline: 'auto',
-    },
-
-    footer: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-
-      minHeight: LAYOUT_TOKENS.footer.height,
-
-      padding: theme.spacing(0.5, 2),
-
-      borderTop: `1px solid ${palette.divider}`,
-
-      backgroundColor: palette.surfaces.footer,
-
-      color: palette.text.secondary,
-
-      fontSize: '0.6875rem',
-    },
-  };
-}
-
-/* =========================================================
-   STATUS CHIP STYLE FACTORY
-========================================================= */
-
-export function createStatusChipStyles(theme, status, category = 'project') {
-  const palette = theme.palette;
-
-  const registries = {
-    project: palette.statuses.project,
-    revision: palette.statuses.revision,
-    service: palette.statuses.service,
-    autosave: palette.statuses.autosave,
-    recovery: palette.statuses.recovery,
-
-    validation: palette.manufacturing.statuses,
-
-    severity: palette.manufacturing.severity,
-  };
-
-  const registry = Object.hasOwn(registries, category) ? registries[category] : registries.project;
-
-  const normalized = String(status ?? '')
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, '_');
-
-  const fallback = {
-    color: palette.semantic.neutral.foreground,
-    background: palette.semantic.neutral.background,
-    border: palette.semantic.neutral.border,
-  };
-
-  const token = Object.hasOwn(registry, normalized)
-    ? registry[normalized]
-    : (registry.unknown ?? fallback);
-
-  return {
-    color: token.color,
-
-    backgroundColor: token.background,
-
-    border: `1px solid ${token.border}`,
-
-    borderRadius: RADIUS_TOKENS.sm,
-
-    fontWeight: 600,
-
-    fontSize: '0.6875rem',
-
-    '& .MuiChip-icon': {
-      color: token.icon ?? token.color,
-    },
-
-    '& .MuiChip-deleteIcon': {
-      color: token.color,
-    },
-  };
-}
-
-/* =========================================================
-   KEYBOARD SHORTCUT STYLES
-========================================================= */
-
-export function createKeyboardShortcutStyles(theme) {
-  return {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-
-    minWidth: 20,
-    minHeight: 20,
-
-    padding: theme.spacing(0.25, 0.625),
-
-    backgroundColor: theme.palette.surfaces.recessed,
-
-    color: theme.palette.text.secondary,
-
-    border: `1px solid ${theme.palette.borders.default}`,
-
-    borderBottomWidth: 2,
-
-    borderRadius: RADIUS_TOKENS.xs,
-
-    fontFamily: TYPOGRAPHY_TOKENS.monospaceFontFamily,
-
-    fontSize: '0.625rem',
-
-    lineHeight: 1.2,
-
-    whiteSpace: 'nowrap',
-  };
-}
-
-/* =========================================================
-   DASHBOARD STYLE FACTORY
-========================================================= */
-
-export function createDashboardStyles(theme) {
-  const palette = theme.palette;
-
-  return {
-    page: {
-      display: 'flex',
-      flexDirection: 'column',
-      gap: theme.spacing(3),
-      minWidth: 0,
-    },
-
-    pageHeader: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      flexWrap: 'wrap',
-      gap: theme.spacing(2),
-    },
-
-    statisticsGrid: {
-      display: 'grid',
-
-      gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-
-      gap: theme.spacing(2),
-
-      [theme.breakpoints.down('lg')]: {
-        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      },
-
-      [theme.breakpoints.down('sm')]: {
-        gridTemplateColumns: 'minmax(0, 1fr)',
-      },
-    },
-
-    statisticCard: {
-      minWidth: 0,
-
-      padding: theme.spacing(2.5),
-
-      borderRadius: RADIUS_TOKENS.lg,
-
-      border: `1px solid ${palette.borders.default}`,
-
-      backgroundColor: palette.surfaces.card,
-
-      boxShadow: palette.elevation.xs,
-    },
-
-    statisticIcon: {
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-
-      width: 44,
-      height: 44,
-
-      borderRadius: RADIUS_TOKENS.md,
-
-      color: palette.primary.main,
-
-      backgroundColor: palette.interaction.selected,
-    },
-
-    statisticValue: {
-      ...theme.typography.metricValue,
-      color: palette.text.primary,
-    },
-
-    statisticLabel: {
-      ...theme.typography.metricLabel,
-      color: palette.text.secondary,
-    },
-
-    chartCard: {
-      minWidth: 0,
-
-      padding: theme.spacing(2),
-
-      backgroundColor: palette.surfaces.card,
-
-      border: `1px solid ${palette.borders.default}`,
-
-      borderRadius: RADIUS_TOKENS.lg,
-    },
-
-    emptyState: {
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-
-      gap: theme.spacing(1.5),
-
-      padding: theme.spacing(6, 2),
-
-      textAlign: 'center',
-
-      color: palette.text.secondary,
-    },
-  };
-}
-
-/* =========================================================
-   THEME METADATA
-========================================================= */
+ * Theme metadata
+ * ======================================================= */
 
 function createThemeMetadata(options) {
-  return {
-    name: DESIGN_SYSTEM_NAME,
-
+  return freezeDeep({
+    name: THEME_NAME,
     version: THEME_VERSION,
-
+    designSystemName: DESIGN_SYSTEM_NAME,
     designSystemVersion: DESIGN_SYSTEM_VERSION,
 
-    mode: options.resolvedMode,
+    mode: options.mode,
+    requestedMode: options.requestedMode,
+    systemMode: options.systemMode,
 
     highContrast: options.highContrast,
-
     reducedMotion: options.reducedMotion,
+    forcedColors: options.forcedColors,
 
     fontScale: options.fontScale,
+    density: options.density,
 
     responsiveTypography: options.responsiveTypography,
 
     direction: options.direction,
-  };
+
+    nativeCadVerified: false,
+    manufacturingCertified: false,
+    accessibilityCertified: false,
+  });
 }
 
 /* =========================================================
-   CUSTOM JEWELCAD THEME EXTENSIONS
-========================================================= */
+ * Resolve theme dependencies
+ * ======================================================= */
 
-function createJewelCadExtensions(theme, options) {
+function resolveThemeDependencies(options) {
+  const legacyTokens =
+    invokeFactory("legacyTokens", options, {
+      required: false,
+      modeArgument: true,
+    }) ?? {};
+
+  const designTokens = invokeFactory("design", options);
+
+  const palette = createThemePalette(options, designTokens);
+
+  const typography = createThemeTypography(options, designTokens);
+
+  const shadows = createThemeShadows(options, designTokens);
+
+  const workspace = getWorkspaceTokens(options);
+
+  const layout = createThemeLayout(designTokens, legacyTokens);
+
+  const icons = createThemeIconConfiguration();
+
+  const accessibility = createThemeAccessibility(options, workspace);
+
+  const cssVariables = buildThemeCssVariables(
+    options,
+    palette,
+    designTokens,
+    layout,
+    workspace,
+  );
+
   return {
-    metadata: deepFreeze(createThemeMetadata(options)),
-
-    tokens: deepFreeze({
-      spacing: SPACING_TOKENS,
-      radius: RADIUS_TOKENS,
-      layout: LAYOUT_TOKENS,
-      typography: TYPOGRAPHY_TOKENS,
-      animation: ANIMATION_TOKENS,
-      accessibility: ACCESSIBILITY_TOKENS,
-      components: COMPONENT_SIZE_TOKENS,
-      zIndex: Z_INDEX_TOKENS,
-    }),
-
-    colors: getDesignTokens(options.resolvedMode),
-
-    layout: LAYOUT_TOKENS,
-
-    accessibility: deepFreeze({
-      highContrast: options.highContrast,
-      reducedMotion: options.reducedMotion,
-      fontScale: options.fontScale,
-
-      focusVisible: createFocusVisibleStyles(theme),
-    }),
-
-    styles: {
-      application: createApplicationShellStyles(theme),
-
-      dashboard: createDashboardStyles(theme),
-
-      workspace: createCadWorkspaceStyles(theme),
-
-      scrollbar: createScrollbarStyles(theme),
-
-      keyboardShortcut: createKeyboardShortcutStyles(theme),
-    },
-
-    cssVariables: createGlobalThemeVariables(theme),
+    legacyTokens,
+    designTokens,
+    palette,
+    typography,
+    shadows,
+    workspace,
+    layout,
+    icons,
+    accessibility,
+    cssVariables,
   };
 }
 
 /* =========================================================
-   BASE MATERIAL UI THEME OPTIONS
-========================================================= */
+ * Material UI base theme
+ * ======================================================= */
 
-function createBaseThemeOptions(options) {
+function createBaseThemeOptions(options, dependencies) {
   return {
     direction: options.direction,
 
-    palette: getPalette(options.resolvedMode, {
-      highContrast: options.highContrast,
-    }),
+    palette: dependencies.palette,
 
-    breakpoints: {
-      values: {
-        ...THEME_BREAKPOINTS,
-      },
-    },
+    typography: dependencies.typography.mui,
 
-    spacing: SPACING_UNIT,
+    shadows: dependencies.shadows.mui,
 
-    shape: {
-      borderRadius: RADIUS_TOKENS.md,
-    },
+    spacing: createThemeSpacing(dependencies.designTokens),
 
-    typography: createTypography(options.fontScale),
+    shape: createThemeShape(dependencies.designTokens),
 
-    shadows: createShadows(options.resolvedMode),
+    breakpoints: createThemeBreakpoints(),
 
-    transitions: createTransitions(options.reducedMotion),
+    transitions: createThemeTransitions(options, dependencies.designTokens),
 
     zIndex: {
-      mobileStepper: Z_INDEX_TOKENS.mobileStepper,
-      speedDial: Z_INDEX_TOKENS.speedDial,
-      appBar: Z_INDEX_TOKENS.appBar,
-      drawer: Z_INDEX_TOKENS.drawer,
-      modal: Z_INDEX_TOKENS.modal,
-      snackbar: Z_INDEX_TOKENS.snackbar,
-      tooltip: Z_INDEX_TOKENS.tooltip,
+      ...THEME_Z_INDEX,
     },
   };
 }
 
 /* =========================================================
-   THEME FACTORY
+ * JewelCAD custom theme extension
+ *
+ * Retains the existing theme.jewelcad contract.
+ * Only custom configuration is frozen.
+ * MUI's generated theme remains compatible with MUI.
+ * ======================================================= */
 
-   Two-stage creation ensures component overrides receive
-   the fully initialized Material UI theme utilities.
-========================================================= */
+function createJewelCadExtension(options, dependencies) {
+  const {
+    legacyTokens,
+    designTokens,
+    palette,
+    typography,
+    shadows,
+    workspace,
+    layout,
+    icons,
+    accessibility,
+    cssVariables,
+  } = dependencies;
+
+  const colors = mergeConfiguration(
+    legacyTokens.colors,
+
+    designTokens.colors,
+
+    {
+      primary: palette.primary,
+      secondary: palette.secondary,
+      background: palette.background,
+      text: palette.text,
+      divider: palette.divider,
+      workspace: workspace.colors,
+    },
+  );
+
+  return freezeDeep({
+    metadata: createThemeMetadata(options),
+
+    tokens: mergeConfiguration(legacyTokens, designTokens),
+
+    colors,
+
+    layout,
+
+    accessibility,
+
+    typography: {
+      semantic: typography.semantic,
+      workspace: workspace.typography,
+    },
+
+    elevation: {
+      levels: [...shadows.mui],
+      semantic: shadows.semantic,
+      interaction: shadows.interaction,
+      workspace: workspace.shadows,
+    },
+
+    icons,
+
+    workspace,
+
+    renderer: getWorkspaceRendererTokens(options),
+
+    styles: {
+      application: createApplicationStyles(palette, layout, accessibility),
+
+      dashboard: createDashboardStyles(palette, shadows.mui),
+
+      workspace: workspace.styles,
+
+      scrollbar: createScrollbarStyles(palette),
+
+      keyboardShortcut: createKeyboardShortcutStyles(palette),
+    },
+
+    cssVariables,
+
+    integration: getThemeIntegrationStatus(),
+  });
+}
+
+/* =========================================================
+ * Centralized Material UI theme factory
+ * ======================================================= */
 
 export function createJewelCadTheme(options = {}) {
   const normalized = normalizeThemeOptions(options);
 
-  let theme = createTheme(createBaseThemeOptions(normalized));
+  const dependencies = resolveThemeDependencies(normalized);
+
+  const baseOptions = createBaseThemeOptions(normalized, dependencies);
+
+  /*
+   * Two-pass composition provides a complete MUI
+   * base theme to component override factories.
+   */
+
+  const baseTheme = createTheme(baseOptions);
+
+  const components = createThemeComponentOverrides(normalized, {
+    ...dependencies,
+    baseTheme,
+  });
+
+  let theme = createTheme({
+    ...baseOptions,
+    components,
+  });
 
   if (normalized.responsiveTypography) {
+    const variants = TYPOGRAPHY_VARIANTS.filter((variant) => {
+      const fontSize = theme.typography[variant]?.fontSize;
+
+      return (
+        typeof fontSize === "number" ||
+        (typeof fontSize === "string" &&
+          /^\d+(\.\d+)?(px|rem|em)$/.test(fontSize))
+      );
+    });
+
     theme = responsiveFontSizes(theme, {
-      breakpoints: ['sm', 'md', 'lg'],
-
+      breakpoints: ["sm", "md", "lg"],
       factor: 2,
-
-      disableAlign: false,
-
-      variants: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'pageTitle', 'sectionTitle', 'metricValue'],
+      disableAlign: true,
+      variants,
     });
   }
 
-  theme = createTheme(theme, {
-    components: createComponentOverrides(theme, normalized),
-  });
+  const extension = createJewelCadExtension(normalized, dependencies);
 
-  theme.jewelcad = createJewelCadExtensions(theme, normalized);
+  /*
+   * Assign the extension after responsiveFontSizes
+   * so immutable metadata is not changed by MUI.
+   */
+
+  theme.jewelcad = extension;
 
   return theme;
 }
 
 /* =========================================================
-   THEME CACHE
-
-   Cache keys include all options affecting theme output.
-   Native CAD geometry is never stored in this cache.
-========================================================= */
+ * Theme cache
+ * ======================================================= */
 
 const themeCache = new Map();
 
-export function createThemeCacheKey(options = {}) {
-  const normalized = normalizeThemeOptions(options);
+export const MAXIMUM_THEME_CACHE_ENTRIES = 32;
 
-  return JSON.stringify({
-    version: THEME_VERSION,
-
-    mode: normalized.resolvedMode,
-
-    highContrast: normalized.highContrast,
-
-    reducedMotion: normalized.reducedMotion,
-
-    fontScale: normalized.fontScale,
-
-    responsiveTypography: normalized.responsiveTypography,
-
-    direction: normalized.direction,
-  });
-}
-
-function enforceThemeCacheLimit() {
-  while (themeCache.size > THEME_CACHE_MAX_SIZE) {
-    const oldestKey = themeCache.keys().next().value;
-
-    themeCache.delete(oldestKey);
-  }
+function createThemeCacheKey(options) {
+  return JSON.stringify([
+    options.mode,
+    options.requestedMode,
+    options.systemMode,
+    options.highContrast,
+    options.reducedMotion,
+    options.forcedColors,
+    options.fontScale,
+    options.responsiveTypography,
+    options.animationsEnabled,
+    options.density,
+    options.direction,
+  ]);
 }
 
 export function getTheme(options = {}) {
@@ -3726,19 +1935,23 @@ export function getTheme(options = {}) {
   const key = createThemeCacheKey(normalized);
 
   if (themeCache.has(key)) {
-    const cachedTheme = themeCache.get(key);
+    const cached = themeCache.get(key);
 
     themeCache.delete(key);
-    themeCache.set(key, cachedTheme);
+    themeCache.set(key, cached);
 
-    return cachedTheme;
+    return cached;
   }
 
   const theme = createJewelCadTheme(normalized);
 
-  themeCache.set(key, theme);
+  if (themeCache.size >= MAXIMUM_THEME_CACHE_ENTRIES) {
+    const oldestKey = themeCache.keys().next().value;
 
-  enforceThemeCacheLimit();
+    themeCache.delete(oldestKey);
+  }
+
+  themeCache.set(key, theme);
 
   return theme;
 }
@@ -3747,454 +1960,650 @@ export function clearThemeCache() {
   themeCache.clear();
 }
 
-export function getThemeCacheSize() {
-  return themeCache.size;
-}
-
-export function getThemeCacheStatistics() {
-  return {
+export function getThemeCacheDiagnostics() {
+  return freezeDeep({
     size: themeCache.size,
-
-    maximumSize: THEME_CACHE_MAX_SIZE,
-
-    evictionPolicy: 'least-recently-used',
-
-    keys: [...themeCache.keys()],
-  };
+    maximumEntries: MAXIMUM_THEME_CACHE_ENTRIES,
+  });
 }
 
 /* =========================================================
-   LIGHT AND DARK THEME FACTORIES
-========================================================= */
+ * Phase 1 compatible theme accessors
+ * ======================================================= */
 
-export function createLightTheme(options = {}) {
-  return createJewelCadTheme({
-    ...options,
-    mode: THEME_MODES.LIGHT,
-  });
+function isJewelCadTheme(value) {
+  return Boolean(
+    value?.palette && value?.typography && value?.jewelcad?.metadata,
+  );
 }
 
-export function createDarkTheme(options = {}) {
-  return createJewelCadTheme({
-    ...options,
-    mode: THEME_MODES.DARK,
-  });
+function resolveTheme(value = {}) {
+  return isJewelCadTheme(value) ? value : getTheme(value);
 }
+
+export function getThemeMetadata(options = {}) {
+  return resolveTheme(options).jewelcad.metadata;
+}
+
+export function getThemeCssVariables(options = {}) {
+  return resolveTheme(options).jewelcad.cssVariables;
+}
+
+export function createThemeCssVariables(options = {}) {
+  return getThemeCssVariables(options);
+}
+
+export function getThemeTokens(options = {}) {
+  return resolveTheme(options).jewelcad.tokens;
+}
+
+export function getThemeColors(options = {}) {
+  return resolveTheme(options).jewelcad.colors;
+}
+
+export function getThemeLayout(options = {}) {
+  return resolveTheme(options).jewelcad.layout;
+}
+
+export function getThemeAccessibility(options = {}) {
+  return resolveTheme(options).jewelcad.accessibility;
+}
+
+export function getApplicationStyles(options = {}) {
+  return resolveTheme(options).jewelcad.styles.application;
+}
+
+export function getDashboardStyles(options = {}) {
+  return resolveTheme(options).jewelcad.styles.dashboard;
+}
+
+export function getWorkspaceStyles(options = {}) {
+  return resolveTheme(options).jewelcad.styles.workspace;
+}
+
+export function getScrollbarStyles(options = {}) {
+  return resolveTheme(options).jewelcad.styles.scrollbar;
+}
+
+export function getKeyboardShortcutStyles(options = {}) {
+  return resolveTheme(options).jewelcad.styles.keyboardShortcut;
+}
+
+export function getThemeWorkspace(options = {}) {
+  return resolveTheme(options).jewelcad.workspace;
+}
+
+export function getThemeRendererTokens(options = {}) {
+  return resolveTheme(options).jewelcad.renderer;
+}
+
+export function getThemeIcons(options = {}) {
+  return resolveTheme(options).jewelcad.icons;
+}
+
+export function getThemeElevation(options = {}) {
+  return resolveTheme(options).jewelcad.elevation;
+}
+
+export function getThemeTypography(options = {}) {
+  return resolveTheme(options).typography;
+}
+
+export function getThemeComponents(options = {}) {
+  return resolveTheme(options).components;
+}
+
+/* =========================================================
+ * Theme mode convenience factories
+ * ======================================================= */
 
 export function getLightTheme(options = {}) {
   return getTheme({
     ...options,
-    mode: THEME_MODES.LIGHT,
+    requestedMode: "light",
+    mode: "light",
   });
 }
 
 export function getDarkTheme(options = {}) {
   return getTheme({
     ...options,
-    mode: THEME_MODES.DARK,
+    requestedMode: "dark",
+    mode: "dark",
   });
 }
 
 export function getSystemTheme(options = {}) {
   return getTheme({
     ...options,
-    mode: THEME_MODES.SYSTEM,
+    requestedMode: "system",
+    mode: "system",
   });
 }
 
-export function getHighContrastTheme(mode = DEFAULT_THEME_MODE, options = {}) {
+export function getHighContrastTheme(options = {}) {
   return getTheme({
     ...options,
-    mode,
     highContrast: true,
   });
 }
 
-export function getReducedMotionTheme(mode = DEFAULT_THEME_MODE, options = {}) {
+export function getReducedMotionTheme(options = {}) {
   return getTheme({
     ...options,
-    mode,
     reducedMotion: true,
   });
 }
 
-/* =========================================================
-   THEME ACCESSORS
-========================================================= */
-
-export function getWorkspaceStyles(theme = getTheme()) {
-  return theme.jewelcad.styles.workspace;
-}
-
-export function getApplicationStyles(theme = getTheme()) {
-  return theme.jewelcad.styles.application;
-}
-
-export function getDashboardStyles(theme = getTheme()) {
-  return theme.jewelcad.styles.dashboard;
-}
-
-export function getThemeMetadata(theme = getTheme()) {
-  return theme.jewelcad.metadata;
-}
-
-export function getThemeCssVariables(theme = getTheme()) {
-  return {
-    ...theme.jewelcad.cssVariables,
-  };
+export function getCompactTheme(options = {}) {
+  return getTheme({
+    ...options,
+    density: THEME_DENSITIES.COMPACT,
+  });
 }
 
 /* =========================================================
-   SAFE THEME TOKEN LOOKUP
-========================================================= */
+ * Theme validation
+ * ======================================================= */
 
-const FORBIDDEN_THEME_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+function validateRequiredComponents(theme) {
+  const required = [
+    "MuiButton",
+    "MuiIconButton",
+    "MuiCard",
+    "MuiPaper",
+    "MuiTextField",
+    "MuiOutlinedInput",
+    "MuiSelect",
+    "MuiAutocomplete",
+    "MuiCheckbox",
+    "MuiRadio",
+    "MuiSwitch",
+    "MuiTabs",
+    "MuiTab",
+    "MuiTable",
+    "MuiTableCell",
+    "MuiDialog",
+    "MuiDrawer",
+    "MuiMenu",
+    "MuiMenuItem",
+    "MuiTooltip",
+    "MuiChip",
+    "MuiAlert",
+    "MuiSnackbar",
+    "MuiAccordion",
+    "MuiSkeleton",
+    "MuiCircularProgress",
+    "MuiLinearProgress",
+    "MuiCssBaseline",
+  ];
 
-export function getThemeToken(theme, path, fallback = undefined) {
-  if (!theme || typeof path !== 'string' || path.length === 0 || path.length > 256) {
-    return fallback;
-  }
-
-  const segments = path.split('.');
-
-  let current = theme;
-
-  for (const segment of segments) {
-    if (
-      !segment ||
-      FORBIDDEN_THEME_KEYS.has(segment) ||
-      current === null ||
-      typeof current !== 'object' ||
-      !Object.hasOwn(current, segment)
-    ) {
-      return fallback;
-    }
-
-    current = current[segment];
-  }
-
-  return current ?? fallback;
+  return required.filter((name) => !theme.components?.[name]);
 }
 
-/* =========================================================
-   THEME VALIDATION
-========================================================= */
-
-function validateThemeStructure(theme, errors) {
-  if (theme.palette?.mode !== THEME_MODES.LIGHT && theme.palette?.mode !== THEME_MODES.DARK) {
-    errors.push('Invalid resolved theme mode.');
-  }
-
-  if (!Array.isArray(theme.shadows) || theme.shadows.length !== 25) {
-    errors.push('Material UI requires exactly 25 shadow entries.');
-  }
-
-  if (typeof theme.spacing !== 'function') {
-    errors.push('Theme spacing utility is missing.');
-  }
-
-  if (typeof theme.breakpoints?.up !== 'function') {
-    errors.push('Theme breakpoint utility is missing.');
-  }
-
-  if (typeof theme.transitions?.create !== 'function') {
-    errors.push('Theme transition utility is missing.');
-  }
-
-  if (!theme.components?.MuiCssBaseline) {
-    errors.push('Global CSS baseline is missing.');
-  }
-
-  if (!theme.jewelcad?.styles?.workspace) {
-    errors.push('CAD workspace styles are missing.');
-  }
-
-  if (!theme.palette?.cad?.viewport) {
-    errors.push('CAD viewport palette is missing.');
-  }
-
-  if (!theme.palette?.manufacturing?.statuses) {
-    errors.push('Manufacturing validation colors are missing.');
-  }
-}
-
-function validateThemeAccessibility(theme, errors) {
-  if (!theme.jewelcad?.accessibility) {
-    errors.push('Accessibility configuration is missing.');
-    return;
-  }
-
-  if (!theme.palette?.accessibility?.focusRing) {
-    errors.push('Focus ring color is missing.');
-  }
-
-  if (theme.jewelcad.accessibility.reducedMotion) {
-    const durations = Object.values(theme.transitions?.duration ?? {});
-
-    if (durations.some((duration) => duration !== 0)) {
-      errors.push('Reduced motion theme contains nonzero transition durations.');
-    }
-  }
-}
-
-export function validateTheme(theme) {
+function validateThemeStructure(theme) {
   const errors = [];
 
-  if (!theme || typeof theme !== 'object') {
-    return {
-      valid: false,
-      errors: ['Theme must be an object.'],
-    };
+  if (!["light", "dark"].includes(theme.palette?.mode)) {
+    errors.push("Invalid MUI palette mode.");
   }
 
-  validateThemeStructure(theme, errors);
+  if (theme.shadows?.length !== 25 || theme.shadows[0] !== "none") {
+    errors.push("Invalid MUI shadow configuration.");
+  }
 
-  validateThemeAccessibility(theme, errors);
+  if (typeof theme.spacing !== "function") {
+    errors.push("MUI spacing is unavailable.");
+  }
 
-  return {
-    valid: errors.length === 0,
-    errors,
-  };
+  if (
+    typeof theme.breakpoints?.up !== "function" ||
+    typeof theme.breakpoints?.down !== "function"
+  ) {
+    errors.push("MUI breakpoint helpers are unavailable.");
+  }
+
+  if (typeof theme.transitions?.create !== "function") {
+    errors.push("MUI transition helpers are unavailable.");
+  }
+
+  if (
+    !Object.isFrozen(theme.jewelcad) ||
+    !Object.isFrozen(theme.jewelcad.metadata) ||
+    !Object.isFrozen(theme.jewelcad.workspace)
+  ) {
+    errors.push("Custom theme configuration must be immutable.");
+  }
+
+  return errors;
+}
+
+export function validateTheme(options = {}) {
+  try {
+    const theme = resolveTheme(options);
+
+    const metadata = theme.jewelcad.metadata;
+
+    const errors = validateThemeStructure(theme);
+
+    const missingComponents = validateRequiredComponents(theme);
+
+    if (missingComponents.length > 0) {
+      errors.push(
+        `Missing component overrides: ${missingComponents.join(", ")}`,
+      );
+    }
+
+    const workspace = validateWorkspaceTokens({
+      mode: metadata.mode,
+      highContrast: metadata.highContrast,
+      reducedMotion: metadata.reducedMotion,
+      forcedColors: metadata.forcedColors,
+      fontScale: metadata.fontScale,
+      density: metadata.density,
+    });
+
+    errors.push(...workspace.errors);
+
+    if (metadata.reducedMotion) {
+      const nonzero = Object.values(theme.transitions.duration).some(
+        (duration) => duration !== 0,
+      );
+
+      if (nonzero) {
+        errors.push("Reduced motion transition durations must be zero.");
+      }
+    }
+
+    if (
+      metadata.highContrast &&
+      theme.shadows.some((shadow) => shadow !== "none")
+    ) {
+      errors.push(
+        "Decorative elevation must be disabled in high contrast mode.",
+      );
+    }
+
+    if (theme.palette.mode !== theme.jewelcad.workspace.metadata.mode) {
+      errors.push("Application and workspace theme modes differ.");
+    }
+
+    return freezeDeep({
+      valid: errors.length === 0,
+
+      mode: metadata.mode,
+
+      errors,
+
+      warnings: [
+        ...workspace.warnings,
+
+        "Theme validation does not replace browser integration testing.",
+
+        "Rendered accessibility and native CAD capabilities remain unverified.",
+      ],
+
+      integration: getThemeIntegrationStatus(),
+
+      workspace,
+
+      browserRenderingVerified: false,
+      accessibilityCertified: false,
+      nativeCadVerified: false,
+    });
+  } catch (error) {
+    return freezeDeep({
+      valid: false,
+
+      errors: [
+        error instanceof Error ? error.message : "Theme initialization failed.",
+      ],
+
+      warnings: [],
+
+      integration: getThemeIntegrationStatus(),
+
+      browserRenderingVerified: false,
+      accessibilityCertified: false,
+      nativeCadVerified: false,
+    });
+  }
 }
 
 /* =========================================================
-   IMMUTABLE THEME CONFIGURATION
-========================================================= */
+ * Theme diagnostics
+ * ======================================================= */
 
-export const THEME_CONFIG = deepFreeze({
-  name: DESIGN_SYSTEM_NAME,
+export function getThemeDiagnostics(options = {}) {
+  const theme = resolveTheme(options);
 
-  version: THEME_VERSION,
+  return freezeDeep({
+    metadata: theme.jewelcad.metadata,
 
-  designSystemVersion: DESIGN_SYSTEM_VERSION,
+    paletteMode: theme.palette.mode,
 
-  defaultMode: DEFAULT_THEME_MODE,
+    shadowCount: theme.shadows.length,
 
-  supportedModes: [...SUPPORTED_THEME_MODES],
+    componentCount: Object.keys(theme.components ?? {}).length,
 
-  spacingUnit: SPACING_UNIT,
+    workspaceStyleCount: Object.keys(theme.jewelcad.styles.workspace).length,
 
-  spacing: SPACING_TOKENS,
+    cssVariableCount: Object.keys(theme.jewelcad.cssVariables).length,
 
-  radius: RADIUS_TOKENS,
+    breakpointValues: cloneConfiguration(theme.breakpoints.values),
 
-  layout: LAYOUT_TOKENS,
+    cache: getThemeCacheDiagnostics(),
 
-  typography: TYPOGRAPHY_TOKENS,
+    integration: getThemeIntegrationStatus(),
 
-  breakpoints: THEME_BREAKPOINTS,
+    validation: validateTheme(theme),
 
-  animation: ANIMATION_TOKENS,
-
-  accessibility: ACCESSIBILITY_TOKENS,
-
-  componentSizes: COMPONENT_SIZE_TOKENS,
-
-  zIndex: Z_INDEX_TOKENS,
-
-  cache: {
-    enabled: true,
-    maximumSize: THEME_CACHE_MAX_SIZE,
-    evictionPolicy: 'least-recently-used',
-  },
-
-  features: {
-    themeSwitcher: config.enableThemeSwitcher !== false,
-
-    persistence: config.persistTheme !== false,
-
-    responsiveTypography: config.responsive !== false,
-
-    highContrast: true,
-
-    reducedMotion: true,
-
-    systemTheme: true,
-
-    cssVariables: true,
-
-    cadWorkspaceStyles: true,
-  },
-});
+    browserRenderingVerified: false,
+    nativeCadVerified: false,
+    accessibilityCertified: false,
+    manufacturingCertified: false,
+  });
+}
 
 /* =========================================================
-   PRECONFIGURED THEMES
+ * Theme self-checks
+ * ======================================================= */
 
-   Deterministic initial themes.
-   Browser preferences are resolved by getTheme() or
-   the upcoming ThemeContext provider.
-========================================================= */
+export function runThemeSelfChecks() {
+  const checks = [];
 
-export const lightTheme = getTheme({
-  mode: THEME_MODES.LIGHT,
-  systemMode: THEME_MODES.LIGHT,
-  systemReducedMotion: false,
-  reducedMotion: false,
-});
+  function check(name, callback) {
+    try {
+      checks.push({
+        name,
+        passed: callback() === true,
+      });
+    } catch (error) {
+      checks.push({
+        name,
+        passed: false,
 
-export const darkTheme = getTheme({
-  mode: THEME_MODES.DARK,
-  systemMode: THEME_MODES.DARK,
-  systemReducedMotion: false,
-  reducedMotion: false,
-});
+        error:
+          error instanceof Error
+            ? error.message
+            : "Unknown verification error.",
+      });
+    }
+  }
 
-export const defaultTheme = getTheme({
-  mode: DEFAULT_THEME_MODE,
-  systemMode: THEME_MODES.DARK,
-  systemReducedMotion: false,
-  reducedMotion: false,
-});
+  check(
+    "Light theme initialization",
+    () => getLightTheme().palette.mode === "light",
+  );
+
+  check(
+    "Dark theme initialization",
+    () => getDarkTheme().palette.mode === "dark",
+  );
+
+  check(
+    "System mode resolves light",
+    () =>
+      getSystemTheme({
+        systemMode: "light",
+      }).palette.mode === "light",
+  );
+
+  check(
+    "System mode resolves dark",
+    () =>
+      getSystemTheme({
+        systemMode: "dark",
+      }).palette.mode === "dark",
+  );
+
+  check(
+    "Light and dark backgrounds differ",
+    () =>
+      getLightTheme().palette.background.default !==
+      getDarkTheme().palette.background.default,
+  );
+
+  check(
+    "Material UI elevation has 25 levels",
+    () => getDarkTheme().shadows.length === 25,
+  );
+
+  check(
+    "Elevation level zero is none",
+    () => getDarkTheme().shadows[0] === "none",
+  );
+
+  check("High contrast disables decorative elevation", () =>
+    getHighContrastTheme().shadows.every((shadow) => shadow === "none"),
+  );
+
+  check("Reduced motion disables theme transitions", () =>
+    Object.values(getReducedMotionTheme().transitions.duration).every(
+      (duration) => duration === 0,
+    ),
+  );
+
+  check(
+    "Theme cache returns stable references",
+    () => getDarkTheme() === getDarkTheme(),
+  );
+
+  check("Custom theme metadata is immutable", () =>
+    Object.isFrozen(getDarkTheme().jewelcad.metadata),
+  );
+
+  check("Custom workspace configuration is immutable", () =>
+    Object.isFrozen(getDarkTheme().jewelcad.workspace),
+  );
+
+  check(
+    "Minimum font scale",
+    () =>
+      normalizeThemeOptions({
+        fontScale: 0.1,
+      }).fontScale === 0.85,
+  );
+
+  check(
+    "Maximum font scale",
+    () =>
+      normalizeThemeOptions({
+        fontScale: 10,
+      }).fontScale === 2,
+  );
+
+  check(
+    "Compact workspace density",
+    () => getCompactTheme().jewelcad.workspace.options.density === "compact",
+  );
+
+  check(
+    "RTL theme direction",
+    () =>
+      getTheme({
+        direction: "rtl",
+      }).direction === "rtl",
+  );
+
+  check(
+    "Material UI spacing helper",
+    () => typeof getDarkTheme().spacing(2) === "string",
+  );
+
+  check(
+    "Material UI breakpoint helper",
+    () => typeof getDarkTheme().breakpoints.up("md") === "string",
+  );
+
+  check(
+    "Workspace mode matches application mode",
+    () => getLightTheme().jewelcad.workspace.metadata.mode === "light",
+  );
+
+  check(
+    "Workspace preserves Z-up coordinate system",
+    () => getThemeWorkspace().coordinateSystem.upAxis === "Z",
+  );
+
+  check(
+    "Workspace preserves XY ground plane",
+    () => getThemeWorkspace().coordinateSystem.groundPlane === "XY",
+  );
+
+  check("Application styles available", () =>
+    Boolean(getApplicationStyles().root),
+  );
+
+  check("Dashboard styles available", () =>
+    Boolean(getDashboardStyles().statisticsGrid),
+  );
+
+  check("Workspace styles available", () =>
+    Boolean(getWorkspaceStyles().viewport),
+  );
+
+  check(
+    "Icon registry available",
+    () => Object.keys(getThemeIcons().tools).length > 0,
+  );
+
+  check("CSS variables available", () =>
+    Boolean(getThemeCssVariables()["--jc-workspace-viewport-background"]),
+  );
+
+  check("Global Material UI overrides available", () =>
+    Boolean(getThemeComponents().MuiCssBaseline),
+  );
+
+  check(
+    "Light theme configuration validation",
+    () =>
+      validateTheme({
+        mode: "light",
+      }).valid,
+  );
+
+  check(
+    "Dark theme configuration validation",
+    () =>
+      validateTheme({
+        mode: "dark",
+      }).valid,
+  );
+
+  const passedCount = checks.filter((item) => item.passed).length;
+
+  return freezeDeep({
+    passed: passedCount === checks.length,
+
+    total: checks.length,
+
+    passedCount,
+
+    failedCount: checks.length - passedCount,
+
+    checks,
+
+    browserRenderingVerified: false,
+    accessibilityCertified: false,
+    nativeCadVerified: false,
+  });
+}
 
 /* =========================================================
-   CENTRALIZED THEME SERVICE
-========================================================= */
+ * Existing Phase 1 public exports
+ * ======================================================= */
+
+export const lightTheme = getLightTheme();
+
+export const darkTheme = getDarkTheme();
+
+export const defaultTheme =
+  DEFAULT_THEME_MODE === "light" ? lightTheme : darkTheme;
+
+/* =========================================================
+ * Public theme service
+ * ======================================================= */
 
 export const themeService = Object.freeze({
-  createJewelCadTheme,
+  name: THEME_NAME,
+  version: THEME_VERSION,
 
-  getTheme,
+  create: createJewelCadTheme,
+  get: getTheme,
 
-  createLightTheme,
+  getLight: getLightTheme,
+  getDark: getDarkTheme,
+  getSystem: getSystemTheme,
 
-  createDarkTheme,
+  getHighContrast: getHighContrastTheme,
+  getReducedMotion: getReducedMotionTheme,
+  getCompact: getCompactTheme,
 
-  getLightTheme,
+  normalizeOptions: normalizeThemeOptions,
+  normalizeMode: normalizeThemeMode,
+  resolveMode: resolveThemeMode,
+  getSystemMode: getSystemThemeMode,
 
-  getDarkTheme,
+  getMetadata: getThemeMetadata,
+  getTokens: getThemeTokens,
+  getColors: getThemeColors,
+  getLayout: getThemeLayout,
 
-  getSystemTheme,
+  getTypography: getThemeTypography,
+  getElevation: getThemeElevation,
+  getIcons: getThemeIcons,
+  getComponents: getThemeComponents,
 
-  getHighContrastTheme,
-
-  getReducedMotionTheme,
-
-  normalizeThemeOptions,
-
-  normalizeFontScale,
-
-  resolveReducedMotion,
-
-  getSystemReducedMotion,
-
-  subscribeToReducedMotion,
-
-  createThemeCacheKey,
-
-  clearThemeCache,
-
-  getThemeCacheSize,
-
-  getThemeCacheStatistics,
-
-  createTypography,
-
-  createShadows,
-
-  createTransitions,
-
-  createComponentOverrides,
-
-  createFocusVisibleStyles,
-
-  createScrollbarStyles,
-
-  createGlobalThemeVariables,
-
-  createCadWorkspaceStyles,
-
-  createApplicationShellStyles,
-
-  createDashboardStyles,
-
-  createStatusChipStyles,
-
-  createKeyboardShortcutStyles,
-
-  getWorkspaceStyles,
+  getAccessibility: getThemeAccessibility,
 
   getApplicationStyles,
-
   getDashboardStyles,
+  getWorkspaceStyles,
+  getScrollbarStyles,
+  getKeyboardShortcutStyles,
 
-  getThemeMetadata,
+  getWorkspace: getThemeWorkspace,
+  getRendererTokens: getThemeRendererTokens,
 
-  getThemeCssVariables,
+  getCssVariables: getThemeCssVariables,
+  createCssVariables: createThemeCssVariables,
 
-  getThemeToken,
+  getIntegrationStatus: getThemeIntegrationStatus,
 
-  validateTheme,
+  validate: validateTheme,
+
+  diagnostics: getThemeDiagnostics,
+
+  runSelfChecks: runThemeSelfChecks,
+
+  clearCache: clearThemeCache,
+
+  getCacheDiagnostics: getThemeCacheDiagnostics,
 });
 
 /* =========================================================
-   PUBLIC RE-EXPORTS
-========================================================= */
+ * Compatibility aliases
+ * ======================================================= */
 
-export {
-  THEME_MODES,
-  DEFAULT_THEME_MODE,
-  SUPPORTED_THEME_MODES,
-  getPalette,
-  getDesignTokens,
-  resolveThemeMode,
-  normalizeThemeMode,
-  getSystemThemeMode,
-} from './palette.js';
+export const createAppTheme = createJewelCadTheme;
+
+export const createApplicationTheme = createJewelCadTheme;
+
+export const getAppTheme = getTheme;
+
+export const getApplicationTheme = getTheme;
+
+export const getDesignTokens = getThemeTokens;
+
+export const getPalette = (options = {}) => resolveTheme(options).palette;
 
 /* =========================================================
-   DEFAULT EXPORT
-========================================================= */
+ * Default export
+ *
+ * Maintains compatibility with the Phase 1 default
+ * Material UI theme export.
+ * ======================================================= */
 
 export default defaultTheme;
-
-/* =========================================================
-   IMPLEMENTATION NOTES
-
-   1. Existing appConfig.js and palette.js remain unchanged.
-
-   2. Material UI v7 createTheme is used.
-
-   3. The established JewelCAD light/dark palette remains
-      the authoritative source of application colors.
-
-   4. Spacing uses an 8px base unit. Additional component
-      dimensions, radii and z-index values are selected
-      design defaults.
-
-   5. Immutable design tokens are separated from Material
-      UI theme instances. Cached theme instances must be
-      treated as read-only by consuming components.
-
-   6. Theme caching uses a bounded 16-entry LRU cache.
-
-   7. Browser preference subscriptions and persistent theme
-      state will be connected in ThemeContext.jsx.
-
-   8. CssBaseline must be mounted by the application
-      provider for global styles and CSS variables to apply.
-
-   9. CAD workspace styles are reusable style objects.
-      They must be consumed through sx or styled components
-      when workspace UI components are implemented.
-
-   10. CSS z-index values do not control Three.js rendering
-       order, depth testing or native CAD geometry.
-
-   11. Resize handles require keyboard-operable separator
-       behavior and accessible names in their UI components.
-
-   12. High contrast mode improves selected design tokens.
-       Complete WCAG compliance requires component-level
-       keyboard, contrast and screen-reader testing.
-
-   13. Reduced motion styling applies to DOM components.
-       Three.js animations and camera transitions must
-       independently respect the reduced motion setting.
-
-   14. No Redux, Zustand, storage, authentication or CAD
-       geometry business logic is modified.
-
-   15. Source code has not been executed against the local
-       repository. Syntax, lint, Material UI compatibility
-       and browser rendering verification remain pending.
-========================================================= */

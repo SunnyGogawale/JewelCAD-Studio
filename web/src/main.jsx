@@ -189,6 +189,18 @@ const PUBLIC_ERROR_MESSAGES = Object.freeze({
   UNKNOWN: 'An unexpected application startup error occurred.',
 });
 
+function isValidApplicationComponent(component) {
+  if (typeof component === 'function') {
+    return true;
+  }
+
+  return (
+    typeof component === 'object' &&
+    component !== null &&
+    typeof component.$$typeof === 'symbol'
+  );
+}
+
 /* =========================================================
  * Managed React root registry
  *
@@ -1002,7 +1014,7 @@ export async function loadApplicationComponent() {
 
   const Application = applicationModule.default;
 
-  if (typeof Application !== 'function') {
+  if (!isValidApplicationComponent(Application)) {
     throw new BootstrapError(BOOTSTRAP_ERROR_CODES.INVALID_APPLICATION_COMPONENT);
   }
 
@@ -1355,7 +1367,7 @@ export function createBootstrapController({
         return;
       }
 
-      if (typeof Application !== 'function') {
+      if (!isValidApplicationComponent(Application)) {
         throw new BootstrapError(BOOTSTRAP_ERROR_CODES.INVALID_APPLICATION_COMPONENT);
       }
 

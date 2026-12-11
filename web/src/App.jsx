@@ -1,2527 +1,1333 @@
-// web/src/App.jsx
-
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import { useSelector } from 'react-redux';
-
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Collapse,
-  Divider,
-  IconButton,
-  Paper,
-  Stack,
-  Tooltip,
-  Typography,
-  useMediaQuery,
-} from '@mui/material';
-
-import { alpha, useTheme } from '@mui/material/styles';
-
-import DiamondOutlinedIcon from '@mui/icons-material/DiamondOutlined';
-import WifiOffRoundedIcon from '@mui/icons-material/WifiOffRounded';
-import WifiRoundedIcon from '@mui/icons-material/WifiRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import BugReportOutlinedIcon from '@mui/icons-material/BugReportOutlined';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-import ExpandLessRoundedIcon from '@mui/icons-material/ExpandLessRounded';
-import ArchitectureOutlinedIcon from '@mui/icons-material/ArchitectureOutlined';
-import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-
-import appConfig from './config/appConfig.js';
-
-import AppProviders from './providers/AppProviders.jsx';
-
-import AppRoutes, {
-  APP_ROUTES_VERSION,
-  ROUTER_BASENAME,
-  ROUTE_CONFIGURATION_VALIDATION,
-} from './routes/AppRoutes.jsx';
-
 /**
  * JewelCAD Studio
- * Phase 1 — Step 1.7.6
+ * Phase 2 — Step 50
  *
- * Application composition:
+ * File: web/src/App.jsx
  *
- * App
- *   AppProviders
- *     ApplicationRoot
- *       ApplicationNetworkStatus
- *       ApplicationMainContent
- *         AppRoutes
- *       ApplicationDevelopmentDiagnostics
+ * Final Application Integration
  *
- * AppProviders remains responsible for:
+ * Application architecture:
  *
- * - Redux store initialization.
- * - TanStack Query initialization.
- * - ThemeContext and Material UI ThemeProvider.
- * - CssBaseline.
- * - Application runtime initialization.
- * - Session synchronization.
- * - Provider-level error handling.
- * - Bootstrap loading and initialization failures.
- * - Runtime service disposal.
+ * main.jsx
+ *   └── React.StrictMode
+ *       └── App
+ *           └── ErrorBoundary
+ *               └── AppProviders
+ *                   └── ApplicationRoot
+ *                       └── Suspense
+ *                           └── AppRoutes
  *
- * AppRoutes remains responsible for:
+ * Provider ownership:
+ * - Redux: AppProviders.jsx
+ * - TanStack Query: AppProviders.jsx
+ * - Material UI theme: ThemeContext.jsx
+ * - NotificationProvider: AppProviders.jsx
+ * - Routing: Existing AppRoutes architecture
+ * - Application layout: AppRoutes / AppLayout
+ * - React root and StrictMode: main.jsx
  *
- * - BrowserRouter ownership.
- * - Route registration.
- * - Route-level ErrorBoundary.
- * - Suspense and PageLoader.
- * - Route access protection.
- * - Safe navigation.
- * - Route accessibility and scroll restoration.
+ * IMPORTANT:
  *
- * Implementation decisions:
+ * The original complete App.jsx source and the exact
+ * ErrorBoundary, PageLoader and AppRoutes public contracts
+ * could not be retrieved for independent verification.
  *
- * - Do not create duplicate providers or runtime services.
- * - Do not initialize the CAD kernel at application root.
- * - Do not add a second bootstrap loader.
- * - Do not introduce another global ErrorBoundary.
- * - Do not implement the Phase 2 navigation shell prematurely.
- * - Do not initiate authentication or logout requests here.
- * - Do not display fabricated native CAD readiness.
- * - Network availability is a browser connectivity hint,
- *   not proof that the backend is reachable.
+ * The default imports below require local verification.
+ * Compare this proposed replacement with the existing
+ * App.jsx before overwriting it.
  *
- * Verification limitations:
+ * Preserve any original application initialization,
+ * recovery, lifecycle and named export contracts.
  *
- * - Existing AppProviders runtime and Redux state contracts
- *   require verification against the local project.
- * - Browser integration, linting, production builds and
- *   automated tests have not been executed.
- * - Native OpenCascade operations remain unverified.
+ * No additional dependencies.
+ * No test or spec files.
  */
 
+import { Suspense, memo, useEffect, useMemo } from "react";
+
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Paper,
+  Stack,
+  Typography,
+} from "@mui/material";
+
+import { alpha, useTheme } from "@mui/material/styles";
+
+import useMediaQuery from "@mui/material/useMediaQuery";
+
+import DiamondOutlinedIcon from "@mui/icons-material/DiamondOutlined";
+import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
+import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+
+import appConfig from "./config/appConfig.js";
+
+import AppProviders from "./providers/AppProviders.jsx";
+
+import AppRoutes from "./routes/AppRoutes.jsx";
+
+import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
+
+import PageLoader from "./components/common/PageLoader.jsx";
+
 /* =========================================================
- * Application version
+ * 1. Application metadata
  * ======================================================= */
 
-export const APP_ROOT_VERSION = '1.0.0';
+export const APP_VERSION = "2.0.0";
 
-/* =========================================================
- * Centralized application configuration
- * ======================================================= */
+export const APP_ROOT_IDS = Object.freeze({
+  APPLICATION: "jewelcad-application",
 
-const APPLICATION_NAME = appConfig.app?.name ?? 'JewelCAD Studio';
+  MAIN_CONTENT: "jewelcad-main-content",
 
-const APPLICATION_SHORT_NAME = appConfig.app?.shortName ?? 'JewelCAD';
+  LOADING: "jewelcad-application-loading",
 
-const APPLICATION_VERSION = appConfig.app?.version ?? '0.1.0';
+  ERROR: "jewelcad-application-error",
+});
 
-const APPLICATION_ENVIRONMENT = appConfig.app?.environment ?? 'development';
+export const APP_TEST_IDS = Object.freeze({
+  APPLICATION: "jewelcad-application-root",
 
-const IS_DEVELOPMENT = appConfig.app?.runtime?.isDevelopment === true;
+  MAIN_CONTENT: "jewelcad-main-content",
 
-const IS_PRODUCTION = appConfig.app?.runtime?.isProduction === true;
+  LOADING: "jewelcad-application-loading",
 
-const CONFIGURED_FEATURES = appConfig.features ?? {};
+  ERROR: "jewelcad-application-error",
+});
 
-const APPLICATION_MINIMUM_WIDTH = appConfig.theme?.layout?.minimumViewportWidth ?? 320;
+export const APP_LIFECYCLE_STATES = Object.freeze({
+  INITIALIZING: "initializing",
 
-/* =========================================================
- * Application root configuration
- * ======================================================= */
+  MOUNTED: "mounted",
 
-export const APP_ROOT_CONFIG = Object.freeze({
-  version: APP_ROOT_VERSION,
+  UNMOUNTED: "unmounted",
 
-  applicationName: APPLICATION_NAME,
+  ERROR: "error",
+});
 
-  applicationShortName: APPLICATION_SHORT_NAME,
+export const APP_DEFAULTS = Object.freeze({
+  name: "JewelCAD Studio",
 
-  applicationVersion: APPLICATION_VERSION,
+  shortName: "JewelCAD",
 
-  environment: APPLICATION_ENVIRONMENT,
+  direction: "ltr",
 
-  minimumViewportWidth: APPLICATION_MINIMUM_WIDTH,
+  locale: "en-IN",
 
-  mainContentId: 'jewelcad-main-content',
+  minimumTouchTarget: 44,
 
-  rootElementId: 'jewelcad-application',
+  loadingMessage: "Loading JewelCAD Studio...",
 
-  enableNetworkStatus: true,
+  errorTitle: "Unable to load JewelCAD Studio",
 
-  enableOfflineNotification: true,
-
-  enableReconnectNotification: true,
-
-  reconnectNotificationDurationMs: 4000,
-
-  enableDevelopmentDiagnostics: IS_DEVELOPMENT && !IS_PRODUCTION,
-
-  developmentDiagnosticsInitiallyExpanded: false,
-
-  enableDocumentLifecycle: true,
-
-  enableRouteLifecycle: true,
-
-  enableSkipLink: true,
-
-  enableGlobalErrorBoundary: false,
-
-  enableAdditionalBootstrapLoader: false,
-
-  initializeCadKernelOnMount: false,
-
-  createAdditionalReduxStore: false,
-
-  createAdditionalThemeProvider: false,
-
-  createAdditionalRouter: false,
-
-  exposeSensitiveDiagnostics: false,
+  errorMessage:
+    "An unexpected application error occurred. Reload the application to try again.",
 });
 
 /* =========================================================
- * Application network states
+ * 2. Application configuration utilities
  * ======================================================= */
 
-export const APPLICATION_NETWORK_STATUS = Object.freeze({
-  UNKNOWN: 'unknown',
+export function resolveApplicationName() {
+  const name = appConfig.name ?? appConfig.app?.name;
 
-  ONLINE: 'online',
-
-  OFFLINE: 'offline',
-});
-
-/* =========================================================
- * Application lifecycle states
- * ======================================================= */
-
-export const APPLICATION_LIFECYCLE_STATUS = Object.freeze({
-  MOUNTED: 'mounted',
-
-  VISIBLE: 'visible',
-
-  HIDDEN: 'hidden',
-
-  UNKNOWN: 'unknown',
-});
-
-/* =========================================================
- * Safe session status values
- * ======================================================= */
-
-const SAFE_SESSION_STATUSES = Object.freeze([
-  'idle',
-
-  'unknown',
-
-  'initializing',
-
-  'checking',
-
-  'loading',
-
-  'authenticating',
-
-  'authenticated',
-
-  'unauthenticated',
-
-  'anonymous',
-
-  'synchronizing',
-
-  'expired',
-
-  'failed',
-
-  'error',
-
-  'logging_out',
-]);
-
-/* =========================================================
- * Safe CAD runtime status values
- * ======================================================= */
-
-const SAFE_RUNTIME_STATUSES = Object.freeze([
-  'idle',
-
-  'unknown',
-
-  'disabled',
-
-  'pending',
-
-  'initializing',
-
-  'loading',
-
-  'checking',
-
-  'ready',
-
-  'available',
-
-  'unavailable',
-
-  'unsupported',
-
-  'busy',
-
-  'running',
-
-  'recovering',
-
-  'failed',
-
-  'error',
-
-  'disposed',
-
-  'terminated',
-
-  'lost',
-
-  'restored',
-]);
-
-/* =========================================================
- * Redux selectors
- *
- * The Redux store is provided by AppProviders.
- * No new store is created in this file.
- * ======================================================= */
-
-export function selectApplicationInitialization(state) {
-  return state?.app?.initialization ?? null;
+  return typeof name === "string" && name.trim()
+    ? name.trim()
+    : APP_DEFAULTS.name;
 }
 
-export function selectApplicationNetwork(state) {
-  return state?.app?.network ?? null;
+export function resolveApplicationVersion() {
+  const version = appConfig.version ?? appConfig.app?.version;
+
+  return typeof version === "string" && version.trim()
+    ? version.trim()
+    : APP_VERSION;
 }
 
-export function selectApplicationSession(state) {
-  return state?.app?.session ?? null;
+export function resolveApplicationLocale() {
+  const locale = appConfig.locale ?? appConfig.app?.locale;
+
+  return typeof locale === "string" && locale.trim()
+    ? locale.trim()
+    : APP_DEFAULTS.locale;
 }
 
-export function selectApplicationFeatures(state) {
-  return state?.app?.features ?? null;
+export function resolveApplicationDirection(direction) {
+  return direction === "rtl" ? "rtl" : "ltr";
 }
 
-export function selectApplicationCadState(state) {
-  return state?.app?.cad ?? null;
-}
-
-export function selectApplicationThemePreferences(state) {
-  return state?.app?.preferences?.theme ?? null;
-}
-
-export function selectApplicationAccessibility(state) {
-  return state?.app?.preferences?.accessibility ?? null;
-}
-
-/* =========================================================
- * Safe status normalization
- * ======================================================= */
-
-function normalizeKnownStatus(
-  value,
-
-  allowedStatuses,
-
-  fallback = 'unknown',
-) {
-  if (typeof value !== 'string') {
-    return fallback;
+export function isApplicationFeatureEnabled(feature) {
+  if (typeof feature !== "string" || !feature) {
+    return false;
   }
 
-  const normalized = value.trim().toLowerCase();
-
-  return allowedStatuses.includes(normalized) ? normalized : fallback;
+  return appConfig.features?.[feature] === true;
 }
 
 /* =========================================================
- * Feature flag normalization
+ * 3. Application feature metadata
  *
- * Runtime flags may disable configured features.
- * They cannot enable functionality disabled by
- * the centralized application configuration.
- * ======================================================= */
-
-export function resolveApplicationFeatures(
-  runtimeFeatures,
-
-  configuredFeatures = CONFIGURED_FEATURES,
-) {
-  const runtimeFlags = runtimeFeatures?.flags ?? runtimeFeatures;
-
-  const resolved = {};
-
-  for (const [name, enabled] of Object.entries(configuredFeatures)) {
-    if (typeof enabled !== 'boolean') {
-      continue;
-    }
-
-    resolved[name] = enabled === true && runtimeFlags?.[name] !== false;
-  }
-
-  return Object.freeze(resolved);
-}
-
-/* =========================================================
- * Feature flag statistics
- * ======================================================= */
-
-export function getApplicationFeatureStatistics(features) {
-  const flags = Object.values(features ?? {}).filter((value) => typeof value === 'boolean');
-
-  const enabled = flags.filter((value) => value === true).length;
-
-  return {
-    total: flags.length,
-
-    enabled,
-
-    disabled: flags.length - enabled,
-  };
-}
-
-/* =========================================================
- * Network state normalization
+ * Configuration flags are read-only.
  *
- * Redux is the primary application network state.
- * navigator.onLine is used only as a fallback.
- * ======================================================= */
-
-export function resolveApplicationNetworkStatus(
-  network,
-
-  browserOnline,
-) {
-  if (network?.online === false || network?.isOnline === false || network?.status === 'offline') {
-    return APPLICATION_NETWORK_STATUS.OFFLINE;
-  }
-
-  if (network?.online === true || network?.isOnline === true || network?.status === 'online') {
-    return APPLICATION_NETWORK_STATUS.ONLINE;
-  }
-
-  if (browserOnline === false) {
-    return APPLICATION_NETWORK_STATUS.OFFLINE;
-  }
-
-  if (browserOnline === true) {
-    return APPLICATION_NETWORK_STATUS.ONLINE;
-  }
-
-  return APPLICATION_NETWORK_STATUS.UNKNOWN;
-}
-
-/* =========================================================
- * Browser connectivity fallback
+ * No feature flags are modified by App.jsx.
  *
- * Does not register duplicate online/offline listeners.
- * AppProviders owns the network event lifecycle.
- * ======================================================= */
-
-export function getBrowserConnectivityHint() {
-  if (typeof navigator === 'undefined' || typeof navigator.onLine !== 'boolean') {
-    return undefined;
-  }
-
-  return navigator.onLine;
-}
-
-/* =========================================================
- * Safe session normalization
+ * No CAD kernel, geometry worker, API connection,
+ * background job or storage service is initialized here.
  *
- * Never exposes:
- *
- * - User identifiers.
- * - Organization identifiers.
- * - Email addresses.
- * - Authentication credentials.
- * - Session tokens.
- * - Permission payloads.
+ * Existing feature modules retain their ownership.
  * ======================================================= */
 
-export function normalizeApplicationSession(session) {
-  const status = normalizeKnownStatus(
-    session?.status,
-
-    SAFE_SESSION_STATUSES,
-  );
-
-  const authenticated =
-    status === 'authenticated' && Boolean(session?.user?.id) && session?.user?.status === 'active';
-
-  const synchronizing = [
-    'initializing',
-
-    'checking',
-
-    'loading',
-
-    'authenticating',
-
-    'synchronizing',
-  ].includes(status);
-
-  const generation =
-    Number.isSafeInteger(session?.generation) && session.generation >= 0 ? session.generation : 0;
-
-  return {
-    status,
-
-    authenticated,
-
-    synchronizing,
-
-    expired: status === 'expired',
-
-    generation,
-  };
-}
-
-/* =========================================================
- * Initialization status
- *
- * Presentation only.
- * Initialization remains owned by AppProviders.
- * ======================================================= */
-
-export function normalizeInitializationStatus(initialization) {
-  const status = normalizeKnownStatus(
-    initialization?.status,
-
-    [
-      'idle',
-
-      'pending',
-
-      'initializing',
-
-      'loading',
-
-      'ready',
-
-      'initialized',
-
-      'completed',
-
-      'failed',
-
-      'error',
-    ],
-  );
-
-  const initialized =
-    initialization?.initialized === true ||
-    initialization?.isInitialized === true ||
-    initialization?.ready === true ||
-    ['ready', 'initialized', 'completed'].includes(status);
-
-  return {
-    status,
-
-    initialized,
-
-    failed: status === 'failed' || status === 'error',
-  };
-}
-
-/* =========================================================
- * CAD diagnostics normalization
- *
- * Transport readiness is not native kernel readiness.
- * Native readiness is not manufacturing certification.
- * ======================================================= */
-
-export function normalizeApplicationCadStatus(cadState) {
-  const kernel = cadState?.kernel ?? {};
-
-  const worker = cadState?.worker ?? {};
-
-  const webgl = cadState?.webgl ?? {};
-
-  const kernelStatus = normalizeKnownStatus(
-    kernel.status,
-
-    SAFE_RUNTIME_STATUSES,
-  );
-
-  const workerStatus = normalizeKnownStatus(
-    worker.status,
-
-    SAFE_RUNTIME_STATUSES,
-  );
-
-  const webglStatus = normalizeKnownStatus(
-    webgl.status,
-
-    SAFE_RUNTIME_STATUSES,
-  );
-
-  const workerTransportReady =
-    worker.transportReady === true || worker.ready === true || workerStatus === 'ready';
-
-  const nativeKernelReady =
-    kernel.nativeReady === true &&
-    (kernel.verified === true || kernel.nativeKernel?.verified === true) &&
-    ['ready', 'busy', 'running'].includes(kernelStatus);
-
-  const webgl2Supported =
-    typeof webgl.webgl2Supported === 'boolean'
-      ? webgl.webgl2Supported
-      : typeof webgl.supported === 'boolean' && webgl.version === 2
-        ? webgl.supported
-        : null;
-
-  return {
-    kernelStatus,
-
-    workerStatus,
-
-    webglStatus,
-
-    workerTransportReady,
-
-    nativeKernelReady,
-
-    webgl2Supported,
-
-    // Phase 1 does not establish manufacturing certification.
-    manufacturingCertified: false,
-
-    productionExportVerified: false,
-  };
-}
-
-/* =========================================================
- * Application theme normalization
- * ======================================================= */
-
-export function resolveApplicationAppearance({
-  theme,
-
-  themePreferences,
-
-  accessibility,
-
-  systemReducedMotion = false,
-}) {
-  const mode = theme?.palette?.mode === 'dark' ? 'dark' : 'light';
-
-  const preference = accessibility?.reducedMotion;
-
-  const reducedMotion =
-    systemReducedMotion ||
-    preference === true ||
-    preference === 'always' ||
-    preference === 'reduce' ||
-    theme?.jewelcad?.metadata?.reducedMotion === true ||
-    themePreferences?.animationsEnabled === false;
-
-  const highContrast =
-    accessibility?.highContrast === true || theme?.jewelcad?.metadata?.highContrast === true;
-
-  return {
-    mode,
-
-    reducedMotion,
-
-    highContrast,
-
-    animationsEnabled: !reducedMotion && themePreferences?.animationsEnabled !== false,
-  };
-}
-
-/* =========================================================
- * Safe application diagnostics
- *
- * Contains only non-sensitive application metadata.
- * ======================================================= */
-
-export function createApplicationDiagnostics({
-  initialization = null,
-
-  network = null,
-
-  session = null,
-
-  features = CONFIGURED_FEATURES,
-
-  cadState = null,
-
-  appearance = {
-    mode: 'light',
-
-    reducedMotion: false,
-
-    highContrast: false,
-  },
-
-  browserOnline,
-} = {}) {
-  const featureStatistics = getApplicationFeatureStatistics(features);
-
-  const normalizedSession = normalizeApplicationSession(session);
-
-  const initializationStatus = normalizeInitializationStatus(initialization);
-
-  const cadStatus = normalizeApplicationCadStatus(cadState);
-
-  return {
-    application: {
-      name: APPLICATION_NAME,
-
-      version: APPLICATION_VERSION,
-
-      rootVersion: APP_ROOT_VERSION,
-
-      environment: APPLICATION_ENVIRONMENT,
-    },
-
-    initialization: initializationStatus,
-
-    network: {
-      status: resolveApplicationNetworkStatus(
-        network,
-
-        browserOnline,
+export function getApplicationFeatureFlags() {
+  const features = appConfig.features ?? {};
+
+  return Object.freeze(
+    Object.fromEntries(
+      Object.entries(features).filter(
+        ([, value]) => typeof value === "boolean",
       ),
-
-      backendReachabilityVerified: false,
-    },
-
-    session: {
-      status: normalizedSession.status,
-
-      authenticated: normalizedSession.authenticated,
-
-      synchronizing: normalizedSession.synchronizing,
-
-      expired: normalizedSession.expired,
-    },
-
-    features: featureStatistics,
-
-    routing: {
-      version: APP_ROUTES_VERSION,
-
-      configurationValid: ROUTE_CONFIGURATION_VALIDATION.valid === true,
-    },
-
-    appearance: {
-      mode: appearance.mode === 'dark' ? 'dark' : 'light',
-
-      reducedMotion: appearance.reducedMotion === true,
-
-      highContrast: appearance.highContrast === true,
-    },
-
-    cad: cadStatus,
-
-    verification: {
-      browserIntegrationVerified: false,
-
-      manufacturingCertified: false,
-
-      productionExportVerified: false,
-    },
-  };
+    ),
+  );
 }
 
-/* =========================================================
- * Application snapshot hook
- *
- * Reads centralized Redux state and inherited theme.
- * Does not initialize or mutate runtime services.
- * ======================================================= */
+export function getApplicationCadConfiguration() {
+  return Object.freeze({
+    workspaceEnabled: isApplicationFeatureEnabled("cadWorkspace"),
 
-export function useApplicationRootSnapshot() {
-  const theme = useTheme();
+    kernelEnabled: isApplicationFeatureEnabled("cadKernel"),
 
-  const initialization = useSelector(selectApplicationInitialization);
+    viewportEnabled: isApplicationFeatureEnabled("viewport3D"),
 
-  const network = useSelector(selectApplicationNetwork);
+    geometryWorkerEnabled: isApplicationFeatureEnabled("geometryWorker"),
 
-  const session = useSelector(selectApplicationSession);
+    geometryCacheEnabled: isApplicationFeatureEnabled("geometryCache"),
 
-  const runtimeFeatures = useSelector(selectApplicationFeatures);
+    recoveryEnabled: isApplicationFeatureEnabled("localRecovery"),
 
-  const cadState = useSelector(selectApplicationCadState);
+    autosaveEnabled: isApplicationFeatureEnabled("autosave"),
 
-  const themePreferences = useSelector(selectApplicationThemePreferences);
+    kernelInitializedByApp: false,
 
-  const accessibility = useSelector(selectApplicationAccessibility);
+    workerInitializedByApp: false,
 
-  const systemReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)', {
-    noSsr: true,
+    exactGeometryVerified: false,
   });
+}
 
-  const features = useMemo(() => resolveApplicationFeatures(runtimeFeatures), [runtimeFeatures]);
+export function getApplicationMetadata() {
+  return Object.freeze({
+    name: resolveApplicationName(),
 
-  const appearance = useMemo(
-    () =>
-      resolveApplicationAppearance({
-        theme,
+    version: resolveApplicationVersion(),
 
-        themePreferences,
+    integrationVersion: APP_VERSION,
 
-        accessibility,
+    locale: resolveApplicationLocale(),
 
-        systemReducedMotion,
-      }),
-    [theme, themePreferences, accessibility, systemReducedMotion],
-  );
+    features: getApplicationFeatureFlags(),
 
-  const browserOnline = getBrowserConnectivityHint();
-
-  const diagnostics = useMemo(
-    () =>
-      createApplicationDiagnostics({
-        initialization,
-
-        network,
-
-        session,
-
-        features,
-
-        cadState,
-
-        appearance,
-
-        browserOnline,
-      }),
-    [initialization, network, session, features, cadState, appearance, browserOnline],
-  );
-
-  return {
-    features,
-
-    appearance,
-
-    diagnostics,
-
-    networkStatus: diagnostics.network.status,
-
-    session: normalizeApplicationSession(session),
-
-    initialization: diagnostics.initialization,
-  };
+    cad: getApplicationCadConfiguration(),
+  });
 }
 
 /* =========================================================
- * Document lifecycle
+ * 4. Document lifecycle management
  *
- * AppProviders manages document theme and color scheme.
- * AppRoutes manages route-specific document titles.
+ * Preserve the existing application mount marker:
  *
- * This hook manages only the application-mounted marker.
+ * document.documentElement.dataset.jewelcadMounted
+ *
+ * ThemeContext retains ownership of:
+ *
+ * - data-theme
+ * - data-theme-mode
+ * - data-color-scheme
+ * - data-high-contrast
+ * - data-reduced-motion
+ * - data-forced-colors
+ * - data-font-scale
+ * - data-theme-version
+ *
+ * App.jsx does not overwrite these attributes.
+ *
+ * AppRoutes retains ownership of route-specific
+ * document titles.
  * ======================================================= */
 
-export function useApplicationDocumentLifecycle({ enabled = true } = {}) {
+export function useApplicationLifecycle() {
   useEffect(() => {
-    if (!enabled || typeof document === 'undefined') {
+    if (typeof document === "undefined") {
       return undefined;
     }
 
     const root = document.documentElement;
 
-    const attributeName = 'data-jewelcad-mounted';
+    const previousMountedValue = root.getAttribute("data-jewelcad-mounted");
 
-    const previousValue = root.getAttribute(attributeName);
+    const previousVersionValue = root.getAttribute("data-jewelcad-app-version");
 
-    root.setAttribute(
-      attributeName,
+    root.setAttribute("data-jewelcad-mounted", "true");
 
-      'true',
-    );
+    root.setAttribute("data-jewelcad-app-version", resolveApplicationVersion());
 
     return () => {
-      if (root.getAttribute(attributeName) !== 'true') {
-        return;
+      if (previousMountedValue === null) {
+        root.removeAttribute("data-jewelcad-mounted");
+      } else {
+        root.setAttribute("data-jewelcad-mounted", previousMountedValue);
       }
 
-      if (previousValue === null) {
-        root.removeAttribute(attributeName);
+      if (previousVersionValue === null) {
+        root.removeAttribute("data-jewelcad-app-version");
       } else {
-        root.setAttribute(
-          attributeName,
-
-          previousValue,
-        );
+        root.setAttribute("data-jewelcad-app-version", previousVersionValue);
       }
     };
-  }, [enabled]);
+  }, []);
 }
 
 /* =========================================================
- * Network notification controller
+ * 5. Centralized application theme
  *
- * Offline notification:
- * - Remains visible while offline.
- * - Can be dismissed.
- * - Reappears after a new offline transition.
+ * Consume the existing Material UI theme.
  *
- * Reconnection notification:
- * - Appears only after offline -> online.
- * - Automatically disappears.
- * - Does not claim backend connectivity.
+ * Do not create a new theme instance.
+ *
+ * Workspace tokens remain owned by theme/index.js
+ * and theme/workspaceTokens.js.
  * ======================================================= */
 
-export function useApplicationNetworkNotification({
-  networkStatus,
+export function resolveApplicationThemeTokens(theme) {
+  const metadata = theme.jewelcad ?? {};
 
-  enabled = true,
+  const accessibility = metadata.accessibility ?? {};
 
-  reconnectDurationMs = APP_ROOT_CONFIG.reconnectNotificationDurationMs,
-}) {
-  const previousStatusRef = useRef(APPLICATION_NETWORK_STATUS.UNKNOWN);
-
-  const timerRef = useRef(null);
-
-  const [notification, setNotification] = useState(null);
-
-  const clearTimer = useCallback(() => {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
-
-      timerRef.current = null;
-    }
-  }, []);
-
-  const dismiss = useCallback(() => {
-    clearTimer();
-
-    setNotification(null);
-  }, [clearTimer]);
-
-  useEffect(() => {
-    clearTimer();
-
-    const previousStatus = previousStatusRef.current;
-
-    previousStatusRef.current = networkStatus;
-
-    if (!enabled) {
-      setNotification(null);
-
-      return undefined;
-    }
-
-    if (networkStatus === APPLICATION_NETWORK_STATUS.OFFLINE) {
-      setNotification('offline');
-
-      return undefined;
-    }
-
-    if (
-      networkStatus === APPLICATION_NETWORK_STATUS.ONLINE &&
-      previousStatus === APPLICATION_NETWORK_STATUS.OFFLINE
-    ) {
-      setNotification('reconnected');
-
-      const duration = Number.isFinite(reconnectDurationMs)
-        ? Math.max(
-            0,
-
-            reconnectDurationMs,
-          )
-        : 4000;
-
-      timerRef.current = setTimeout(() => {
-        setNotification(null);
-
-        timerRef.current = null;
-      }, duration);
-
-      return clearTimer;
-    }
-
-    setNotification(null);
-
-    return undefined;
-  }, [enabled, networkStatus, reconnectDurationMs, clearTimer]);
-
-  useEffect(
-    () => clearTimer,
-
-    [clearTimer],
+  const touchTarget = Number(
+    accessibility.minimumTouchTarget ?? accessibility.minTouchTarget,
   );
 
   return {
-    notification,
+    mode: theme.palette.mode,
 
-    visible: notification !== null,
+    direction: resolveApplicationDirection(theme.direction),
 
-    dismiss,
-  };
-}
+    background: theme.palette.background.default,
 
-/* =========================================================
- * Network notification presentation
- *
- * Reusable without Redux.
- * ======================================================= */
+    surface: theme.palette.background.paper,
 
-export function ApplicationNetworkStatusView({
-  notification = null,
-
-  onDismiss,
-
-  reducedMotion = false,
-}) {
-  const offline = notification === 'offline';
-
-  const reconnected = notification === 'reconnected';
-
-  if (!offline && !reconnected) {
-    return null;
-  }
-
-  const title = offline ? 'You appear to be offline' : 'Network connection restored';
-
-  const message = offline
-    ? 'Some network-dependent features may be unavailable. Avoid closing unsaved work.'
-    : 'Your browser reports an active network connection. Server availability has not been verified.';
-
-  return (
-    <Box
-      data-testid="jewelcad-network-status"
-      sx={{
-        width: '100%',
-
-        flexShrink: 0,
-
-        px: {
-          xs: 1.5,
-
-          sm: 2,
-
-          md: 3,
-        },
-
-        pt: 1.5,
-
-        boxSizing: 'border-box',
-      }}
-    >
-      <Alert
-        severity={offline ? 'warning' : 'success'}
-        variant="outlined"
-        role={offline ? 'alert' : 'status'}
-        aria-live={offline ? 'assertive' : 'polite'}
-        icon={offline ? <WifiOffRoundedIcon /> : <WifiRoundedIcon />}
-        action={
-          typeof onDismiss === 'function' ? (
-            <IconButton
-              size="small"
-              color="inherit"
-              aria-label="Dismiss network notification"
-              onClick={onDismiss}
-              sx={{
-                minWidth: 40,
-
-                minHeight: 40,
-              }}
-            >
-              <CloseRoundedIcon fontSize="small" />
-            </IconButton>
-          ) : undefined
-        }
-        sx={{
-          borderRadius: 2,
-
-          alignItems: 'center',
-
-          backgroundColor: 'background.paper',
-
-          transition: reducedMotion ? 'none' : undefined,
-
-          '& .MuiAlert-message': {
-            minWidth: 0,
-
-            width: '100%',
-          },
-
-          '@media (prefers-reduced-motion: reduce)': {
-            transition: 'none',
-          },
-        }}
-      >
-        <Stack spacing={0.25}>
-          <Typography variant="subtitle2" fontWeight={700}>
-            {title}
-          </Typography>
-
-          <Typography
-            variant="body2"
-            sx={{
-              overflowWrap: 'anywhere',
-            }}
-          >
-            {message}
-          </Typography>
-        </Stack>
-      </Alert>
-    </Box>
-  );
-}
-
-/* =========================================================
- * Connected network status
- * ======================================================= */
-
-export function ApplicationNetworkStatus({
-  networkStatus,
-
-  enabled = APP_ROOT_CONFIG.enableNetworkStatus,
-
-  reducedMotion = false,
-}) {
-  const {
-    notification,
-
-    dismiss,
-  } = useApplicationNetworkNotification({
-    networkStatus,
-
-    enabled,
-  });
-
-  const visibleNotification =
-    notification === 'offline' && !APP_ROOT_CONFIG.enableOfflineNotification
-      ? null
-      : notification === 'reconnected' && !APP_ROOT_CONFIG.enableReconnectNotification
-        ? null
-        : notification;
-
-  return (
-    <ApplicationNetworkStatusView
-      notification={visibleNotification}
-      onDismiss={dismiss}
-      reducedMotion={reducedMotion}
-    />
-  );
-}
-
-/* =========================================================
- * Diagnostic status formatting
- * ======================================================= */
-
-export function formatDiagnosticStatus(value) {
-  if (typeof value !== 'string') {
-    return 'Unknown';
-  }
-
-  return value.replace(/[_-]+/g, ' ').replace(
-    /\b\w/g,
-
-    (character) => character.toUpperCase(),
-  );
-}
-
-/* =========================================================
- * Diagnostic rows
- *
- * Only fixed labels and normalized values are rendered.
- * ======================================================= */
-
-export function getApplicationDiagnosticRows(diagnostics) {
-  const {
-    application,
-
-    initialization,
-
-    network,
-
-    session,
-
-    features,
-
-    routing,
-
-    appearance,
-
-    cad,
-  } = diagnostics;
-
-  return [
-    {
-      id: 'application-version',
-
-      label: 'Application version',
-
-      value: application.version,
-
-      status: 'neutral',
-    },
-
-    {
-      id: 'environment',
-
-      label: 'Environment',
-
-      value: formatDiagnosticStatus(application.environment),
-
-      status: 'neutral',
-    },
-
-    {
-      id: 'initialization',
-
-      label: 'Application initialization',
-
-      value: formatDiagnosticStatus(initialization.status),
-
-      status: initialization.failed ? 'error' : initialization.initialized ? 'success' : 'neutral',
-    },
-
-    {
-      id: 'network',
-
-      label: 'Browser connectivity',
-
-      value: formatDiagnosticStatus(network.status),
-
-      status:
-        network.status === 'offline'
-          ? 'warning'
-          : network.status === 'online'
-            ? 'success'
-            : 'neutral',
-    },
-
-    {
-      id: 'session',
-
-      label: 'Session status',
-
-      value: formatDiagnosticStatus(session.status),
-
-      status: session.expired ? 'warning' : 'neutral',
-    },
-
-    {
-      id: 'features',
-
-      label: 'Enabled configuration flags',
-
-      value: `${features.enabled} / ${features.total}`,
-
-      status: 'neutral',
-    },
-
-    {
-      id: 'routing',
-
-      label: 'Route configuration',
-
-      value: routing.configurationValid ? 'Valid' : 'Invalid',
-
-      status: routing.configurationValid ? 'success' : 'error',
-    },
-
-    {
-      id: 'theme',
-
-      label: 'Theme mode',
-
-      value: formatDiagnosticStatus(appearance.mode),
-
-      status: 'neutral',
-    },
-
-    {
-      id: 'motion',
-
-      label: 'Reduced motion',
-
-      value: appearance.reducedMotion ? 'Enabled' : 'Disabled',
-
-      status: 'neutral',
-    },
-
-    {
-      id: 'webgl',
-
-      label: 'WebGL2 support',
-
-      value:
-        cad.webgl2Supported === true
-          ? 'Reported supported'
-          : cad.webgl2Supported === false
-            ? 'Reported unsupported'
-            : 'Not verified',
-
-      status: cad.webgl2Supported === false ? 'warning' : 'neutral',
-    },
-
-    {
-      id: 'worker',
-
-      label: 'Geometry worker transport',
-
-      value: cad.workerTransportReady ? 'Reported ready' : formatDiagnosticStatus(cad.workerStatus),
-
-      status: cad.workerTransportReady ? 'success' : 'neutral',
-    },
-
-    {
-      id: 'kernel',
-
-      label: 'CAD kernel status',
-
-      value: formatDiagnosticStatus(cad.kernelStatus),
-
-      status: cad.kernelStatus === 'failed' || cad.kernelStatus === 'error' ? 'error' : 'neutral',
-    },
-
-    {
-      id: 'native-geometry',
-
-      label: 'Native CAD readiness',
-
-      value: cad.nativeKernelReady ? 'Runtime reports verified' : 'Not verified',
-
-      status: cad.nativeKernelReady ? 'success' : 'neutral',
-    },
-
-    {
-      id: 'manufacturing',
-
-      label: 'Manufacturing certification',
-
-      value: 'Not established',
-
-      status: 'neutral',
-    },
-
-    {
-      id: 'production-export',
-
-      label: 'Production export verification',
-
-      value: 'Pending',
-
-      status: 'neutral',
-    },
-  ];
-}
-
-/* =========================================================
- * Diagnostic status indicator
- * ======================================================= */
-
-function DiagnosticStatusIndicator({ status = 'neutral' }) {
-  const theme = useTheme();
-
-  const colors = {
-    success: theme.palette.success.main,
-
-    warning: theme.palette.warning.main,
+    primary: theme.palette.primary.main,
 
     error: theme.palette.error.main,
 
-    neutral: theme.palette.text.disabled,
+    textPrimary: theme.palette.text.primary,
+
+    textSecondary: theme.palette.text.secondary,
+
+    divider: theme.palette.divider,
+
+    radius: theme.shape.borderRadius,
+
+    minimumTouchTarget: Number.isFinite(touchTarget)
+      ? Math.max(44, touchTarget)
+      : APP_DEFAULTS.minimumTouchTarget,
+
+    reducedMotion: Boolean(metadata.reducedMotion),
+
+    highContrast: Boolean(metadata.highContrast),
+
+    workspace: metadata.workspace ?? {},
   };
+}
 
-  return (
-    <Box
-      aria-hidden="true"
-      sx={{
-        width: 8,
+export function useApplicationTheme() {
+  const theme = useTheme();
 
-        height: 8,
+  const systemReducedMotion = useMediaQuery(
+    "(prefers-reduced-motion: reduce)",
+    {
+      noSsr: true,
+    },
+  );
 
-        flexShrink: 0,
+  const tokens = useMemo(
+    () => resolveApplicationThemeTokens(theme),
 
-        borderRadius: '50%',
+    [theme],
+  );
 
-        backgroundColor: colors[status] ?? colors.neutral,
+  return useMemo(
+    () => ({
+      theme,
 
-        '@media (forced-colors: active)': {
-          backgroundColor: 'CanvasText',
-        },
-      }}
-    />
+      tokens,
+
+      direction: tokens.direction,
+
+      reducedMotion: tokens.reducedMotion || systemReducedMotion,
+    }),
+
+    [theme, tokens, systemReducedMotion],
   );
 }
 
 /* =========================================================
- * Development diagnostics panel
- *
- * Disabled in production.
- * No raw errors, environment variables, credentials,
- * user information or project geometry are displayed.
+ * 6. Application styles
  * ======================================================= */
 
-export function ApplicationDevelopmentDiagnostics({
-  diagnostics,
+export function createApplicationStyles(theme, tokens, reducedMotion) {
+  return {
+    root: {
+      width: "100%",
 
-  enabled = APP_ROOT_CONFIG.enableDevelopmentDiagnostics,
+      minWidth: 0,
 
-  initiallyExpanded = APP_ROOT_CONFIG.developmentDiagnosticsInitiallyExpanded,
+      minHeight: "100vh",
 
-  reducedMotion = false,
-}) {
-  const theme = useTheme();
+      "@supports (min-height: 100dvh)": {
+        minHeight: "100dvh",
+      },
 
-  const [expanded, setExpanded] = useState(initiallyExpanded);
+      display: "flex",
 
-  const toggleExpanded = useCallback(() => {
-    setExpanded((previous) => !previous);
-  }, []);
+      flexDirection: "column",
 
-  if (!enabled || !IS_DEVELOPMENT || IS_PRODUCTION || !diagnostics) {
-    return null;
+      backgroundColor: "background.default",
+
+      color: "text.primary",
+
+      colorScheme: tokens.mode,
+    },
+
+    content: {
+      display: "flex",
+
+      flexDirection: "column",
+
+      flex: "1 1 auto",
+
+      minWidth: 0,
+
+      minHeight: 0,
+
+      width: "100%",
+
+      "&:focus-visible": {
+        outline: `2px solid ${tokens.primary}`,
+
+        outlineOffset: -2,
+      },
+    },
+
+    skipLink: {
+      position: "fixed",
+
+      insetBlockStart: 12,
+
+      insetInlineStart: 12,
+
+      zIndex: theme.zIndex.tooltip + 10,
+
+      transform: "translateY(-200%)",
+
+      minHeight: tokens.minimumTouchTarget,
+
+      px: 2,
+
+      py: 1,
+
+      borderRadius: 1,
+
+      display: "inline-flex",
+
+      alignItems: "center",
+
+      textDecoration: "none",
+
+      fontWeight: 600,
+
+      color: theme.palette.primary.contrastText,
+
+      backgroundColor: "primary.main",
+
+      transition: reducedMotion
+        ? "none"
+        : theme.transitions.create("transform", {
+            duration: theme.transitions.duration.shortest,
+          }),
+
+      "&:focus": {
+        transform: "translateY(0)",
+
+        outline: `2px solid ${tokens.textPrimary}`,
+
+        outlineOffset: 3,
+      },
+    },
+
+    loading: {
+      flex: "1 1 auto",
+
+      width: "100%",
+
+      minHeight: 240,
+
+      display: "grid",
+
+      placeItems: "center",
+
+      p: {
+        xs: 2,
+        sm: 3,
+      },
+    },
+
+    loadingIcon: {
+      width: 64,
+
+      height: 64,
+
+      borderRadius: 3,
+
+      display: "grid",
+
+      placeItems: "center",
+
+      color: "primary.main",
+
+      backgroundColor: alpha(tokens.primary, 0.12),
+    },
+
+    error: {
+      minHeight: "100vh",
+
+      "@supports (min-height: 100dvh)": {
+        minHeight: "100dvh",
+      },
+
+      width: "100%",
+
+      display: "grid",
+
+      placeItems: "center",
+
+      p: {
+        xs: 2,
+        sm: 3,
+      },
+
+      backgroundColor: "background.default",
+
+      color: "text.primary",
+    },
+
+    errorCard: {
+      width: "100%",
+
+      maxWidth: 480,
+
+      p: {
+        xs: 3,
+        sm: 4,
+      },
+
+      borderRadius: 3,
+
+      border: "1px solid",
+
+      borderColor: "divider",
+
+      backgroundColor: "background.paper",
+    },
+
+    errorIcon: {
+      width: 64,
+
+      height: 64,
+
+      borderRadius: 3,
+
+      display: "grid",
+
+      placeItems: "center",
+
+      color: "error.main",
+
+      backgroundColor: alpha(tokens.error, 0.1),
+    },
+  };
+}
+
+/* =========================================================
+ * 7. Application reload utility
+ *
+ * Reload is explicitly initiated by the user.
+ *
+ * No automatic reload loops.
+ * No localStorage or IndexedDB deletion.
+ * No QueryClient cache clearing.
+ * No Redux reset.
+ * ======================================================= */
+
+export function reloadApplication() {
+  if (typeof window === "undefined") {
+    return false;
   }
 
-  const rows = getApplicationDiagnosticRows(diagnostics);
+  window.location.reload();
+
+  return true;
+}
+
+/* =========================================================
+ * 8. Accessible skip navigation
+ *
+ * The existing application main-content ID is preserved.
+ *
+ * The destination is a focusable application content
+ * container rather than an additional main landmark.
+ *
+ * AppLayout may already own the semantic main element.
+ * ======================================================= */
+
+export const ApplicationSkipLink = memo(function ApplicationSkipLink({ sx }) {
+  function handleSkipNavigation(event) {
+    if (typeof document === "undefined") {
+      return;
+    }
+
+    const target = document.getElementById(APP_ROOT_IDS.MAIN_CONTENT);
+
+    if (!target) {
+      return;
+    }
+
+    event.preventDefault();
+
+    target.focus({
+      preventScroll: true,
+    });
+
+    target.scrollIntoView({
+      behavior: "auto",
+
+      block: "start",
+    });
+  }
 
   return (
     <Box
-      component="aside"
-      aria-label="Application development diagnostics"
-      data-testid="jewelcad-development-diagnostics"
-      sx={{
-        width: '100%',
-
-        px: {
-          xs: 1.5,
-
-          sm: 2,
-
-          md: 3,
-        },
-
-        pb: 2,
-
-        boxSizing: 'border-box',
-      }}
+      component="a"
+      href={`#${APP_ROOT_IDS.MAIN_CONTENT}`}
+      onClick={handleSkipNavigation}
+      sx={sx}
     >
-      <Paper
-        variant="outlined"
+      Skip to main content
+    </Box>
+  );
+});
+
+ApplicationSkipLink.displayName = "ApplicationSkipLink";
+
+/* =========================================================
+ * 9. Minimal loading fallback
+ *
+ * This fallback is independent of PageLoader's optional
+ * configuration props.
+ *
+ * Reduced-motion users receive a static progress icon.
+ * ======================================================= */
+
+export const ApplicationLoadingFallback = memo(
+  function ApplicationLoadingFallback({
+    message = APP_DEFAULTS.loadingMessage,
+  }) {
+    const {
+      theme,
+
+      tokens,
+
+      reducedMotion,
+    } = useApplicationTheme();
+
+    const styles = useMemo(
+      () => createApplicationStyles(theme, tokens, reducedMotion),
+
+      [theme, tokens, reducedMotion],
+    );
+
+    return (
+      <Box
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        sx={styles.loading}
+      >
+        <Stack spacing={2} alignItems="center" textAlign="center">
+          <Box aria-hidden="true" sx={styles.loadingIcon}>
+            {reducedMotion ? (
+              <DiamondOutlinedIcon
+                sx={{
+                  fontSize: 34,
+                }}
+              />
+            ) : (
+              <CircularProgress size={32} thickness={3.5} aria-hidden="true" />
+            )}
+          </Box>
+
+          <Typography variant="h6" fontWeight={700}>
+            {resolveApplicationName()}
+          </Typography>
+
+          <Typography variant="body2" color="text.secondary">
+            {message}
+          </Typography>
+        </Stack>
+      </Box>
+    );
+  },
+);
+
+ApplicationLoadingFallback.displayName = "ApplicationLoadingFallback";
+
+/* =========================================================
+ * 10. Application loading screen
+ *
+ * Reuse the existing PageLoader default component.
+ *
+ * No optional PageLoader props are assumed.
+ *
+ * Reduced-motion fallback avoids depending on
+ * unverified PageLoader animation configuration.
+ * ======================================================= */
+
+export const ApplicationLoadingScreen = memo(
+  function ApplicationLoadingScreen() {
+    const { reducedMotion } = useApplicationTheme();
+
+    return (
+      <Box
+        id={APP_ROOT_IDS.LOADING}
+        data-testid={APP_TEST_IDS.LOADING}
+        aria-busy="true"
         sx={{
-          borderRadius: 2.5,
+          flex: "1 1 auto",
 
-          overflow: 'hidden',
+          minWidth: 0,
 
-          backgroundImage: 'none',
+          width: "100%",
         }}
       >
-        <Button
-          fullWidth
-          color="inherit"
-          onClick={toggleExpanded}
-          aria-expanded={expanded}
-          aria-controls="jewelcad-diagnostic-content"
-          sx={{
-            display: 'flex',
+        {reducedMotion ? <ApplicationLoadingFallback /> : <PageLoader />}
+      </Box>
+    );
+  },
+);
 
-            justifyContent: 'space-between',
+ApplicationLoadingScreen.displayName = "ApplicationLoadingScreen";
 
-            alignItems: 'center',
+/* =========================================================
+ * 11. Application error screen
+ *
+ * Safe, generic error information.
+ *
+ * Raw error messages, stack traces, environment
+ * variables and credentials are not rendered.
+ *
+ * This component can render outside AppProviders
+ * using Material UI's default theme.
+ *
+ * Existing ErrorBoundary fallback configuration
+ * must be verified before connecting custom
+ * fallback props.
+ * ======================================================= */
 
-            minHeight: 52,
+export const ApplicationErrorScreen = memo(function ApplicationErrorScreen() {
+  const {
+    theme,
 
-            px: 2,
+    tokens,
 
-            py: 1,
+    reducedMotion,
+  } = useApplicationTheme();
 
-            borderRadius: 0,
+  const styles = useMemo(
+    () => createApplicationStyles(theme, tokens, reducedMotion),
 
-            textTransform: 'none',
+    [theme, tokens, reducedMotion],
+  );
 
-            textAlign: 'left',
-
-            backgroundColor: alpha(
-              theme.palette.primary.main,
-
-              0.025,
-            ),
-
-            '&:focus-visible': {
-              outline: `2px solid ${theme.palette.primary.main}`,
-
-              outlineOffset: -3,
-            },
-          }}
-        >
-          <Stack
-            direction="row"
-            spacing={1.25}
-            alignItems="center"
-            sx={{
-              minWidth: 0,
-            }}
-          >
-            <BugReportOutlinedIcon color="primary" fontSize="small" aria-hidden="true" />
-
-            <Box
+  return (
+    <Box
+      id={APP_ROOT_IDS.ERROR}
+      data-testid={APP_TEST_IDS.ERROR}
+      sx={styles.error}
+    >
+      <Paper
+        elevation={0}
+        role="alert"
+        aria-labelledby="jewelcad-error-title"
+        sx={styles.errorCard}
+      >
+        <Stack spacing={2.5} alignItems="center" textAlign="center">
+          <Box aria-hidden="true" sx={styles.errorIcon}>
+            <ErrorOutlineRoundedIcon
               sx={{
-                minWidth: 0,
-              }}
-            >
-              <Typography variant="subtitle2" fontWeight={700}>
-                Development Diagnostics
-              </Typography>
-
-              <Typography variant="caption" color="text.secondary">
-                Phase 1 · Foundation
-              </Typography>
-            </Box>
-          </Stack>
-
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Chip
-              label="Development"
-              size="small"
-              variant="outlined"
-              sx={{
-                display: {
-                  xs: 'none',
-
-                  sm: 'inline-flex',
-                },
+                fontSize: 34,
               }}
             />
+          </Box>
 
-            {expanded ? <ExpandLessRoundedIcon /> : <ExpandMoreRoundedIcon />}
-          </Stack>
-        </Button>
+          <Typography
+            id="jewelcad-error-title"
+            component="h1"
+            variant="h5"
+            fontWeight={700}
+          >
+            {APP_DEFAULTS.errorTitle}
+          </Typography>
 
-        <Collapse in={expanded} timeout={reducedMotion ? 0 : 'auto'} unmountOnExit>
-          <Box
-            id="jewelcad-diagnostic-content"
+          <Typography variant="body2" color="text.secondary">
+            {APP_DEFAULTS.errorMessage}
+          </Typography>
+
+          <Typography variant="caption" color="text.secondary">
+            Reloading may discard unsaved in-memory changes.
+          </Typography>
+
+          <Button
+            variant="contained"
+            startIcon={<RefreshRoundedIcon />}
+            onClick={reloadApplication}
+            fullWidth
             sx={{
-              p: {
-                xs: 2,
-
-                md: 2.5,
-              },
+              minHeight: tokens.minimumTouchTarget,
             }}
           >
-            <Box
-              component="dl"
-              sx={{
-                display: 'grid',
+            Reload application
+          </Button>
 
-                gridTemplateColumns: {
-                  xs: 'minmax(0, 1fr)',
-
-                  sm: 'repeat(2, minmax(0, 1fr))',
-
-                  lg: 'repeat(3, minmax(0, 1fr))',
-                },
-
-                gap: 1.5,
-
-                m: 0,
-              }}
-            >
-              {rows.map((row) => (
-                <Paper
-                  key={row.id}
-                  variant="outlined"
-                  sx={{
-                    p: 1.5,
-
-                    minWidth: 0,
-
-                    borderRadius: 2,
-
-                    backgroundColor: 'background.default',
-
-                    backgroundImage: 'none',
-                  }}
-                >
-                  <Typography component="dt" variant="caption" color="text.secondary">
-                    {row.label}
-                  </Typography>
-
-                  <Stack
-                    component="dd"
-                    direction="row"
-                    alignItems="center"
-                    spacing={0.75}
-                    sx={{
-                      m: 0,
-
-                      mt: 0.75,
-
-                      minWidth: 0,
-                    }}
-                  >
-                    <DiagnosticStatusIndicator status={row.status} />
-
-                    <Typography
-                      variant="body2"
-                      fontWeight={600}
-                      sx={{
-                        overflowWrap: 'anywhere',
-                      }}
-                    >
-                      {row.value}
-                    </Typography>
-                  </Stack>
-                </Paper>
-              ))}
-            </Box>
-
-            <Alert
-              severity="info"
-              variant="outlined"
-              icon={<InfoOutlinedIcon />}
-              sx={{
-                mt: 2,
-
-                borderRadius: 2,
-              }}
-            >
-              Configuration flags and runtime status do not establish that CAD modelling, exact
-              B-rep geometry, manufacturing validation or production export are operational.
-            </Alert>
-          </Box>
-        </Collapse>
+          <Typography variant="caption" color="text.secondary">
+            {resolveApplicationName()}
+            {" · "}v{resolveApplicationVersion()}
+          </Typography>
+        </Stack>
       </Paper>
     </Box>
   );
-}
+});
+
+ApplicationErrorScreen.displayName = "ApplicationErrorScreen";
 
 /* =========================================================
- * Optional application footer
+ * 12. Application routing composition
  *
- * Disabled by default to avoid duplicating existing
- * page branding or the future Phase 2 application shell.
+ * AppRoutes retains existing routing ownership.
+ *
+ * Do not mount another BrowserRouter, HashRouter
+ * or RouterProvider here.
+ *
+ * Do not register duplicate routes.
+ *
+ * AppRoutes retains ownership of:
+ *
+ * - Registered application routes
+ * - Authentication and authorization checks
+ * - Feature flag restrictions
+ * - Route redirects
+ * - Not-found handling
+ * - Route-level Suspense
+ * - Route-specific error boundaries
+ * - AppLayout selection
+ * - Route-specific document titles
+ *
+ * Root Suspense handles suspended descendants not
+ * already handled by a closer Suspense boundary.
  * ======================================================= */
 
-export function ApplicationFoundationFooter({
-  diagnostics,
-
-  enabled = false,
-}) {
-  if (!enabled) {
-    return null;
-  }
-
-  const networkStatus = diagnostics?.network?.status ?? APPLICATION_NETWORK_STATUS.UNKNOWN;
-
-  const online = networkStatus === APPLICATION_NETWORK_STATUS.ONLINE;
-
-  const offline = networkStatus === APPLICATION_NETWORK_STATUS.OFFLINE;
-
-  const networkLabel = online
-    ? 'Browser online'
-    : offline
-      ? 'Browser offline'
-      : 'Connectivity unknown';
-
+export const ApplicationRoutes = memo(function ApplicationRoutes() {
   return (
-    <Box
-      component="footer"
-      sx={{
-        width: '100%',
-
-        flexShrink: 0,
-
-        borderTop: 1,
-
-        borderColor: 'divider',
-
-        backgroundColor: 'background.paper',
-
-        px: {
-          xs: 2,
-
-          md: 3,
-        },
-
-        py: 1.5,
-      }}
-    >
-      <Stack
-        direction={{
-          xs: 'column',
-
-          sm: 'row',
-        }}
-        alignItems="center"
-        justifyContent="space-between"
-        spacing={1.5}
-      >
-        <Stack direction="row" spacing={0.75} alignItems="center">
-          <DiamondOutlinedIcon
-            color="primary"
-            aria-hidden="true"
-            sx={{
-              fontSize: 18,
-            }}
-          />
-
-          <Typography variant="caption" color="text.secondary">
-            {APPLICATION_NAME}
-            {' · v'}
-            {APPLICATION_VERSION}
-          </Typography>
-        </Stack>
-
-        <Stack
-          direction="row"
-          alignItems="center"
-          spacing={1.5}
-          flexWrap="wrap"
-          justifyContent="center"
-        >
-          <Stack direction="row" spacing={0.5} alignItems="center">
-            <ArchitectureOutlinedIcon
-              aria-hidden="true"
-              sx={{
-                fontSize: 15,
-
-                color: 'text.secondary',
-              }}
-            />
-
-            <Typography variant="caption" color="text.secondary">
-              Foundation Release
-            </Typography>
-          </Stack>
-
-          <Divider orientation="vertical" flexItem />
-
-          <Tooltip title="Browser connectivity is not a backend health check.">
-            <Stack direction="row" alignItems="center" spacing={0.5}>
-              {online ? (
-                <CheckCircleOutlineRoundedIcon
-                  color="success"
-                  sx={{
-                    fontSize: 15,
-                  }}
-                />
-              ) : offline ? (
-                <WifiOffRoundedIcon
-                  color="warning"
-                  sx={{
-                    fontSize: 15,
-                  }}
-                />
-              ) : (
-                <InfoOutlinedIcon
-                  sx={{
-                    fontSize: 15,
-
-                    color: 'text.secondary',
-                  }}
-                />
-              )}
-
-              <Typography variant="caption" color="text.secondary">
-                {networkLabel}
-              </Typography>
-            </Stack>
-          </Tooltip>
-        </Stack>
-      </Stack>
-    </Box>
+    <Suspense fallback={<ApplicationLoadingScreen />}>
+      <AppRoutes />
+    </Suspense>
   );
-}
+});
+
+ApplicationRoutes.displayName = "ApplicationRoutes";
 
 /* =========================================================
- * Application root styles
+ * 13. Application content
  *
- * All colors are inherited from the centralized
- * Material UI theme.
+ * Do not introduce a second main landmark.
+ *
+ * Preserve the existing application content ID.
+ *
+ * AppLayout remains responsible for the actual
+ * page layout, sidebar, header, footer and
+ * semantic main landmark.
  * ======================================================= */
 
-export function getApplicationRootStyles({ appearance } = {}) {
-  return {
-    root: {
-      width: '100%',
-
-      minWidth: 0,
-
-      minHeight: '100vh',
-
-      display: 'flex',
-
-      flexDirection: 'column',
-
-      position: 'relative',
-
-      isolation: 'isolate',
-
-      backgroundColor: 'background.default',
-
-      color: 'text.primary',
-
-      boxSizing: 'border-box',
-
-      overflowWrap: 'break-word',
-
-      '@supports (min-height: 100dvh)': {
-        minHeight: '100dvh',
-      },
-
-      ...(appearance?.reducedMotion
-        ? {
-            scrollBehavior: 'auto',
-          }
-        : {}),
-
-      '@media (prefers-reduced-motion: reduce)': {
-        scrollBehavior: 'auto',
-      },
-
-      '@media (forced-colors: active)': {
-        forcedColorAdjust: 'auto',
-      },
-    },
-
-    main: {
-      width: '100%',
-
-      minWidth: 0,
-
-      flex: '1 0 auto',
-
-      display: 'flex',
-
-      flexDirection: 'column',
-
-      position: 'relative',
-
-      outline: 'none',
-
-      boxSizing: 'border-box',
-    },
-
-    routeContainer: {
-      width: '100%',
-
-      minWidth: 0,
-
-      flex: 1,
-
-      display: 'flex',
-
-      flexDirection: 'column',
-    },
-  };
-}
-
-/* =========================================================
- * Accessible main content
- *
- * AppRoutes provides the skip navigation link and
- * route-specific heading focus management.
- * ======================================================= */
-
-export function ApplicationMainContent({
-  children,
-
-  styles,
-}) {
+export const ApplicationContent = memo(function ApplicationContent({ sx }) {
   return (
     <Box
-      component="main"
-      id={APP_ROOT_CONFIG.mainContentId}
+      id={APP_ROOT_IDS.MAIN_CONTENT}
+      data-testid={APP_TEST_IDS.MAIN_CONTENT}
       tabIndex={-1}
-      aria-label="Application content"
-      data-testid="jewelcad-main-content"
-      sx={styles}
+      sx={sx}
     >
-      {children}
+      <ApplicationRoutes />
     </Box>
   );
-}
+});
+
+ApplicationContent.displayName = "ApplicationContent";
 
 /* =========================================================
- * Reusable application root presentation
+ * 14. Application root
  *
- * This component does not require Redux or Router.
- * It can be rendered independently with a test theme.
+ * Must be mounted beneath AppProviders.
+ *
+ * Consumes centralized Material UI theme and
+ * workspace metadata without creating additional
+ * provider instances.
+ *
+ * NotificationProvider remains available through
+ * the existing AppProviders architecture.
  * ======================================================= */
 
-export function ApplicationRootView({
-  children,
+export const ApplicationRoot = memo(function ApplicationRoot() {
+  useApplicationLifecycle();
 
-  snapshot,
+  const {
+    theme,
 
-  enableNetworkStatus = APP_ROOT_CONFIG.enableNetworkStatus,
+    tokens,
 
-  enableDevelopmentDiagnostics = APP_ROOT_CONFIG.enableDevelopmentDiagnostics,
+    direction,
 
-  enableFooter = false,
-}) {
-  const styles = getApplicationRootStyles({
-    appearance: snapshot.appearance,
-  });
+    reducedMotion,
+  } = useApplicationTheme();
+
+  const styles = useMemo(
+    () => createApplicationStyles(theme, tokens, reducedMotion),
+
+    [theme, tokens, reducedMotion],
+  );
 
   return (
     <Box
-      id={APP_ROOT_CONFIG.rootElementId}
-      className="jc-application-root"
-      data-testid="jewelcad-application-root"
-      data-app-version={APPLICATION_VERSION}
-      data-app-environment={APPLICATION_ENVIRONMENT}
-      data-network-status={snapshot.networkStatus}
-      data-reduced-motion={snapshot.appearance.reducedMotion ? 'true' : 'false'}
+      id={APP_ROOT_IDS.APPLICATION}
+      data-testid={APP_TEST_IDS.APPLICATION}
+      data-app-version={resolveApplicationVersion()}
+      data-app-integration-version={APP_VERSION}
+      dir={direction}
       sx={styles.root}
     >
-      {enableNetworkStatus && (
-        <ApplicationNetworkStatus
-          networkStatus={snapshot.networkStatus}
-          reducedMotion={snapshot.appearance.reducedMotion}
-        />
-      )}
+      <ApplicationSkipLink sx={styles.skipLink} />
 
-      <ApplicationMainContent styles={styles.main}>
-        <Box sx={styles.routeContainer}>{children}</Box>
-      </ApplicationMainContent>
-
-      <ApplicationDevelopmentDiagnostics
-        diagnostics={snapshot.diagnostics}
-        enabled={enableDevelopmentDiagnostics && snapshot.features.devtools !== false}
-        reducedMotion={snapshot.appearance.reducedMotion}
-      />
-
-      <ApplicationFoundationFooter diagnostics={snapshot.diagnostics} enabled={enableFooter} />
+      <ApplicationContent sx={styles.content} />
     </Box>
   );
-}
+});
+
+ApplicationRoot.displayName = "JewelCADApplicationRoot";
 
 /* =========================================================
- * Connected application root
+ * 15. Application provider composition
  *
- * Rendered only after AppProviders permits application
- * content to mount.
+ * AppProviders owns all application providers.
  *
- * No additional initialization gate is introduced.
+ * No additional Redux Provider.
+ * No additional QueryClientProvider.
+ * No additional Material UI ThemeProvider.
+ * No additional NotificationProvider.
+ * No additional CssBaseline.
+ *
+ * Default provider configuration is preserved.
  * ======================================================= */
 
-export function ApplicationRoot({
-  routeProps = {},
-
-  enableNetworkStatus = APP_ROOT_CONFIG.enableNetworkStatus,
-
-  enableDevelopmentDiagnostics = APP_ROOT_CONFIG.enableDevelopmentDiagnostics,
-
-  enableDocumentLifecycle = APP_ROOT_CONFIG.enableDocumentLifecycle,
-
-  enableFooter = false,
-
-  children,
-}) {
-  const snapshot = useApplicationRootSnapshot();
-
-  useApplicationDocumentLifecycle({
-    enabled: enableDocumentLifecycle,
-  });
-
-  const resolvedRouteProps = {
-    ...routeProps,
-
-    basename: routeProps.basename ?? ROUTER_BASENAME,
-
-    enableSkipLink: routeProps.enableSkipLink ?? APP_ROOT_CONFIG.enableSkipLink,
-
-    enableRouteLifecycle: routeProps.enableRouteLifecycle ?? APP_ROOT_CONFIG.enableRouteLifecycle,
-  };
-
-  return (
-    <ApplicationRootView
-      snapshot={snapshot}
-      enableNetworkStatus={enableNetworkStatus}
-      enableDevelopmentDiagnostics={enableDevelopmentDiagnostics}
-      enableFooter={enableFooter}
-    >
-      {children ?? <AppRoutes {...resolvedRouteProps} />}
-    </ApplicationRootView>
-  );
-}
-
-/* =========================================================
- * Application provider configuration
- *
- * The existing AppProviders component owns the
- * provider hierarchy and runtime lifecycle.
- * ======================================================= */
-
-export function resolveApplicationProviderProps(providerProps = {}) {
-  return {
-    ...providerProps,
-
-    enableCssBaseline: providerProps.enableCssBaseline !== false,
-
-    synchronizeDocument: providerProps.synchronizeDocument !== false,
-
-    synchronizeSystemPreferences: providerProps.synchronizeSystemPreferences !== false,
-
-    synchronizeThemeColor: providerProps.synchronizeThemeColor !== false,
-
-    responsiveTypography: providerProps.responsiveTypography !== false,
-
-    enableDevtools:
-      IS_DEVELOPMENT &&
-      !IS_PRODUCTION &&
-      CONFIGURED_FEATURES.devtools === true &&
-      providerProps.enableDevtools !== false,
-
-    direction: providerProps.direction === 'rtl' ? 'rtl' : 'ltr',
-  };
-}
-
-/* =========================================================
- * Application root component
- *
- * main.jsx must render App directly.
- *
- * Do not wrap App in another:
- *
- * - Redux Provider.
- * - QueryClientProvider.
- * - Material UI ThemeProvider.
- * - AppProviders.
- * - BrowserRouter.
- * - Global ErrorBoundary.
- *
- * React.StrictMode may be applied by main.jsx.
- * ======================================================= */
-
-export function App({
-  runtime,
-
-  providerProps = {},
-
-  routeProps = {},
-
-  enableNetworkStatus = APP_ROOT_CONFIG.enableNetworkStatus,
-
-  enableDevelopmentDiagnostics = APP_ROOT_CONFIG.enableDevelopmentDiagnostics,
-
-  enableDocumentLifecycle = APP_ROOT_CONFIG.enableDocumentLifecycle,
-
-  enableFooter = false,
-} = {}) {
-  const resolvedProviderProps = resolveApplicationProviderProps(providerProps);
-
-  return (
-    <AppProviders {...resolvedProviderProps} runtime={runtime ?? resolvedProviderProps.runtime}>
-      <ApplicationRoot
-        routeProps={routeProps}
-        enableNetworkStatus={enableNetworkStatus}
-        enableDevelopmentDiagnostics={enableDevelopmentDiagnostics}
-        enableDocumentLifecycle={enableDocumentLifecycle}
-        enableFooter={enableFooter}
-      />
-    </AppProviders>
-  );
-}
-
-/* =========================================================
- * Isolated application test snapshot
- *
- * Synthetic test data only.
- * Never used as live runtime diagnostics.
- * ======================================================= */
-
-export function createApplicationTestSnapshot({
-  networkStatus = APPLICATION_NETWORK_STATUS.UNKNOWN,
-
-  sessionStatus = 'unknown',
-
-  mode = 'light',
-
-  reducedMotion = false,
-
-  highContrast = false,
-
-  features = {},
-
-  initialization = {
-    status: 'unknown',
+export const ApplicationProvidersRoot = memo(
+  function ApplicationProvidersRoot() {
+    return (
+      <AppProviders>
+        <ApplicationRoot />
+      </AppProviders>
+    );
   },
+);
 
-  cadState = {},
-} = {}) {
-  const resolvedFeatures = resolveApplicationFeatures(features);
-
-  const appearance = {
-    mode: mode === 'dark' ? 'dark' : 'light',
-
-    reducedMotion: reducedMotion === true,
-
-    highContrast: highContrast === true,
-
-    animationsEnabled: reducedMotion !== true,
-  };
-
-  const session = {
-    status: sessionStatus,
-
-    generation: 0,
-  };
-
-  const diagnostics = createApplicationDiagnostics({
-    initialization,
-
-    network: {
-      status: networkStatus,
-    },
-
-    session,
-
-    features: resolvedFeatures,
-
-    cadState,
-
-    appearance,
-  });
-
-  return {
-    features: resolvedFeatures,
-
-    appearance,
-
-    diagnostics,
-
-    networkStatus: diagnostics.network.status,
-
-    session: normalizeApplicationSession(session),
-
-    initialization: diagnostics.initialization,
-  };
-}
+ApplicationProvidersRoot.displayName = "ApplicationProvidersRoot";
 
 /* =========================================================
- * Isolated application presentation test component
+ * 16. Global error boundary
  *
- * Requires only a Material UI test theme.
- * Does not initialize the real application runtime.
+ * The boundary is placed outside AppProviders so
+ * rendering and lifecycle errors within providers
+ * can be caught.
+ *
+ * Reuse the existing ErrorBoundary default export.
+ *
+ * Its built-in fallback remains responsible for
+ * displaying errors.
+ *
+ * Do not assume optional fallback, resetKeys,
+ * onError or recovery callback contracts.
+ *
+ * ApplicationErrorScreen is exported for later
+ * connection once the exact fallback interface
+ * has been verified.
+ *
+ * React error boundaries do not automatically
+ * catch asynchronous callbacks, event-handler
+ * errors or errors thrown by the boundary itself.
  * ======================================================= */
 
-export function TestApplicationRootView({
-  snapshot = createApplicationTestSnapshot(),
-
-  children,
-
-  enableNetworkStatus = true,
-
-  enableDevelopmentDiagnostics = false,
-
-  enableFooter = false,
-}) {
-  return (
-    <ApplicationRootView
-      snapshot={snapshot}
-      enableNetworkStatus={enableNetworkStatus}
-      enableDevelopmentDiagnostics={enableDevelopmentDiagnostics}
-      enableFooter={enableFooter}
-    >
-      {children ?? (
-        <Box
-          data-testid="jewelcad-test-content"
-          sx={{
-            p: 2,
-          }}
-        >
-          <Typography component="h1" variant="h5">
-            Application Test Content
-          </Typography>
-        </Box>
-      )}
-    </ApplicationRootView>
-  );
-}
-
-/* =========================================================
- * Isolated connected application test component
- *
- * An isolated runtime must be supplied by the test harness.
- * Does not silently create or use the production singleton.
- * ======================================================= */
-
-export function TestApp({
-  runtime,
-
-  providerProps = {},
-
-  routeProps = {},
-
+export const ApplicationErrorBoundary = memo(function ApplicationErrorBoundary({
   children,
 }) {
-  if (!runtime) {
-    throw new Error('TestApp requires an isolated application runtime.');
-  }
+  return <ErrorBoundary>{children}</ErrorBoundary>;
+});
 
-  return (
-    <AppProviders
-      {...providerProps}
-      runtime={runtime}
-      enableDevtools={false}
-      synchronizeDocument={false}
-      synchronizeThemeColor={false}
-      synchronizeSystemPreferences={false}
-    >
-      <ApplicationRoot
-        routeProps={{
-          ...routeProps,
-
-          enableRouteLifecycle: false,
-
-          enableSkipLink: false,
-        }}
-        enableNetworkStatus={false}
-        enableDevelopmentDiagnostics={false}
-        enableDocumentLifecycle={false}
-        enableFooter={false}
-      >
-        {children}
-      </ApplicationRoot>
-    </AppProviders>
-  );
-}
+ApplicationErrorBoundary.displayName = "ApplicationErrorBoundary";
 
 /* =========================================================
- * Application configuration validation
+ * 17. Main application
  *
- * Local configuration checks only.
- * Does not execute browser or CAD integration tests.
+ * main.jsx owns:
+ *
+ * - createRoot
+ * - React.StrictMode
+ * - global.css
+ * - bootstrap lifecycle
+ * - startup loader removal
+ * - HMR disposal
+ *
+ * App.jsx owns:
+ *
+ * - Global error boundary
+ * - Application provider composition
+ * - Application root
+ * - Accessible skip navigation
+ * - Root Suspense fallback
+ * - Application routing composition
+ *
+ * No CAD engine or geometry worker is initialized
+ * automatically by this component.
  * ======================================================= */
 
-export function validateApplicationRootConfiguration() {
+export const App = memo(function App() {
+  return (
+    <ApplicationErrorBoundary>
+      <ApplicationProvidersRoot />
+    </ApplicationErrorBoundary>
+  );
+});
+
+App.displayName = "JewelCADStudioApp";
+
+/* =========================================================
+ * 18. Application configuration validation
+ * ======================================================= */
+
+export function validateApplicationConfiguration() {
   const errors = [];
 
-  if (typeof APPLICATION_NAME !== 'string' || APPLICATION_NAME.trim().length === 0) {
-    errors.push('Application name is missing.');
+  if (!appConfig || typeof appConfig !== "object") {
+    errors.push({
+      code: "INVALID_APPLICATION_CONFIG",
+
+      message: "Application configuration is unavailable.",
+    });
   }
 
-  if (typeof APPLICATION_VERSION !== 'string' || APPLICATION_VERSION.trim().length === 0) {
-    errors.push('Application version is missing.');
+  const rootIds = Object.values(APP_ROOT_IDS);
+
+  if (new Set(rootIds).size !== rootIds.length) {
+    errors.push({
+      code: "DUPLICATE_ROOT_IDS",
+
+      message: "Application root IDs must be unique.",
+    });
   }
 
-  if (!Number.isFinite(APPLICATION_MINIMUM_WIDTH) || APPLICATION_MINIMUM_WIDTH <= 0) {
-    errors.push('Minimum viewport width is invalid.');
+  if (!resolveApplicationName()) {
+    errors.push({
+      code: "INVALID_APPLICATION_NAME",
+
+      message: "Application name is required.",
+    });
   }
 
-  if (APP_ROOT_CONFIG.createAdditionalReduxStore) {
-    errors.push('Duplicate Redux stores are prohibited.');
-  }
+  if (!resolveApplicationVersion()) {
+    errors.push({
+      code: "INVALID_APPLICATION_VERSION",
 
-  if (APP_ROOT_CONFIG.createAdditionalThemeProvider) {
-    errors.push('Duplicate theme providers are prohibited.');
-  }
-
-  if (APP_ROOT_CONFIG.createAdditionalRouter) {
-    errors.push('Duplicate routers are prohibited.');
-  }
-
-  if (APP_ROOT_CONFIG.enableGlobalErrorBoundary) {
-    errors.push('Global error handling must remain owned by AppProviders.');
-  }
-
-  if (APP_ROOT_CONFIG.enableAdditionalBootstrapLoader) {
-    errors.push('Duplicate bootstrap loaders are prohibited.');
-  }
-
-  if (APP_ROOT_CONFIG.initializeCadKernelOnMount) {
-    errors.push('CAD kernel initialization must remain lazy.');
-  }
-
-  if (APP_ROOT_CONFIG.exposeSensitiveDiagnostics) {
-    errors.push('Sensitive diagnostics must not be exposed.');
-  }
-
-  if (IS_PRODUCTION && APP_ROOT_CONFIG.enableDevelopmentDiagnostics) {
-    errors.push('Development diagnostics must be disabled in production.');
-  }
-
-  if (!ROUTE_CONFIGURATION_VALIDATION.valid) {
-    errors.push('Application routing configuration is invalid.');
+      message: "Application version is required.",
+    });
   }
 
   return {
     valid: errors.length === 0,
 
     errors,
-
-    version: APP_ROOT_VERSION,
-
-    browserIntegrationVerified: false,
-
-    nativeCadVerificationCompleted: false,
   };
 }
 
 /* =========================================================
- * Isolated application self-checks
+ * 19. Application diagnostics
  *
- * Executed explicitly by tests.
- * Not executed automatically during application startup.
+ * Diagnostics describe the proposed source composition.
+ *
+ * They do not claim successful local execution,
+ * accessibility certification, CAD kernel verification
+ * or manufacturing readiness.
  * ======================================================= */
 
-export function runApplicationRootSelfChecks() {
-  const results = [];
-
-  function record(
-    name,
-
-    passed,
-  ) {
-    results.push({
-      name,
-
-      passed: passed === true,
-    });
-  }
-
-  record(
-    'Application root configuration is valid',
-
-    validateApplicationRootConfiguration().valid,
-  );
-
-  record(
-    'Explicit offline state is preserved',
-
-    resolveApplicationNetworkStatus(
-      {
-        online: false,
-      },
-
-      true,
-    ) === APPLICATION_NETWORK_STATUS.OFFLINE,
-  );
-
-  record(
-    'Browser connectivity fallback is supported',
-
-    resolveApplicationNetworkStatus(
-      null,
-
-      true,
-    ) === APPLICATION_NETWORK_STATUS.ONLINE,
-  );
-
-  record(
-    'Missing connectivity data remains unknown',
-
-    resolveApplicationNetworkStatus(
-      null,
-
-      undefined,
-    ) === APPLICATION_NETWORK_STATUS.UNKNOWN,
-  );
-
-  const features = resolveApplicationFeatures(
-    {
-      cadKernel: true,
-
-      viewport3D: false,
-    },
-
-    {
-      cadKernel: false,
-
-      viewport3D: true,
-    },
-  );
-
-  record(
-    'Runtime flags cannot enable disabled features',
-
-    features.cadKernel === false,
-  );
-
-  record(
-    'Runtime flags can disable configured features',
-
-    features.viewport3D === false,
-  );
-
-  const missingSession = normalizeApplicationSession(null);
-
-  record(
-    'Missing session is not authenticated',
-
-    missingSession.authenticated === false,
-  );
-
-  const incompleteSession = normalizeApplicationSession({
-    status: 'authenticated',
-
-    user: null,
-  });
-
-  record(
-    'Incomplete session is not authenticated',
-
-    incompleteSession.authenticated === false,
-  );
-
-  const expiredSession = normalizeApplicationSession({
-    status: 'expired',
-  });
-
-  record(
-    'Expired session is identified',
-
-    expiredSession.expired === true,
-  );
-
-  const transportOnly = normalizeApplicationCadStatus({
-    worker: {
-      status: 'ready',
-
-      transportReady: true,
-    },
-
-    kernel: {
-      status: 'ready',
-
-      nativeReady: false,
-    },
-  });
-
-  record(
-    'Worker readiness does not imply native CAD readiness',
-
-    transportOnly.workerTransportReady === true && transportOnly.nativeKernelReady === false,
-  );
-
-  const unverifiedNativeKernel = normalizeApplicationCadStatus({
-    kernel: {
-      status: 'ready',
-
-      nativeReady: true,
-
-      verified: false,
-    },
-  });
-
-  record(
-    'Unverified native kernel is not reported as verified',
-
-    unverifiedNativeKernel.nativeKernelReady === false,
-  );
-
-  record(
-    'Manufacturing certification is not assumed',
-
-    transportOnly.manufacturingCertified === false,
-  );
-
-  const reducedMotion = resolveApplicationAppearance({
-    theme: {
-      palette: {
-        mode: 'dark',
-      },
-    },
-
-    themePreferences: {
-      animationsEnabled: true,
-    },
-
-    accessibility: {},
-
-    systemReducedMotion: true,
-  });
-
-  record(
-    'System reduced-motion preference is respected',
-
-    reducedMotion.reducedMotion === true && reducedMotion.animationsEnabled === false,
-  );
-
-  const safeDiagnostics = createApplicationDiagnostics({
-    session: {
-      status: 'authenticated',
-
-      user: {
-        id: 'private-user-identifier',
-
-        status: 'active',
-
-        email: 'private@example.invalid',
-      },
-
-      token: 'private-session-token',
-    },
-  });
-
-  const serializedDiagnostics = JSON.stringify(safeDiagnostics);
-
-  record(
-    'Diagnostics exclude sensitive session data',
-
-    !serializedDiagnostics.includes('private-user-identifier') &&
-      !serializedDiagnostics.includes('private@example.invalid') &&
-      !serializedDiagnostics.includes('private-session-token'),
-  );
-
-  const passed = results.filter((result) => result.passed).length;
+export function getApplicationDiagnostics() {
+  const validation = validateApplicationConfiguration();
 
   return {
-    success: passed === results.length,
+    version: APP_VERSION,
 
-    total: results.length,
+    metadata: getApplicationMetadata(),
 
-    passed,
+    configuration: validation,
 
-    failed: results.length - passed,
+    rootIds: {
+      ...APP_ROOT_IDS,
+    },
 
-    results,
+    testIds: {
+      ...APP_TEST_IDS,
+    },
 
-    browserIntegrationVerified: false,
+    architecture: {
+      reactRootOwner: "main.jsx",
+
+      providerOwner: "AppProviders.jsx",
+
+      themeOwner: "ThemeContext.jsx",
+
+      workspaceTokenOwner: "theme/workspaceTokens.js",
+
+      routingOwner: "AppRoutes.jsx",
+
+      layoutOwner: "AppLayout.jsx",
+
+      notificationOwner: "AppProviders.jsx",
+
+      applicationRootOwner: "App.jsx",
+
+      createsReactRoot: false,
+
+      createsReduxStore: false,
+
+      createsQueryClient: false,
+
+      createsMaterialUiTheme: false,
+
+      createsNotificationProvider: false,
+
+      createsRouter: false,
+
+      createsGeometryWorker: false,
+
+      initializesCadKernel: false,
+
+      registersGlobalErrorListeners: false,
+
+      modifiesFeatureFlags: false,
+    },
+
+    capabilities: {
+      centralizedProviderComposition: true,
+
+      centralizedThemeConsumption: true,
+
+      globalErrorBoundaryIncluded: true,
+
+      rootSuspenseIncluded: true,
+
+      reusablePageLoaderIncluded: true,
+
+      accessibleSkipNavigationIncluded: true,
+
+      applicationMountMarkerIncluded: true,
+
+      reducedMotionFallbackIncluded: true,
+
+      rtlDirectionIncluded: true,
+
+      customErrorScreenExported: true,
+
+      customErrorScreenConnected: false,
+
+      additionalDependencies: false,
+    },
+
+    verification: {
+      originalAppSourceVerified: false,
+
+      originalNamedExportsVerified: false,
+
+      providerContractsVerified: false,
+
+      routerOwnershipVerifiedLocally: false,
+
+      errorBoundaryContractVerified: false,
+
+      pageLoaderContractVerified: false,
+
+      workspaceTokensVerifiedLocally: false,
+
+      notificationHooksVerified: false,
+
+      dashboardIntegrationVerified: false,
+
+      productionBuildVerified: false,
+
+      runtimeMountVerified: false,
+
+      accessibilityVerified: false,
+
+      rtlRenderingVerified: false,
+
+      nativeCadVerified: false,
+
+      manufacturingCertified: false,
+
+      automatedTestingDeferred: true,
+    },
   };
 }
 
 /* =========================================================
- * Public application root utilities
+ * 20. Application service
  * ======================================================= */
 
-export const applicationRootService = Object.freeze({
-  version: APP_ROOT_VERSION,
+export const applicationService = Object.freeze({
+  version: APP_VERSION,
 
-  config: APP_ROOT_CONFIG,
+  rootIds: APP_ROOT_IDS,
 
-  networkStatus: APPLICATION_NETWORK_STATUS,
+  testIds: APP_TEST_IDS,
 
-  lifecycleStatus: APPLICATION_LIFECYCLE_STATUS,
+  defaults: APP_DEFAULTS,
 
-  resolveFeatures: resolveApplicationFeatures,
+  lifecycleStates: APP_LIFECYCLE_STATES,
 
-  getFeatureStatistics: getApplicationFeatureStatistics,
+  getName: resolveApplicationName,
 
-  resolveNetworkStatus: resolveApplicationNetworkStatus,
+  getVersion: resolveApplicationVersion,
 
-  normalizeSession: normalizeApplicationSession,
+  getLocale: resolveApplicationLocale,
 
-  normalizeInitialization: normalizeInitializationStatus,
+  normalizeDirection: resolveApplicationDirection,
 
-  normalizeCadStatus: normalizeApplicationCadStatus,
+  isFeatureEnabled: isApplicationFeatureEnabled,
 
-  resolveAppearance: resolveApplicationAppearance,
+  getFeatureFlags: getApplicationFeatureFlags,
 
-  createDiagnostics: createApplicationDiagnostics,
+  getCadConfiguration: getApplicationCadConfiguration,
 
-  getDiagnosticRows: getApplicationDiagnosticRows,
+  getMetadata: getApplicationMetadata,
 
-  resolveProviderProps: resolveApplicationProviderProps,
+  resolveThemeTokens: resolveApplicationThemeTokens,
 
-  createTestSnapshot: createApplicationTestSnapshot,
+  createStyles: createApplicationStyles,
 
-  validateConfiguration: validateApplicationRootConfiguration,
+  validateConfiguration: validateApplicationConfiguration,
 
-  runSelfChecks: runApplicationRootSelfChecks,
+  getDiagnostics: getApplicationDiagnostics,
+
+  reload: reloadApplication,
 });
 
 /* =========================================================
- * Default export
+ * 21. Application aliases
+ * ======================================================= */
+
+export const JewelCadApp = App;
+
+export const AppRoot = ApplicationRoot;
+
+export const AppContent = ApplicationContent;
+
+export const AppLoadingScreen = ApplicationLoadingScreen;
+
+export const AppErrorScreen = ApplicationErrorScreen;
+
+export const appService = applicationService;
+
+/* =========================================================
+ * 22. Default export
  * ======================================================= */
 
 export default App;
+
+/* =========================================================
+ * 23. Phase 2 integration limitations
+ *
+ * 1. Original App.jsx source and complete named exports
+ *    were unavailable for independent inspection.
+ *
+ * 2. Exact preservation of original application lifecycle,
+ *    recovery behavior and named exports is unverified.
+ *
+ * 3. AppProviders, AppRoutes, ErrorBoundary and PageLoader
+ *    default export contracts require local confirmation.
+ *
+ * 4. Router ownership is delegated to the existing
+ *    routing architecture. No router is created here.
+ *    Verify that exactly one router exists.
+ *
+ * 5. ErrorBoundary uses its existing built-in fallback.
+ *    ApplicationErrorScreen is not connected because the
+ *    custom fallback contract remains unverified.
+ *
+ * 6. The global boundary must support rendering its
+ *    fallback without AppProviders. Verify this locally.
+ *
+ * 7. PageLoader is reused without optional props.
+ *    Verify that its default configuration is suitable.
+ *
+ * 8. NotificationProvider is inherited through AppProviders.
+ *    Notification hook contracts remain unverified.
+ *
+ * 9. Dashboard ActionMenu and FilterBar integrations
+ *    still use temporary Material UI adapters.
+ *
+ * 10. Dashboard destructive confirmation is deferred
+ *     until project mutation functionality is implemented.
+ *
+ * 11. The common/index.js barrel may contain unverified
+ *     named re-exports. Resolve all export mismatches.
+ *
+ * 12. Existing feature flags are read but never modified.
+ *
+ * 13. Workspace tokens are inherited through theme metadata.
+ *     No second workspace theme is created.
+ *
+ * 14. Full RTL styling depends on the existing Material UI
+ *     direction and styling-engine configuration.
+ *
+ * 15. Reduced motion is respected by application-level
+ *     styling and the alternative loading fallback.
+ *     Descendant animation behavior requires verification.
+ *
+ * 16. Existing AppLayout landmark and skip-link behavior
+ *     must be checked to avoid duplicate navigation links
+ *     or duplicate main-content IDs.
+ *
+ * 17. No additional dependencies are required.
+ *
+ * 18. All test and spec files remain deferred.
+ *
+ * 19. Local implementation, production build, runtime
+ *     verification and accessibility checks are pending.
+ *
+ * 20. Phase 2 source delivery does not establish
+ *     production readiness or completed implementation.
+ * ======================================================= */

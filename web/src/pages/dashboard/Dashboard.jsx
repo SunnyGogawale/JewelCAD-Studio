@@ -1,4029 +1,4093 @@
-// web/src/pages/dashboard/Dashboard.jsx
+/**
+ * JewelCAD Studio
+ * Phase 2 — Step 49
+ *
+ * File: web/src/pages/dashboard/Dashboard.jsx
+ *
+ * Centralized Dashboard UI
+ *
+ * IMPORTANT:
+ * The original Dashboard.jsx and complete ActionMenu,
+ * FilterBar and NotificationProvider contracts were not
+ * available for independent inspection.
+ *
+ * This is a proposed replacement UI, not a verified
+ * preservation of the original dashboard implementation.
+ *
+ * Compare with the original local file before replacement.
+ *
+ * Mock projects are explicitly identified as demonstration
+ * data. No backend requests, CAD operations, manufacturing
+ * operations or persistent project mutations are performed.
+ *
+ * Unregistered routes and unavailable features are disabled.
+ *
+ * Direct component imports avoid dependency on unverified
+ * named exports in common/index.js.
+ *
+ * No additional dependencies.
+ * No test or spec files.
+ */
 
-/* eslint-disable react-refresh/only-export-components -- This module intentionally exports dashboard constants, selectors, helpers, hooks, and components. */
-
-import { useCallback, useEffect, useMemo, useState } from 'react';
-
-import { useSelector } from 'react-redux';
-
-import { useNavigate } from 'react-router-dom';
+import { memo, useCallback, useMemo, useState } from "react";
 
 import {
   Alert,
-  Avatar,
   Box,
   Button,
   Card,
+  CardActionArea,
   CardContent,
   Chip,
   Divider,
-  LinearProgress,
+  FormControl,
+  IconButton,
+  InputLabel,
+  Menu,
+  MenuItem,
   Paper,
+  Select,
   Stack,
+  ToggleButton,
+  ToggleButtonGroup,
   Tooltip,
   Typography,
-} from '@mui/material';
+  useMediaQuery,
+} from "@mui/material";
 
-import { alpha, useTheme } from '@mui/material/styles';
+import { alpha, useTheme } from "@mui/material/styles";
 
-import DiamondOutlinedIcon from '@mui/icons-material/DiamondOutlined';
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined';
-import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
-import ArchitectureOutlinedIcon from '@mui/icons-material/ArchitectureOutlined';
-import ViewInArOutlinedIcon from '@mui/icons-material/ViewInArOutlined';
-import MemoryOutlinedIcon from '@mui/icons-material/MemoryOutlined';
-import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
-import RadioButtonUncheckedRoundedIcon from '@mui/icons-material/RadioButtonUncheckedRounded';
-import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
-import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
-import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
-import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
-import MonitorOutlinedIcon from '@mui/icons-material/MonitorOutlined';
-import CodeRoundedIcon from '@mui/icons-material/CodeRounded';
-import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
-import VerifiedOutlinedIcon from '@mui/icons-material/VerifiedOutlined';
-import PendingOutlinedIcon from '@mui/icons-material/PendingOutlined';
-import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import StorageOutlinedIcon from '@mui/icons-material/StorageOutlined';
-import SpeedOutlinedIcon from '@mui/icons-material/SpeedOutlined';
-import SecurityOutlinedIcon from '@mui/icons-material/SecurityOutlined';
-import EngineeringOutlinedIcon from '@mui/icons-material/EngineeringOutlined';
+import { useNavigate } from "react-router-dom";
 
-import appConfig from '../../config/appConfig.js';
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import ArchiveOutlinedIcon from "@mui/icons-material/ArchiveOutlined";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
+import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import DiamondOutlinedIcon from "@mui/icons-material/DiamondOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
+import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
+import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
+import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import LayersOutlinedIcon from "@mui/icons-material/LayersOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
+import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import RestoreRoundedIcon from "@mui/icons-material/RestoreRounded";
+import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
+import StraightenRoundedIcon from "@mui/icons-material/StraightenRounded";
+import ViewInArOutlinedIcon from "@mui/icons-material/ViewInArOutlined";
+import ViewListRoundedIcon from "@mui/icons-material/ViewListRounded";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
-import * as routeConstants from '../../constants/routes.js';
+import appConfig from "../../config/appConfig.js";
 
-import ErrorBoundary from '../../components/common/ErrorBoundary.jsx';
-
-import { ModuleLoader } from '../../components/common/PageLoader.jsx';
-
-/**
- * JewelCAD Studio — Dashboard Foundation
- *
- * Phase 1, Step 1.7.3
- *
- * Implementation policies:
- *
- * - No fabricated project statistics.
- * - No mock project records.
- * - No premature project-management business logic.
- * - No automatic CAD kernel initialization.
- * - No additional Redux store.
- * - No direct database or API requests.
- * - Browser support does not establish native CAD readiness.
- * - WebAssembly support does not verify OpenCascade.js.
- * - Worker API support does not verify worker initialization.
- * - Feature flags are not authorization controls.
- * - Unavailable routes remain disabled.
- * - Material UI inherits the existing application theme.
- *
- * Integration notes:
- *
- * - Route registration remains the responsibility of AppRoutes.jsx.
- * - Project statistics and recent projects will be connected
- *   to the project repository during Phase 3.
- * - Native CAD verification remains a Phase 4 implementation gate.
- * - Browser diagnostics run only when explicitly requested.
- * - Redux field compatibility and route registration require
- *   local verification against the existing source files.
- * - This source file has not been executed or browser-tested.
- */
+import PageHeader from "../../components/common/PageHeader.jsx";
+import SectionHeader from "../../components/common/SectionHeader.jsx";
+import StatCard from "../../components/common/StatCard.jsx";
+import SearchField from "../../components/common/SearchField.jsx";
+import EmptyState from "../../components/common/EmptyState.jsx";
+import ErrorState from "../../components/common/ErrorState.jsx";
+import StatusChip from "../../components/common/StatusChip.jsx";
+import DataTable from "../../components/common/DataTable.jsx";
+import ResponsiveDialog from "../../components/common/ResponsiveDialog.jsx";
+import LoadingSkeleton from "../../components/common/LoadingSkeleton.jsx";
 
 /* =========================================================
- * Dashboard version
+ * 1. Dashboard constants
  * ======================================================= */
 
-export const DASHBOARD_VERSION = '1.0.0';
+export const DASHBOARD_VERSION = "2.0.0";
 
-/* =========================================================
- * Application configuration
- * ======================================================= */
+export const DASHBOARD_VIEW_MODES = Object.freeze({
+  GRID: "grid",
 
-const APPLICATION_NAME = appConfig.app?.name ?? 'JewelCAD Studio';
-
-const APPLICATION_SHORT_NAME = appConfig.app?.shortName ?? 'JewelCAD';
-
-const APPLICATION_VERSION = appConfig.app?.version ?? '0.1.0';
-
-const APPLICATION_ENVIRONMENT = appConfig.app?.environment ?? 'development';
-
-const FEATURE_CONFIG = appConfig.features ?? {};
-
-const KERNEL_CONFIG = appConfig.kernel ?? {};
-
-const WASM_CONFIG = appConfig.wasm ?? {};
-
-const WORKER_CONFIG = appConfig.worker ?? {};
-
-const MEASUREMENT_CONFIG = appConfig.measurement ?? {};
-
-const CAMERA_CONFIG = appConfig.camera ?? {};
-
-const GRID_CONFIG = appConfig.grid ?? {};
-
-/* =========================================================
- * Dashboard configuration
- * ======================================================= */
-
-export const DASHBOARD_CONFIG = Object.freeze({
-  version: DASHBOARD_VERSION,
-
-  applicationName: APPLICATION_NAME,
-
-  applicationShortName: APPLICATION_SHORT_NAME,
-
-  applicationVersion: APPLICATION_VERSION,
-
-  developmentPhase: 1,
-
-  projectManagementPhase: 3,
-
-  nativeCadVerificationPhase: 4,
-
-  showDevelopmentInformation: appConfig.app?.runtime?.isDevelopment === true,
-
-  showBrowserDiagnostics: true,
-
-  automaticallyRunBrowserDiagnostics: false,
-
-  automaticallyInitializeKernel: false,
-
-  automaticallyInitializeWorker: false,
-
-  allowMockProjectStatistics: false,
-
-  allowMockProjectRecords: false,
-
-  maximumRecentProjects: 5,
-
-  unavailableValue: '—',
-
-  maximumDisplayNameLength: 60,
-
-  projectRepositoryConnected: false,
+  LIST: "list",
 });
 
-/* =========================================================
- * Readiness statuses
- * ======================================================= */
+export const DASHBOARD_DATA_MODES = Object.freeze({
+  MOCK: "mock",
 
-export const DASHBOARD_STATUS = Object.freeze({
-  READY: 'ready',
-
-  SUPPORTED: 'supported',
-
-  AVAILABLE: 'available',
-
-  PENDING: 'pending',
-
-  NOT_CHECKED: 'not-checked',
-
-  NOT_VERIFIED: 'not-verified',
-
-  NOT_INITIALIZED: 'not-initialized',
-
-  INITIALIZING: 'initializing',
-
-  DISABLED: 'disabled',
-
-  UNSUPPORTED: 'unsupported',
-
-  UNAVAILABLE: 'unavailable',
-
-  FAILED: 'failed',
-
-  UNKNOWN: 'unknown',
+  UNAVAILABLE: "unavailable",
 });
 
-/* =========================================================
- * Status presentation
- * ======================================================= */
-
-export const DASHBOARD_STATUS_DEFINITIONS = Object.freeze({
-  [DASHBOARD_STATUS.READY]: Object.freeze({
-    label: 'Ready',
-    color: 'success',
-  }),
-
-  [DASHBOARD_STATUS.SUPPORTED]: Object.freeze({
-    label: 'Supported',
-    color: 'success',
-  }),
-
-  [DASHBOARD_STATUS.AVAILABLE]: Object.freeze({
-    label: 'Available',
-    color: 'success',
-  }),
-
-  [DASHBOARD_STATUS.PENDING]: Object.freeze({
-    label: 'Pending',
-    color: 'warning',
-  }),
-
-  [DASHBOARD_STATUS.NOT_CHECKED]: Object.freeze({
-    label: 'Not checked',
-    color: 'default',
-  }),
-
-  [DASHBOARD_STATUS.NOT_VERIFIED]: Object.freeze({
-    label: 'Not verified',
-    color: 'warning',
-  }),
-
-  [DASHBOARD_STATUS.NOT_INITIALIZED]: Object.freeze({
-    label: 'Not initialized',
-    color: 'default',
-  }),
-
-  [DASHBOARD_STATUS.INITIALIZING]: Object.freeze({
-    label: 'Initializing',
-    color: 'info',
-  }),
-
-  [DASHBOARD_STATUS.DISABLED]: Object.freeze({
-    label: 'Disabled',
-    color: 'default',
-  }),
-
-  [DASHBOARD_STATUS.UNSUPPORTED]: Object.freeze({
-    label: 'Unsupported',
-    color: 'error',
-  }),
-
-  [DASHBOARD_STATUS.UNAVAILABLE]: Object.freeze({
-    label: 'Unavailable',
-    color: 'default',
-  }),
-
-  [DASHBOARD_STATUS.FAILED]: Object.freeze({
-    label: 'Failed',
-    color: 'error',
-  }),
-
-  [DASHBOARD_STATUS.UNKNOWN]: Object.freeze({
-    label: 'Unknown',
-    color: 'default',
-  }),
-});
-
-/* =========================================================
- * Responsive layout
- * ======================================================= */
-
-const DASHBOARD_LAYOUT = Object.freeze({
-  maximumWidth: 1800,
-
-  sectionSpacing: {
-    xs: 3,
-    md: 4,
+export const DASHBOARD_SORT_OPTIONS = Object.freeze([
+  {
+    value: "updated-desc",
+    label: "Recently updated",
   },
-
-  cardSpacing: {
-    xs: 1.5,
-    sm: 2,
-    lg: 2.5,
+  {
+    value: "updated-asc",
+    label: "Oldest updated",
   },
-
-  statisticsColumns: {
-    xs: 'minmax(0, 1fr)',
-
-    sm: 'repeat(2, minmax(0, 1fr))',
-
-    lg: 'repeat(4, minmax(0, 1fr))',
+  {
+    value: "name-asc",
+    label: "Name: A–Z",
   },
-
-  categoryColumns: {
-    xs: 'minmax(0, 1fr)',
-
-    sm: 'repeat(2, minmax(0, 1fr))',
-
-    md: 'repeat(3, minmax(0, 1fr))',
-
-    xl: 'repeat(6, minmax(0, 1fr))',
+  {
+    value: "name-desc",
+    label: "Name: Z–A",
   },
-
-  actionColumns: {
-    xs: 'minmax(0, 1fr)',
-
-    sm: 'repeat(2, minmax(0, 1fr))',
-
-    lg: 'repeat(4, minmax(0, 1fr))',
+  {
+    value: "created-desc",
+    label: "Recently created",
   },
-
-  overviewColumns: {
-    xs: 'minmax(0, 1fr)',
-
-    lg: 'minmax(0, 1.35fr) minmax(0, 1fr)',
-  },
-});
-
-/* =========================================================
- * Project statistics definitions
- *
- * Null means unavailable, not zero.
- * ======================================================= */
-
-export const PROJECT_STATISTIC_DEFINITIONS = Object.freeze([
-  Object.freeze({
-    id: 'totalProjects',
-
-    title: 'Total Projects',
-
-    description: 'All accessible jewellery projects',
-
-    icon: 'folder',
-
-    color: 'primary',
-  }),
-
-  Object.freeze({
-    id: 'draftProjects',
-
-    title: 'Draft Projects',
-
-    description: 'Designs currently in development',
-
-    icon: 'architecture',
-
-    color: 'info',
-  }),
-
-  Object.freeze({
-    id: 'reviewProjects',
-
-    title: 'In Review',
-
-    description: 'Projects awaiting design review',
-
-    icon: 'pending',
-
-    color: 'warning',
-  }),
-
-  Object.freeze({
-    id: 'approvedProjects',
-
-    title: 'Approved Designs',
-
-    description: 'Projects with approved revisions',
-
-    icon: 'verified',
-
-    color: 'success',
-  }),
 ]);
 
-export const UNAVAILABLE_PROJECT_STATISTICS = Object.freeze({
-  totalProjects: null,
+export const DASHBOARD_STATUS_OPTIONS = Object.freeze([
+  {
+    value: "all",
+    label: "All statuses",
+  },
+  {
+    value: "draft",
+    label: "Draft",
+  },
+  {
+    value: "in-progress",
+    label: "In progress",
+  },
+  {
+    value: "in-review",
+    label: "In review",
+  },
+  {
+    value: "approved",
+    label: "Approved",
+  },
+  {
+    value: "archived",
+    label: "Archived",
+  },
+]);
 
-  draftProjects: null,
+export const DASHBOARD_DEFAULTS = Object.freeze({
+  viewMode: DASHBOARD_VIEW_MODES.GRID,
 
-  reviewProjects: null,
+  search: "",
 
-  approvedProjects: null,
+  category: "all",
+
+  status: "all",
+
+  sort: "updated-desc",
+
+  pageSize: 6,
+
+  activityLimit: 5,
+
+  locale: "en-IN",
+
+  minimumTouchTarget: 44,
 });
 
 /* =========================================================
- * Jewellery category definitions
+ * 2. Jewellery categories
  * ======================================================= */
 
-export const JEWELLERY_CATEGORIES = Object.freeze([
-  Object.freeze({
-    id: 'ring',
+export const DASHBOARD_CATEGORIES = Object.freeze([
+  {
+    id: "ring",
 
-    title: 'Rings',
+    label: "Rings",
 
-    description: 'Bands, solitaire and gemstone rings.',
+    description: "Solitaire, engagement and wedding ring designs.",
 
-    feature: 'ringDesigner',
+    feature: "ringDesigner",
 
-    color: 'primary',
+    path: "/workspace",
 
-    icon: 'ring',
+    shape: "ring",
+  },
+  {
+    id: "earring",
 
-    plannedPhase: 7,
-  }),
+    label: "Earrings",
 
-  Object.freeze({
-    id: 'earring',
+    description: "Studs, hoops and decorative earring designs.",
 
-    title: 'Earrings',
+    feature: "cadWorkspace",
 
-    description: 'Studs, hoops and drop earrings.',
+    path: "/workspace",
 
-    feature: 'earringDesigner',
+    shape: "earring",
+  },
+  {
+    id: "pendant",
 
-    color: 'secondary',
+    label: "Pendants",
 
-    icon: 'earring',
+    description: "Gemstone pendants and ornamental designs.",
 
-    plannedPhase: 10,
-  }),
+    feature: "cadWorkspace",
 
-  Object.freeze({
-    id: 'pendant',
+    path: "/workspace",
 
-    title: 'Pendants',
+    shape: "pendant",
+  },
+  {
+    id: "necklace",
 
-    description: 'Gemstone and decorative pendants.',
+    label: "Necklaces",
 
-    feature: 'pendantDesigner',
+    description: "Chains, gemstone necklaces and statement pieces.",
 
-    color: 'info',
+    feature: "cadWorkspace",
 
-    icon: 'pendant',
+    path: "/workspace",
 
-    plannedPhase: 10,
-  }),
+    shape: "necklace",
+  },
+  {
+    id: "bracelet",
 
-  Object.freeze({
-    id: 'necklace',
+    label: "Bracelets",
 
-    title: 'Necklaces',
+    description: "Link bracelets and gemstone arrangements.",
 
-    description: 'Chains and necklace assemblies.',
+    feature: "cadWorkspace",
 
-    feature: 'necklaceDesigner',
+    path: "/workspace",
 
-    color: 'warning',
+    shape: "bracelet",
+  },
+  {
+    id: "bangle",
 
-    icon: 'necklace',
+    label: "Bangles",
 
-    plannedPhase: 11,
-  }),
+    description: "Traditional and contemporary bangle designs.",
 
-  Object.freeze({
-    id: 'bracelet',
+    feature: "cadWorkspace",
 
-    title: 'Bracelets',
+    path: "/workspace",
 
-    description: 'Linked and gemstone bracelets.',
-
-    feature: 'braceletDesigner',
-
-    color: 'success',
-
-    icon: 'bracelet',
-
-    plannedPhase: 11,
-  }),
-
-  Object.freeze({
-    id: 'bangle',
-
-    title: 'Bangles',
-
-    description: 'Rigid and decorative bangle designs.',
-
-    feature: 'bangleDesigner',
-
-    color: 'primary',
-
-    icon: 'bangle',
-
-    plannedPhase: 11,
-  }),
+    shape: "bangle",
+  },
 ]);
 
 /* =========================================================
- * Quick action definitions
+ * 3. Dashboard quick actions
  * ======================================================= */
 
-export const DASHBOARD_ACTIONS = Object.freeze([
-  Object.freeze({
-    id: 'create-project',
+export const DASHBOARD_QUICK_ACTIONS = Object.freeze([
+  {
+    id: "create-project",
 
-    title: 'New Project',
+    label: "New project",
 
-    description: 'Start a jewellery design project.',
+    description: "Start a new jewellery design project.",
 
-    icon: 'add',
+    icon: AddRoundedIcon,
 
-    color: 'primary',
+    feature: "projectManagement",
 
-    feature: 'projectManagement',
+    path: "/projects/new",
+  },
+  {
+    id: "open-workspace",
 
-    plannedPhase: 3,
-  }),
+    label: "CAD Workspace",
 
-  Object.freeze({
-    id: 'open-projects',
+    description: "Open the 3D jewellery modelling workspace.",
 
-    title: 'Open Projects',
+    icon: ViewInArOutlinedIcon,
 
-    description: 'Browse your saved design projects.',
+    feature: "cadWorkspace",
 
-    icon: 'folder-open',
+    path: "/workspace",
+  },
+  {
+    id: "import-design",
 
-    color: 'info',
+    label: "Import design",
 
-    feature: 'projectManagement',
+    description: "Import supported CAD design files.",
 
-    plannedPhase: 3,
-  }),
+    icon: FileUploadOutlinedIcon,
 
-  Object.freeze({
-    id: 'cad-workspace',
+    feature: "cadImport",
 
-    title: 'CAD Workspace',
+    path: "/import",
+  },
+  {
+    id: "gemstone-library",
 
-    description: 'Access the 3D modelling environment.',
+    label: "Gemstone library",
 
-    icon: 'geometry',
+    description: "Explore gemstone shapes and specifications.",
 
-    color: 'secondary',
+    icon: DiamondOutlinedIcon,
 
-    feature: 'cadWorkspace',
+    feature: "gemstoneLibrary",
 
-    plannedPhase: 4,
-  }),
+    path: "/gemstones",
+  },
+  {
+    id: "material-library",
 
-  Object.freeze({
-    id: 'import-cad',
+    label: "Material library",
 
-    title: 'Import CAD',
+    description: "Manage jewellery metals and materials.",
 
-    description: 'Import supported CAD geometry files.',
+    icon: LayersOutlinedIcon,
 
-    icon: 'upload',
+    feature: "materialLibrary",
 
-    color: 'success',
+    path: "/materials",
+  },
+  {
+    id: "measurement-tools",
 
-    feature: 'cadImport',
+    label: "Measurement tools",
 
-    plannedPhase: 16,
-  }),
+    description: "Inspect dimensions and geometry measurements.",
+
+    icon: StraightenRoundedIcon,
+
+    feature: "manufacturingValidation",
+
+    path: "/measurement",
+  },
 ]);
 
 /* =========================================================
- * Route resolution
+ * 4. Demonstration project data
  *
- * Resolve only known static routes.
- * Never navigate to an unresolved dynamic route.
+ * These records are not persisted projects.
+ * Dates and metadata are fixed demonstration fixtures.
+ * No real CAD geometry is associated with these records.
  * ======================================================= */
 
-function getNestedValue(source, path) {
-  return path.reduce(
-    (current, key) => (current && typeof current === 'object' ? current[key] : undefined),
-    source,
-  );
-}
+export const DASHBOARD_MOCK_PROJECTS = Object.freeze(
+  [
+    {
+      id: "demo-project-001",
 
-export function isSafeDashboardRoute(value) {
-  return (
-    typeof value === 'string' &&
-    value.startsWith('/') &&
-    !value.startsWith('//') &&
-    !/[:*?#\\\s]/.test(value) &&
-    !value.includes('..') &&
-    !value.includes('%')
-  );
-}
+      name: "Classic Solitaire Ring",
 
-function resolveStaticRoute(candidates) {
-  const routes = routeConstants.ROUTES ?? {};
+      category: "ring",
 
-  for (const candidate of candidates) {
-    const value = getNestedValue(routes, candidate);
+      material: "18K Yellow Gold",
 
-    if (isSafeDashboardRoute(value)) {
-      return value;
-    }
+      gemstone: "Round Brilliant",
+
+      status: "draft",
+
+      revision: 1,
+
+      createdAt: "2026-12-01T09:00:00Z",
+
+      updatedAt: "2026-12-10T10:30:00Z",
+
+      description:
+        "Demonstration solitaire ring project with a round centre stone.",
+
+      isMock: true,
+    },
+    {
+      id: "demo-project-002",
+
+      name: "Diamond Halo Ring",
+
+      category: "ring",
+
+      material: "18K White Gold",
+
+      gemstone: "Round Brilliant",
+
+      status: "in-progress",
+
+      revision: 2,
+
+      createdAt: "2026-12-02T09:00:00Z",
+
+      updatedAt: "2026-12-09T12:15:00Z",
+
+      description:
+        "Demonstration halo ring concept with decorative accent stones.",
+
+      isMock: true,
+    },
+    {
+      id: "demo-project-003",
+
+      name: "Emerald Drop Earrings",
+
+      category: "earring",
+
+      material: "18K Yellow Gold",
+
+      gemstone: "Emerald Cut",
+
+      status: "in-review",
+
+      revision: 3,
+
+      createdAt: "2026-12-03T09:00:00Z",
+
+      updatedAt: "2026-12-08T14:00:00Z",
+
+      description: "Demonstration gemstone drop earring concept.",
+
+      isMock: true,
+    },
+    {
+      id: "demo-project-004",
+
+      name: "Pear Diamond Pendant",
+
+      category: "pendant",
+
+      material: "Platinum",
+
+      gemstone: "Pear Cut",
+
+      status: "approved",
+
+      revision: 2,
+
+      createdAt: "2026-12-04T09:00:00Z",
+
+      updatedAt: "2026-12-07T11:30:00Z",
+
+      description: "Demonstration pear-shaped gemstone pendant.",
+
+      isMock: true,
+    },
+    {
+      id: "demo-project-005",
+
+      name: "Royal Gemstone Necklace",
+
+      category: "necklace",
+
+      material: "22K Yellow Gold",
+
+      gemstone: "Mixed Shapes",
+
+      status: "draft",
+
+      revision: 1,
+
+      createdAt: "2026-12-05T09:00:00Z",
+
+      updatedAt: "2026-12-06T16:20:00Z",
+
+      description: "Demonstration decorative gemstone necklace concept.",
+
+      isMock: true,
+    },
+    {
+      id: "demo-project-006",
+
+      name: "Diamond Tennis Bracelet",
+
+      category: "bracelet",
+
+      material: "18K White Gold",
+
+      gemstone: "Round Brilliant",
+
+      status: "in-progress",
+
+      revision: 2,
+
+      createdAt: "2026-12-05T11:00:00Z",
+
+      updatedAt: "2026-12-06T10:15:00Z",
+
+      description: "Demonstration repeating gemstone bracelet arrangement.",
+
+      isMock: true,
+    },
+    {
+      id: "demo-project-007",
+
+      name: "Traditional Gold Bangle",
+
+      category: "bangle",
+
+      material: "22K Yellow Gold",
+
+      gemstone: "None",
+
+      status: "archived",
+
+      revision: 1,
+
+      createdAt: "2026-12-01T08:00:00Z",
+
+      updatedAt: "2026-12-05T10:00:00Z",
+
+      description: "Demonstration traditional gold bangle concept.",
+
+      isMock: true,
+    },
+  ].map(Object.freeze),
+);
+
+/* =========================================================
+ * 5. Demonstration activity
+ * ======================================================= */
+
+export const DASHBOARD_MOCK_ACTIVITY = Object.freeze(
+  [
+    {
+      id: "demo-activity-001",
+
+      projectId: "demo-project-001",
+
+      title: "Project updated",
+
+      description: "Classic Solitaire Ring",
+
+      type: "update",
+
+      timestamp: "2026-12-10T10:30:00Z",
+    },
+    {
+      id: "demo-activity-002",
+
+      projectId: "demo-project-002",
+
+      title: "Revision created",
+
+      description: "Diamond Halo Ring",
+
+      type: "revision",
+
+      timestamp: "2026-12-09T12:15:00Z",
+    },
+    {
+      id: "demo-activity-003",
+
+      projectId: "demo-project-003",
+
+      title: "Submitted for review",
+
+      description: "Emerald Drop Earrings",
+
+      type: "review",
+
+      timestamp: "2026-12-08T14:00:00Z",
+    },
+    {
+      id: "demo-activity-004",
+
+      projectId: "demo-project-004",
+
+      title: "Project approved",
+
+      description: "Pear Diamond Pendant",
+
+      type: "approved",
+
+      timestamp: "2026-12-07T11:30:00Z",
+    },
+    {
+      id: "demo-activity-005",
+
+      projectId: "demo-project-005",
+
+      title: "Project created",
+
+      description: "Royal Gemstone Necklace",
+
+      type: "create",
+
+      timestamp: "2026-12-05T09:00:00Z",
+    },
+  ].map(Object.freeze),
+);
+
+/* =========================================================
+ * 6. Registered navigation
+ *
+ * Phase 2 currently exposes the dashboard route.
+ *
+ * Do not import AppRoutes.jsx here because AppRoutes
+ * lazy-loads Dashboard.jsx.
+ *
+ * Future route integration must explicitly provide
+ * registered route paths to this dashboard.
+ * ======================================================= */
+
+export const DASHBOARD_REGISTERED_PATHS = Object.freeze(["/dashboard"]);
+
+export function isDashboardFeatureEnabled(feature) {
+  if (typeof feature !== "string" || !feature) {
+    return false;
   }
 
-  return null;
+  return appConfig.features?.[feature] === true;
 }
 
-export const DASHBOARD_ROUTES = Object.freeze({
-  projects: resolveStaticRoute([
-    ['PROJECTS', 'LIST'],
-    ['PROJECTS', 'ROOT'],
-    ['PROJECTS', 'INDEX'],
-    ['PROJECTS'],
-  ]),
+export function isDashboardRouteRegistered(
+  path,
+  registeredPaths = DASHBOARD_REGISTERED_PATHS,
+) {
+  if (
+    typeof path !== "string" ||
+    !path.startsWith("/") ||
+    path.startsWith("//")
+  ) {
+    return false;
+  }
 
-  createProject: resolveStaticRoute([
-    ['PROJECTS', 'CREATE'],
-    ['PROJECTS', 'NEW'],
-    ['PROJECTS', 'ADD'],
-  ]),
-
-  workspace: resolveStaticRoute([['WORKSPACE', 'ROOT'], ['WORKSPACE', 'INDEX'], ['WORKSPACE']]),
-
-  importCad: resolveStaticRoute([['IMPORT', 'ROOT'], ['IMPORT', 'CAD'], ['IMPORT']]),
-
-  settings: resolveStaticRoute([['SETTINGS', 'ROOT'], ['SETTINGS', 'GENERAL'], ['SETTINGS']]),
-
-  help: resolveStaticRoute([['HELP', 'ROOT'], ['HELP', 'INDEX'], ['HELP']]),
-});
-
-const ACTION_ROUTE_KEYS = Object.freeze({
-  'create-project': 'createProject',
-
-  'open-projects': 'projects',
-
-  'cad-workspace': 'workspace',
-
-  'import-cad': 'importCad',
-});
-
-/* =========================================================
- * Feature flag helpers
- * ======================================================= */
-
-export function isDashboardFeatureEnabled(featureName, features = FEATURE_CONFIG) {
-  return (
-    typeof featureName === 'string' &&
-    Object.hasOwn(features, featureName) &&
-    features[featureName] === true
-  );
+  return Array.isArray(registeredPaths) && registeredPaths.includes(path);
 }
 
-export function resolveDashboardAction({
+export function resolveDashboardActionAvailability(
   action,
-  features = FEATURE_CONFIG,
-  registeredRoutes = [],
-  routes = DASHBOARD_ROUTES,
-}) {
-  const routeKey = ACTION_ROUTE_KEYS[action.id];
+  registeredPaths = DASHBOARD_REGISTERED_PATHS,
+) {
+  if (!action) {
+    return {
+      enabled: false,
 
-  const route = routes[routeKey] ?? null;
-
-  const featureEnabled = isDashboardFeatureEnabled(action.feature, features);
-
-  const routeRegistered = isSafeDashboardRoute(route) && registeredRoutes.includes(route);
-
-  const enabled = featureEnabled && routeRegistered;
-
-  let disabledReason = null;
-
-  if (!featureEnabled) {
-    disabledReason = `Planned for Phase ${action.plannedPhase}.`;
-  } else if (!routeRegistered) {
-    disabledReason = 'The destination route is not available yet.';
+      reason: "Action unavailable.",
+    };
   }
 
-  return Object.freeze({
-    ...action,
+  if (!isDashboardFeatureEnabled(action.feature)) {
+    return {
+      enabled: false,
 
-    route,
+      reason: "This feature is not enabled in the current development phase.",
+    };
+  }
 
-    featureEnabled,
+  if (!isDashboardRouteRegistered(action.path, registeredPaths)) {
+    return {
+      enabled: false,
 
-    routeRegistered,
+      reason: "This module is not registered in the application router.",
+    };
+  }
 
-    enabled,
+  return {
+    enabled: true,
 
-    disabledReason,
-  });
+    reason: "",
+  };
 }
 
 /* =========================================================
- * Redux selectors
- *
- * Read-only integration with the existing appSlice.
+ * 7. Dashboard data utilities
  * ======================================================= */
 
-export function selectDashboardUser(state) {
-  return state?.app?.session?.user ?? null;
+export function getDashboardDataMode() {
+  return isDashboardFeatureEnabled("mockData")
+    ? DASHBOARD_DATA_MODES.MOCK
+    : DASHBOARD_DATA_MODES.UNAVAILABLE;
 }
 
-export function selectDashboardSessionStatus(state) {
-  return state?.app?.session?.status ?? 'unknown';
-}
-
-export function selectDashboardKernelState(state) {
-  return state?.app?.cad?.kernel ?? null;
-}
-
-export function selectDashboardWorkerState(state) {
-  return state?.app?.cad?.worker ?? null;
-}
-
-export function selectDashboardWebGLState(state) {
-  return state?.app?.cad?.webgl ?? null;
-}
-
-export function selectDashboardFeatureOverrides(state) {
-  return state?.app?.features ?? null;
-}
-
-export function selectDashboardNetworkState(state) {
-  return state?.app?.network ?? null;
-}
-
-/* =========================================================
- * Display name normalization
- * ======================================================= */
-
-export function getDashboardDisplayName(user) {
-  const name = user?.displayName ?? user?.name ?? user?.firstName;
-
-  if (typeof name !== 'string') {
-    return null;
+export function getDashboardProjects(mode = getDashboardDataMode()) {
+  if (mode !== DASHBOARD_DATA_MODES.MOCK) {
+    return [];
   }
 
+  return [...DASHBOARD_MOCK_PROJECTS];
+}
+
+export function getDashboardActivity(mode = getDashboardDataMode()) {
+  if (mode !== DASHBOARD_DATA_MODES.MOCK) {
+    return [];
+  }
+
+  return [...DASHBOARD_MOCK_ACTIVITY];
+}
+
+export function getDashboardCategory(categoryId) {
   return (
-    replaceDashboardControlCharacters(name)
-      .trim()
-      .slice(0, DASHBOARD_CONFIG.maximumDisplayNameLength) || null
+    DASHBOARD_CATEGORIES.find((category) => category.id === categoryId) ?? null
   );
 }
 
-function replaceDashboardControlCharacters(value) {
-  let result = '';
+export function getDashboardCategoryLabel(categoryId) {
+  return getDashboardCategory(categoryId)?.label ?? "Uncategorized";
+}
 
-  for (const character of value) {
-    const codePoint = character.codePointAt(0);
-    result += codePoint <= 0x1f || codePoint === 0x7f ? ' ' : character;
+export function getDashboardStatusLabel(status) {
+  return (
+    DASHBOARD_STATUS_OPTIONS.find((option) => option.value === status)?.label ??
+    "Unknown"
+  );
+}
+
+export function normalizeDashboardSearch(value) {
+  if (typeof value !== "string") {
+    return "";
   }
 
-  return result;
+  return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().trim();
 }
 
-/* =========================================================
- * Feature configuration resolution
- *
- * Runtime flags may disable configured features.
- * They cannot activate an unimplemented feature.
- * ======================================================= */
-
-export function resolveDashboardFeatures(configuredFeatures = FEATURE_CONFIG, runtimeFeatures) {
-  const overrides = runtimeFeatures?.flags ?? runtimeFeatures;
-
-  const resolved = {};
-
-  for (const [key, value] of Object.entries(configuredFeatures)) {
-    if (typeof value !== 'boolean') {
-      continue;
-    }
-
-    resolved[key] = value === true && overrides?.[key] !== false;
-  }
-
-  return Object.freeze(resolved);
+export function tokenizeDashboardSearch(value) {
+  return normalizeDashboardSearch(value).split(/\s+/).filter(Boolean);
 }
 
-/* =========================================================
- * Project statistics normalization
- *
- * Future repository integration can provide actual counts.
- * Missing or invalid values remain unavailable.
- * ======================================================= */
+export function getDashboardProjectSearchText(project) {
+  return normalizeDashboardSearch(
+    [
+      project.name,
 
-export function normalizeProjectCount(value) {
-  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+      project.category,
+
+      getDashboardCategoryLabel(project.category),
+
+      project.material,
+
+      project.gemstone,
+
+      project.status,
+
+      getDashboardStatusLabel(project.status),
+
+      project.description,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
 }
 
-export function normalizeProjectStatistics(statistics) {
-  return Object.freeze({
-    totalProjects: normalizeProjectCount(statistics?.totalProjects),
+export function filterDashboardProjects(
+  projects,
+  {
+    search = "",
 
-    draftProjects: normalizeProjectCount(statistics?.draftProjects),
+    category = "all",
 
-    reviewProjects: normalizeProjectCount(statistics?.reviewProjects),
+    status = "all",
+  } = {},
+) {
+  const keywords = tokenizeDashboardSearch(search);
 
-    approvedProjects: normalizeProjectCount(statistics?.approvedProjects),
+  return projects.filter((project) => {
+    const categoryMatches = category === "all" || project.category === category;
+
+    const statusMatches = status === "all" || project.status === status;
+
+    const searchText = getDashboardProjectSearchText(project);
+
+    const searchMatches = keywords.every((keyword) =>
+      searchText.includes(keyword),
+    );
+
+    return categoryMatches && statusMatches && searchMatches;
   });
 }
 
-export function formatProjectStatistic(value) {
-  const count = normalizeProjectCount(value);
+export function getDashboardTimestamp(value) {
+  const timestamp = new Date(value).getTime();
 
-  if (count === null) {
-    return DASHBOARD_CONFIG.unavailableValue;
-  }
-
-  return new Intl.NumberFormat(appConfig.app?.locale ?? 'en-IN').format(count);
+  return Number.isFinite(timestamp) ? timestamp : 0;
 }
 
-/* =========================================================
- * Browser diagnostics
- *
- * No WASM download or native CAD operation is performed.
- * ======================================================= */
+export function sortDashboardProjects(
+  projects,
+  sort = DASHBOARD_DEFAULTS.sort,
+) {
+  const result = [...projects];
 
-export const INITIAL_BROWSER_DIAGNOSTICS = Object.freeze({
-  checked: false,
+  const collator = new Intl.Collator(DASHBOARD_DEFAULTS.locale, {
+    sensitivity: "base",
 
-  checkedAt: null,
+    numeric: true,
+  });
 
-  webgl2: null,
+  return result.sort((first, second) => {
+    switch (sort) {
+      case "name-asc":
+        return collator.compare(first.name, second.name);
 
-  webAssembly: null,
+      case "name-desc":
+        return collator.compare(second.name, first.name);
 
-  worker: null,
+      case "updated-asc":
+        return (
+          getDashboardTimestamp(first.updatedAt) -
+          getDashboardTimestamp(second.updatedAt)
+        );
 
-  sharedArrayBuffer: null,
+      case "created-desc":
+        return (
+          getDashboardTimestamp(second.createdAt) -
+          getDashboardTimestamp(first.createdAt)
+        );
 
-  crossOriginIsolated: null,
-
-  secureContext: null,
-});
-
-export function detectWebGL2Support(documentObject) {
-  if (!documentObject || typeof documentObject.createElement !== 'function') {
-    return null;
-  }
-
-  let canvas = null;
-
-  let context = null;
-
-  try {
-    canvas = documentObject.createElement('canvas');
-
-    context = canvas.getContext('webgl2', {
-      alpha: false,
-
-      antialias: false,
-
-      depth: true,
-
-      stencil: false,
-
-      preserveDrawingBuffer: false,
-
-      failIfMajorPerformanceCaveat: false,
-    });
-
-    return Boolean(context);
-  } catch {
-    return false;
-  } finally {
-    if (context) {
-      try {
-        const extension = context.getExtension('WEBGL_lose_context');
-
-        extension?.loseContext();
-      } catch {
-        // Diagnostic context cleanup is best effort.
-      }
+      case "updated-desc":
+      default:
+        return (
+          getDashboardTimestamp(second.updatedAt) -
+          getDashboardTimestamp(first.updatedAt)
+        );
     }
-
-    if (canvas) {
-      canvas.width = 0;
-
-      canvas.height = 0;
-
-      canvas.remove?.();
-    }
-  }
-}
-
-export function detectWebAssemblySupport(environment = globalThis) {
-  const wasm = environment.WebAssembly;
-
-  if (
-    typeof wasm !== 'object' ||
-    typeof wasm.validate !== 'function' ||
-    typeof wasm.instantiate !== 'function'
-  ) {
-    return false;
-  }
-
-  try {
-    // Minimal empty WASM module header.
-    // This is not an OpenCascade.js test.
-    const moduleBytes = new Uint8Array([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
-
-    return wasm.validate(moduleBytes);
-  } catch {
-    return false;
-  }
-}
-
-export function runDashboardBrowserDiagnostics(environment = globalThis) {
-  return Object.freeze({
-    checked: true,
-
-    checkedAt: new Date().toISOString(),
-
-    webgl2: detectWebGL2Support(environment.document),
-
-    webAssembly: detectWebAssemblySupport(environment),
-
-    worker: typeof environment.Worker === 'function',
-
-    sharedArrayBuffer: typeof environment.SharedArrayBuffer === 'function',
-
-    crossOriginIsolated: environment.crossOriginIsolated === true,
-
-    secureContext: environment.isSecureContext === true,
   });
 }
 
+export function formatDashboardDate(
+  value,
+  {
+    includeTime = false,
+
+    locale = appConfig.locale ?? DASHBOARD_DEFAULTS.locale,
+  } = {},
+) {
+  const date = new Date(value);
+
+  if (!Number.isFinite(date.getTime())) {
+    return "—";
+  }
+
+  const options = {
+    day: "2-digit",
+
+    month: "short",
+
+    year: "numeric",
+
+    timeZone: appConfig.timezone ?? "Asia/Kolkata",
+  };
+
+  if (includeTime) {
+    options.hour = "2-digit";
+
+    options.minute = "2-digit";
+  }
+
+  return new Intl.DateTimeFormat(locale, options).format(date);
+}
+
 /* =========================================================
- * Browser diagnostic hook
+ * 8. Dashboard statistics
+ *
+ * All statistics are derived from the currently loaded
+ * demonstration records.
+ *
+ * No fabricated growth percentages, manufacturing
+ * measurements or financial metrics are displayed.
  * ======================================================= */
 
-export function useDashboardDiagnostics({ runDiagnostics = runDashboardBrowserDiagnostics } = {}) {
-  const [diagnostics, setDiagnostics] = useState(INITIAL_BROWSER_DIAGNOSTICS);
+export function calculateDashboardStatistics(projects) {
+  const statistics = {
+    total: projects.length,
 
-  const [running, setRunning] = useState(false);
+    draft: 0,
 
-  const [error, setError] = useState(false);
+    inProgress: 0,
 
-  useEffect(() => {
-    if (!running) {
-      return undefined;
+    inReview: 0,
+
+    approved: 0,
+
+    archived: 0,
+
+    active: 0,
+  };
+
+  projects.forEach((project) => {
+    switch (project.status) {
+      case "draft":
+        statistics.draft += 1;
+        break;
+
+      case "in-progress":
+        statistics.inProgress += 1;
+        break;
+
+      case "in-review":
+        statistics.inReview += 1;
+        break;
+
+      case "approved":
+        statistics.approved += 1;
+        break;
+
+      case "archived":
+        statistics.archived += 1;
+        break;
+
+      default:
+        break;
     }
 
-    // Defer the diagnostic until the loading UI can render.
-    const timer = globalThis.setTimeout(() => {
-      try {
-        const result = runDiagnostics();
+    if (["draft", "in-progress", "in-review"].includes(project.status)) {
+      statistics.active += 1;
+    }
+  });
 
-        setDiagnostics(result);
+  return statistics;
+}
 
-        setError(false);
-      } catch {
-        setError(true);
-      } finally {
-        setRunning(false);
-      }
-    }, 0);
+export function calculateDashboardCategoryCounts(projects) {
+  return Object.fromEntries(
+    DASHBOARD_CATEGORIES.map((category) => [
+      category.id,
 
-    return () => {
-      globalThis.clearTimeout(timer);
-    };
-  }, [running, runDiagnostics]);
+      projects.filter((project) => project.category === category.id).length,
+    ]),
+  );
+}
 
-  const refresh = useCallback(() => {
-    setError(false);
+/* =========================================================
+ * 9. Centralized theme integration
+ *
+ * Workspace tokens are consumed through the centralized
+ * theme metadata rather than importing a second theme.
+ *
+ * Exact workspace token property names remain subject
+ * to local verification.
+ * ======================================================= */
 
-    setRunning(true);
-  }, []);
+export function resolveDashboardThemeTokens(theme) {
+  const metadata = theme.jewelcad ?? {};
+
+  const accessibility = metadata.accessibility ?? {};
+
+  const minimumTouchTarget = Number(
+    accessibility.minimumTouchTarget ?? accessibility.minTouchTarget,
+  );
 
   return {
-    diagnostics,
+    mode: theme.palette.mode,
 
-    running,
+    direction: theme.direction,
 
-    error,
+    primary: theme.palette.primary.main,
 
-    refresh,
+    secondary: theme.palette.secondary.main,
+
+    success: theme.palette.success.main,
+
+    warning: theme.palette.warning.main,
+
+    error: theme.palette.error.main,
+
+    info: theme.palette.info.main,
+
+    background: theme.palette.background.default,
+
+    surface: theme.palette.background.paper,
+
+    textPrimary: theme.palette.text.primary,
+
+    textSecondary: theme.palette.text.secondary,
+
+    divider: theme.palette.divider,
+
+    radius: theme.shape.borderRadius,
+
+    minimumTouchTarget: Number.isFinite(minimumTouchTarget)
+      ? Math.max(44, minimumTouchTarget)
+      : DASHBOARD_DEFAULTS.minimumTouchTarget,
+
+    workspace: metadata.workspace ?? {},
+
+    reducedMotion: Boolean(metadata.reducedMotion),
+
+    highContrast: Boolean(metadata.highContrast),
+  };
+}
+
+export function useDashboardTheme() {
+  const theme = useTheme();
+
+  const systemReducedMotion = useMediaQuery(
+    "(prefers-reduced-motion: reduce)",
+    {
+      noSsr: true,
+    },
+  );
+
+  const tokens = useMemo(
+    () => resolveDashboardThemeTokens(theme),
+
+    [theme],
+  );
+
+  return {
+    theme,
+
+    tokens,
+
+    reducedMotion: tokens.reducedMotion || systemReducedMotion,
+  };
+}
+
+export function createDashboardStyles(theme, tokens, reducedMotion) {
+  const transition = reducedMotion
+    ? "none"
+    : theme.transitions.create(
+        ["background-color", "border-color", "box-shadow", "transform"],
+        {
+          duration: theme.transitions.duration.short,
+        },
+      );
+
+  return {
+    root: {
+      width: "100%",
+
+      minWidth: 0,
+
+      color: "text.primary",
+
+      display: "flex",
+
+      flexDirection: "column",
+
+      gap: {
+        xs: 2.5,
+        md: 3.5,
+      },
+    },
+
+    welcome: {
+      position: "relative",
+
+      overflow: "hidden",
+
+      p: {
+        xs: 2.5,
+        sm: 3.5,
+        lg: 4,
+      },
+
+      border: "1px solid",
+
+      borderColor: "divider",
+
+      borderRadius: 3,
+
+      backgroundColor: "background.paper",
+
+      backgroundImage: `linear-gradient(
+        125deg,
+        ${alpha(tokens.primary, 0.12)},
+        ${alpha(tokens.primary, 0.025)} 65%,
+        ${alpha(tokens.secondary, 0.06)}
+      )`,
+    },
+
+    statisticsGrid: {
+      display: "grid",
+
+      gridTemplateColumns: {
+        xs: "minmax(0, 1fr)",
+        sm: "repeat(2, minmax(0, 1fr))",
+        lg: "repeat(4, minmax(0, 1fr))",
+      },
+
+      gap: 2,
+    },
+
+    quickActionsGrid: {
+      display: "grid",
+
+      gridTemplateColumns: {
+        xs: "minmax(0, 1fr)",
+        sm: "repeat(2, minmax(0, 1fr))",
+        lg: "repeat(3, minmax(0, 1fr))",
+      },
+
+      gap: 2,
+    },
+
+    projectGrid: {
+      display: "grid",
+
+      gridTemplateColumns: {
+        xs: "minmax(0, 1fr)",
+        sm: "repeat(2, minmax(0, 1fr))",
+        xl: "repeat(3, minmax(0, 1fr))",
+      },
+
+      gap: 2,
+    },
+
+    categoryGrid: {
+      display: "grid",
+
+      gridTemplateColumns: {
+        xs: "repeat(2, minmax(0, 1fr))",
+        md: "repeat(3, minmax(0, 1fr))",
+        xl: "repeat(6, minmax(0, 1fr))",
+      },
+
+      gap: 1.5,
+    },
+
+    card: {
+      minWidth: 0,
+
+      height: "100%",
+
+      borderRadius: 2.5,
+
+      border: "1px solid",
+
+      borderColor: "divider",
+
+      backgroundColor: "background.paper",
+
+      transition,
+
+      "&:hover": {
+        borderColor: alpha(tokens.primary, 0.55),
+      },
+    },
+
+    iconSurface: {
+      width: 46,
+
+      height: 46,
+
+      flexShrink: 0,
+
+      borderRadius: 2,
+
+      display: "grid",
+
+      placeItems: "center",
+
+      color: "primary.main",
+
+      backgroundColor: alpha(tokens.primary, 0.12),
+    },
+
+    preview: {
+      position: "relative",
+
+      height: {
+        xs: 150,
+        sm: 170,
+      },
+
+      overflow: "hidden",
+
+      display: "grid",
+
+      placeItems: "center",
+
+      borderBottom: "1px solid",
+
+      borderColor: "divider",
+
+      backgroundColor: alpha(tokens.primary, 0.035),
+
+      backgroundImage: `
+        linear-gradient(
+          ${alpha(tokens.textSecondary, 0.06)} 1px,
+          transparent 1px
+        ),
+        linear-gradient(
+          90deg,
+          ${alpha(tokens.textSecondary, 0.06)} 1px,
+          transparent 1px
+        )
+      `,
+
+      backgroundSize: "20px 20px",
+    },
+
+    toolbar: {
+      display: "flex",
+
+      flexDirection: {
+        xs: "column",
+        lg: "row",
+      },
+
+      alignItems: {
+        xs: "stretch",
+        lg: "center",
+      },
+
+      gap: 1.5,
+
+      p: 2,
+
+      borderRadius: 2,
+
+      border: "1px solid",
+
+      borderColor: "divider",
+
+      backgroundColor: "background.paper",
+    },
+
+    touchTarget: {
+      minHeight: tokens.minimumTouchTarget,
+
+      minWidth: tokens.minimumTouchTarget,
+    },
+
+    section: {
+      minWidth: 0,
+
+      display: "flex",
+
+      flexDirection: "column",
+
+      gap: 2,
+    },
+
+    focusVisible: {
+      "&:focus-visible": {
+        outline: `2px solid ${tokens.primary}`,
+
+        outlineOffset: 3,
+      },
+    },
   };
 }
 
 /* =========================================================
- * Browser capability status
- * ======================================================= */
-
-export function getBrowserCapabilityStatus(value, checked) {
-  if (!checked) {
-    return DASHBOARD_STATUS.NOT_CHECKED;
-  }
-
-  if (value === true) {
-    return DASHBOARD_STATUS.SUPPORTED;
-  }
-
-  if (value === false) {
-    return DASHBOARD_STATUS.UNSUPPORTED;
-  }
-
-  return DASHBOARD_STATUS.UNAVAILABLE;
-}
-
-/* =========================================================
- * Runtime status normalization
+ * 10. Decorative jewellery illustrations
  *
- * A ready runtime is not a verified CAD implementation.
+ * These are original SVG schematic illustrations.
+ * They are not CAD renders or manufacturing geometry.
  * ======================================================= */
 
-const RUNTIME_READINESS_BY_STATUS = new Map([
-  ['initializing', DASHBOARD_STATUS.INITIALIZING],
-  ['loading', DASHBOARD_STATUS.INITIALIZING],
-  ['starting', DASHBOARD_STATUS.INITIALIZING],
-  ['connecting', DASHBOARD_STATUS.INITIALIZING],
-  ['recovering', DASHBOARD_STATUS.INITIALIZING],
-  ['ready', DASHBOARD_STATUS.READY],
-  ['initialized', DASHBOARD_STATUS.READY],
-  ['running', DASHBOARD_STATUS.READY],
-  ['failed', DASHBOARD_STATUS.FAILED],
-  ['error', DASHBOARD_STATUS.FAILED],
-  ['crashed', DASHBOARD_STATUS.FAILED],
-  ['unsupported', DASHBOARD_STATUS.UNSUPPORTED],
-  ['disabled', DASHBOARD_STATUS.DISABLED],
-  ['unavailable', DASHBOARD_STATUS.UNAVAILABLE],
-  ['idle', DASHBOARD_STATUS.NOT_INITIALIZED],
-  ['stopped', DASHBOARD_STATUS.NOT_INITIALIZED],
-  ['terminated', DASHBOARD_STATUS.NOT_INITIALIZED],
-  ['uninitialized', DASHBOARD_STATUS.NOT_INITIALIZED],
-  ['not_initialized', DASHBOARD_STATUS.NOT_INITIALIZED],
-]);
+export const JewelleryIllustration = memo(function JewelleryIllustration({
+  category = "ring",
 
-export function normalizeRuntimeReadiness(runtimeState, enabled) {
-  if (!enabled) {
-    return DASHBOARD_STATUS.DISABLED;
-  }
-
-  const status = runtimeState?.status;
-
-  if (status === undefined || status === null) {
-    return DASHBOARD_STATUS.NOT_INITIALIZED;
-  }
-
-  return RUNTIME_READINESS_BY_STATUS.get(status) ?? DASHBOARD_STATUS.UNKNOWN;
-}
-
-/* =========================================================
- * Native CAD verification
- *
- * Phase 1 intentionally does not establish exact geometry
- * or manufacturing capability from runtime status.
- * ======================================================= */
-
-export function getNativeCadVerificationStatus() {
-  return DASHBOARD_STATUS.NOT_VERIFIED;
-}
-
-/* =========================================================
- * Network status
- * ======================================================= */
-
-export function getDashboardNetworkStatus(networkState) {
-  if (
-    networkState?.online === true ||
-    networkState?.isOnline === true ||
-    networkState?.status === 'online'
-  ) {
-    return 'online';
-  }
-
-  if (
-    networkState?.online === false ||
-    networkState?.isOnline === false ||
-    networkState?.status === 'offline'
-  ) {
-    return 'offline';
-  }
-
-  return 'unknown';
-}
-
-/* =========================================================
- * Dashboard icon resolver
- * ======================================================= */
-
-const DASHBOARD_ICONS = Object.freeze({
-  brand: DiamondOutlinedIcon,
-
-  add: AddRoundedIcon,
-
-  folder: FolderOutlinedIcon,
-
-  'folder-open': FolderOpenOutlinedIcon,
-
-  architecture: ArchitectureOutlinedIcon,
-
-  geometry: ViewInArOutlinedIcon,
-
-  memory: MemoryOutlinedIcon,
-
-  pending: PendingOutlinedIcon,
-
-  verified: VerifiedOutlinedIcon,
-
-  upload: CloudUploadOutlinedIcon,
-
-  monitor: MonitorOutlinedIcon,
-
-  code: CodeRoundedIcon,
-
-  layers: LayersOutlinedIcon,
-
-  history: HistoryOutlinedIcon,
-
-  settings: SettingsOutlinedIcon,
-
-  category: CategoryOutlinedIcon,
-
-  document: DescriptionOutlinedIcon,
-
-  storage: StorageOutlinedIcon,
-
-  speed: SpeedOutlinedIcon,
-
-  security: SecurityOutlinedIcon,
-
-  engineering: EngineeringOutlinedIcon,
-
-  info: InfoOutlinedIcon,
-});
-
-function DashboardIcon({ name, sx }) {
-  const Icon = DASHBOARD_ICONS[name] ?? CategoryOutlinedIcon;
-
-  return <Icon aria-hidden="true" sx={sx} />;
-}
-
-/* =========================================================
- * Theme helpers
- * ======================================================= */
-
-function getThemeColor(theme, color = 'primary') {
-  return theme.palette[color]?.main ?? theme.palette.primary.main;
-}
-
-function getDashboardCardStyles(theme) {
-  return {
-    height: '100%',
-
-    minWidth: 0,
-
-    borderRadius: 2,
-
-    borderColor: 'divider',
-
-    backgroundColor: 'background.paper',
-
-    boxShadow: 'none',
-
-    backgroundImage: 'none',
-
-    transition: theme.transitions.create(['border-color', 'box-shadow'], {
-      duration: theme.transitions.duration.shorter,
-    }),
-
-    '@media (prefers-reduced-motion: reduce)': {
-      transition: 'none',
-    },
-
-    '@media (forced-colors: active)': {
-      borderColor: 'CanvasText',
-
-      boxShadow: 'none',
-    },
-  };
-}
-
-/* =========================================================
- * Dashboard icon tile
- * ======================================================= */
-
-function DashboardIconTile({
-  icon,
-
-  color = 'primary',
-
-  size = 44,
+  size = 112,
 }) {
   const theme = useTheme();
 
-  const accent = getThemeColor(theme, color);
+  const metal = theme.palette.text.secondary;
 
-  return (
-    <Box
-      aria-hidden="true"
-      sx={{
-        width: size,
+  const accent = theme.palette.primary.main;
 
-        height: size,
-
-        flexShrink: 0,
-
-        display: 'grid',
-
-        placeItems: 'center',
-
-        borderRadius: 2,
-
-        color: accent,
-
-        backgroundColor: alpha(accent, theme.palette.mode === 'dark' ? 0.14 : 0.09),
-
-        border: `1px solid ${alpha(accent, 0.16)}`,
-
-        '@media (forced-colors: active)': {
-          color: 'CanvasText',
-
-          backgroundColor: 'Canvas',
-
-          borderColor: 'CanvasText',
-        },
-      }}
-    >
-      <DashboardIcon
-        name={icon}
-        sx={{
-          fontSize: size * 0.5,
-        }}
-      />
-    </Box>
-  );
-}
-
-/* =========================================================
- * Status chip
- * ======================================================= */
-
-export function DashboardStatusChip({
-  status = DASHBOARD_STATUS.UNKNOWN,
-
-  size = 'small',
-}) {
-  const definition =
-    DASHBOARD_STATUS_DEFINITIONS[status] ?? DASHBOARD_STATUS_DEFINITIONS[DASHBOARD_STATUS.UNKNOWN];
-
-  let StatusIcon = RadioButtonUncheckedRoundedIcon;
-
-  if (
-    status === DASHBOARD_STATUS.READY ||
-    status === DASHBOARD_STATUS.SUPPORTED ||
-    status === DASHBOARD_STATUS.AVAILABLE
-  ) {
-    StatusIcon = CheckCircleOutlineRoundedIcon;
-  } else if (status === DASHBOARD_STATUS.FAILED || status === DASHBOARD_STATUS.UNSUPPORTED) {
-    StatusIcon = ErrorOutlineRoundedIcon;
-  } else if (status === DASHBOARD_STATUS.PENDING || status === DASHBOARD_STATUS.NOT_VERIFIED) {
-    StatusIcon = WarningAmberRoundedIcon;
-  }
-
-  return (
-    <Chip
-      size={size}
-      variant="outlined"
-      color={definition.color}
-      label={definition.label}
-      icon={<StatusIcon aria-hidden="true" />}
-      sx={{
-        fontWeight: 500,
-
-        maxWidth: '100%',
-
-        flexShrink: 0,
-
-        '& .MuiChip-icon': {
-          fontSize: 15,
-        },
-      }}
-    />
-  );
-}
-
-/* =========================================================
- * Section heading
- * ======================================================= */
-
-function DashboardSectionHeading({
-  id,
-
-  title,
-
-  description,
-
-  action,
-}) {
-  return (
-    <Stack
-      direction={{
-        xs: 'column',
-        sm: 'row',
-      }}
-      alignItems={{
-        xs: 'flex-start',
-        sm: 'center',
-      }}
-      justifyContent="space-between"
-      spacing={1.5}
-      sx={{
-        mb: 2,
-      }}
-    >
-      <Box
-        sx={{
-          minWidth: 0,
-        }}
-      >
-        <Typography
-          id={id}
-          component="h2"
-          variant="h6"
-          fontWeight={700}
-          sx={{
-            letterSpacing: '-0.02em',
-          }}
-        >
-          {title}
-        </Typography>
-
-        {description && (
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{
-              mt: 0.5,
-
-              lineHeight: 1.65,
-            }}
-          >
-            {description}
-          </Typography>
-        )}
-      </Box>
-
-      {action}
-    </Stack>
-  );
-}
-
-/* =========================================================
- * Decorative jewellery illustrations
- *
- * Static SVG icons only.
- * These are not CAD models or native geometry previews.
- * ======================================================= */
-
-function JewelleryIllustration({ category, color }) {
-  const sharedProps = {
-    fill: 'none',
-
-    stroke: color,
-
-    strokeWidth: 1.65,
-
-    strokeLinecap: 'round',
-
-    strokeLinejoin: 'round',
-  };
+  const stone = alpha(accent, 0.18);
 
   let illustration;
 
   switch (category) {
-    case 'ring':
+    case "earring":
       illustration = (
-        <g {...sharedProps}>
-          <ellipse cx="32" cy="39" rx="20" ry="17" />
+        <>
+          <path
+            d="M30 12 C14 12 14 35 30 35"
+            fill="none"
+            stroke={metal}
+            strokeWidth="3"
+          />
 
-          <ellipse cx="32" cy="39" rx="15" ry="12" />
+          <path
+            d="M70 12 C86 12 86 35 70 35"
+            fill="none"
+            stroke={metal}
+            strokeWidth="3"
+          />
 
-          <path d="M20 20 26 10 38 10 44 20 32 31Z" />
+          <path
+            d="M30 35 L16 62 L30 84 L44 62 Z"
+            fill={stone}
+            stroke={accent}
+            strokeWidth="2"
+          />
 
-          <path d="M20 20H44M26 10 32 31 38 10" />
-        </g>
+          <path
+            d="M70 35 L56 62 L70 84 L84 62 Z"
+            fill={stone}
+            stroke={accent}
+            strokeWidth="2"
+          />
+
+          <path d="M16 62 H44 M56 62 H84" stroke={accent} strokeWidth="1.5" />
+        </>
       );
 
       break;
 
-    case 'earring':
+    case "pendant":
       illustration = (
-        <g {...sharedProps}>
-          <path d="M21 8C10 8 10 24 21 24C30 24 30 12 23 12" />
+        <>
+          <path
+            d="M18 5 Q50 42 82 5"
+            fill="none"
+            stroke={metal}
+            strokeWidth="2.5"
+          />
 
-          <path d="M43 8C32 8 32 24 43 24C52 24 52 12 45 12" />
+          <ellipse
+            cx="50"
+            cy="32"
+            rx="6"
+            ry="10"
+            fill="none"
+            stroke={metal}
+            strokeWidth="2.5"
+          />
 
-          <path d="M21 24 11 41 21 55 31 41Z" />
+          <path
+            d="M50 42 C38 56 29 66 34 78 C40 94 60 94 66 78 C71 66 62 56 50 42 Z"
+            fill={stone}
+            stroke={accent}
+            strokeWidth="2.5"
+          />
 
-          <path d="M43 24 33 41 43 55 53 41Z" />
-
-          <path d="M11 41H31M33 41H53" />
-        </g>
+          <path
+            d="M50 43 L43 70 L50 89 L57 70 Z M34 78 L43 70 H57 L66 78"
+            fill="none"
+            stroke={accent}
+            strokeWidth="1.2"
+          />
+        </>
       );
 
       break;
 
-    case 'pendant':
+    case "necklace":
       illustration = (
-        <g {...sharedProps}>
-          <ellipse cx="32" cy="11" rx="5" ry="7" />
+        <>
+          <path
+            d="M14 12 Q12 80 50 85 Q88 80 86 12"
+            fill="none"
+            stroke={metal}
+            strokeWidth="3"
+          />
 
-          <path d="M32 18 15 34 32 56 49 34Z" />
+          <path
+            d="M23 12 Q20 68 50 74 Q80 68 77 12"
+            fill="none"
+            stroke={metal}
+            strokeWidth="2"
+          />
 
-          <path d="M15 34H49M32 18V56" />
+          {[
+            [20, 40],
+            [25, 57],
+            [35, 70],
+            [50, 77],
+            [65, 70],
+            [75, 57],
+            [80, 40],
+          ].map(([x, y]) => (
+            <circle
+              key={`${x}-${y}`}
+              cx={x}
+              cy={y}
+              r="4.5"
+              fill={stone}
+              stroke={accent}
+              strokeWidth="1.5"
+            />
+          ))}
 
-          <path d="M23 27 32 44 41 27" />
-        </g>
+          <path
+            d="M50 82 L43 91 L50 98 L57 91 Z"
+            fill={stone}
+            stroke={accent}
+            strokeWidth="1.5"
+          />
+        </>
       );
 
       break;
 
-    case 'necklace':
+    case "bracelet":
       illustration = (
-        <g {...sharedProps}>
-          <path d="M8 9C8 36 20 43 32 47C44 43 56 36 56 9" />
+        <>
+          <ellipse
+            cx="50"
+            cy="50"
+            rx="40"
+            ry="28"
+            fill="none"
+            stroke={metal}
+            strokeWidth="2"
+          />
 
-          <path d="M13 9C13 32 23 39 32 42C41 39 51 32 51 9" />
+          {Array.from(
+            {
+              length: 12,
+            },
+            (_, index) => {
+              const angle = (index * Math.PI * 2) / 12;
 
-          <path d="M32 43 25 51 32 60 39 51Z" />
-
-          <circle cx="18" cy="31" r="2.5" />
-
-          <circle cx="46" cy="31" r="2.5" />
-        </g>
+              return (
+                <circle
+                  key={index}
+                  cx={50 + Math.cos(angle) * 40}
+                  cy={50 + Math.sin(angle) * 28}
+                  r="5"
+                  fill={stone}
+                  stroke={accent}
+                  strokeWidth="1.5"
+                />
+              );
+            },
+          )}
+        </>
       );
 
       break;
 
-    case 'bracelet':
+    case "bangle":
       illustration = (
-        <g {...sharedProps}>
-          <ellipse cx="32" cy="32" rx="24" ry="19" />
+        <>
+          <ellipse
+            cx="50"
+            cy="45"
+            rx="41"
+            ry="26"
+            fill="none"
+            stroke={metal}
+            strokeWidth="3"
+          />
 
-          {Array.from({ length: 10 }, (_, index) => {
-            const angle = (index / 10) * Math.PI * 2;
+          <ellipse
+            cx="50"
+            cy="45"
+            rx="33"
+            ry="18"
+            fill="none"
+            stroke={metal}
+            strokeWidth="2"
+          />
 
-            return (
-              <circle
-                key={index}
-                cx={32 + Math.cos(angle) * 24}
-                cy={32 + Math.sin(angle) * 19}
-                r="4.2"
-              />
-            );
-          })}
-        </g>
+          <path
+            d="M9 45 V58 C9 93 91 93 91 58 V45"
+            fill="none"
+            stroke={metal}
+            strokeWidth="2.5"
+          />
+
+          <path
+            d="M17 62 Q50 87 83 62"
+            fill="none"
+            stroke={accent}
+            strokeWidth="2"
+            strokeDasharray="4 4"
+          />
+        </>
       );
 
       break;
 
-    case 'bangle':
+    case "ring":
     default:
       illustration = (
-        <g {...sharedProps}>
-          <ellipse cx="32" cy="26" rx="24" ry="15" />
+        <>
+          <ellipse
+            cx="50"
+            cy="63"
+            rx="31"
+            ry="30"
+            fill="none"
+            stroke={metal}
+            strokeWidth="5"
+          />
 
-          <ellipse cx="32" cy="26" rx="19" ry="10" />
+          <ellipse
+            cx="50"
+            cy="63"
+            rx="24"
+            ry="23"
+            fill="none"
+            stroke={metal}
+            strokeWidth="1.5"
+          />
 
-          <path d="M8 26V37C8 45 19 52 32 52C45 52 56 45 56 37V26" />
+          <path
+            d="M32 21 L40 9 H60 L68 21 L50 42 Z"
+            fill={stone}
+            stroke={accent}
+            strokeWidth="2"
+          />
 
-          <path d="M12 35C21 46 43 46 52 35" />
+          <path
+            d="M32 21 H68 M40 9 L43 21 L50 42 L57 21 L60 9"
+            fill="none"
+            stroke={accent}
+            strokeWidth="1.5"
+          />
 
-          <path d="M20 42V48M32 45V52M44 42V48" />
-        </g>
+          <path
+            d="M35 30 L31 41 M65 30 L69 41"
+            stroke={metal}
+            strokeWidth="3"
+          />
+        </>
       );
-
-      break;
   }
 
   return (
     <Box
       component="svg"
-      viewBox="0 0 64 64"
+      viewBox="0 0 100 100"
       aria-hidden="true"
       focusable="false"
       sx={{
-        width: 72,
+        display: "block",
 
-        height: 72,
+        width: size,
 
-        display: 'block',
+        height: size,
+
+        maxWidth: "100%",
       }}
     >
       {illustration}
     </Box>
   );
+});
+
+/* =========================================================
+ * 11. Dashboard controller
+ *
+ * UI state is intentionally local.
+ *
+ * No new Redux slices, API requests, localStorage keys
+ * or database operations are introduced.
+ * ======================================================= */
+
+export function useDashboardController({
+  registeredPaths = DASHBOARD_REGISTERED_PATHS,
+} = {}) {
+  const navigate = useNavigate();
+
+  const dataMode = getDashboardDataMode();
+
+  const [search, setSearch] = useState(DASHBOARD_DEFAULTS.search);
+
+  const [category, setCategory] = useState(DASHBOARD_DEFAULTS.category);
+
+  const [status, setStatus] = useState(DASHBOARD_DEFAULTS.status);
+
+  const [sort, setSort] = useState(DASHBOARD_DEFAULTS.sort);
+
+  const [viewMode, setViewMode] = useState(DASHBOARD_DEFAULTS.viewMode);
+
+  const [visibleCount, setVisibleCount] = useState(DASHBOARD_DEFAULTS.pageSize);
+
+  const [selectedProject, setSelectedProject] = useState(null);
+
+  const [dataRevision, setDataRevision] = useState(0);
+
+  const projects = useMemo(() => {
+    // Revision refreshes only the local demo fixture.
+    void dataRevision;
+
+    return getDashboardProjects(dataMode);
+  }, [dataMode, dataRevision]);
+
+  const activities = useMemo(
+    () => getDashboardActivity(dataMode),
+
+    [dataMode],
+  );
+
+  const statistics = useMemo(
+    () => calculateDashboardStatistics(projects),
+
+    [projects],
+  );
+
+  const categoryCounts = useMemo(
+    () => calculateDashboardCategoryCounts(projects),
+
+    [projects],
+  );
+
+  const filteredProjects = useMemo(
+    () =>
+      sortDashboardProjects(
+        filterDashboardProjects(projects, {
+          search,
+          category,
+          status,
+        }),
+
+        sort,
+      ),
+
+    [projects, search, category, status, sort],
+  );
+
+  const visibleProjects = useMemo(
+    () => filteredProjects.slice(0, visibleCount),
+
+    [filteredProjects, visibleCount],
+  );
+
+  const hasFilters =
+    Boolean(search.trim()) || category !== "all" || status !== "all";
+
+  const resetVisibleCount = useCallback(() => {
+    setVisibleCount(DASHBOARD_DEFAULTS.pageSize);
+  }, []);
+
+  const handleSearchChange = useCallback(
+    (value) => {
+      setSearch(typeof value === "string" ? value : "");
+
+      resetVisibleCount();
+    },
+
+    [resetVisibleCount],
+  );
+
+  const handleCategoryChange = useCallback(
+    (value) => {
+      setCategory(value);
+
+      resetVisibleCount();
+    },
+
+    [resetVisibleCount],
+  );
+
+  const handleStatusChange = useCallback(
+    (value) => {
+      setStatus(value);
+
+      resetVisibleCount();
+    },
+
+    [resetVisibleCount],
+  );
+
+  const handleSortChange = useCallback(
+    (value) => {
+      setSort(value);
+
+      resetVisibleCount();
+    },
+
+    [resetVisibleCount],
+  );
+
+  const handleViewChange = useCallback(
+    (_event, value) => {
+      if (Object.values(DASHBOARD_VIEW_MODES).includes(value)) {
+        setViewMode(value);
+      }
+    },
+
+    [],
+  );
+
+  const clearFilters = useCallback(() => {
+    setSearch("");
+
+    setCategory("all");
+
+    setStatus("all");
+
+    resetVisibleCount();
+  }, [resetVisibleCount]);
+
+  const refresh = useCallback(() => {
+    setDataRevision((revision) => revision + 1);
+  }, []);
+
+  const showMore = useCallback(() => {
+    setVisibleCount((count) => count + DASHBOARD_DEFAULTS.pageSize);
+  }, []);
+
+  const openProject = useCallback((project) => {
+    setSelectedProject(project ?? null);
+  }, []);
+
+  const closeProject = useCallback(() => {
+    setSelectedProject(null);
+  }, []);
+
+  const getActionAvailability = useCallback(
+    (action) => resolveDashboardActionAvailability(action, registeredPaths),
+
+    [registeredPaths],
+  );
+
+  const executeNavigation = useCallback(
+    (action) => {
+      const availability = getActionAvailability(action);
+
+      if (!availability.enabled) {
+        return false;
+      }
+
+      navigate(action.path);
+
+      return true;
+    },
+
+    [getActionAvailability, navigate],
+  );
+
+  return {
+    dataMode,
+
+    projects,
+
+    activities,
+
+    statistics,
+
+    categoryCounts,
+
+    filteredProjects,
+
+    visibleProjects,
+
+    search,
+
+    category,
+
+    status,
+
+    sort,
+
+    viewMode,
+
+    visibleCount,
+
+    selectedProject,
+
+    hasFilters,
+
+    loading: false,
+
+    error: null,
+
+    handleSearchChange,
+
+    handleCategoryChange,
+
+    handleStatusChange,
+
+    handleSortChange,
+
+    handleViewChange,
+
+    clearFilters,
+
+    refresh,
+
+    showMore,
+
+    openProject,
+
+    closeProject,
+
+    getActionAvailability,
+
+    executeNavigation,
+  };
 }
 
 /* =========================================================
- * Welcome banner artwork
+ * 12. Accessible feature availability button
  * ======================================================= */
 
-function DashboardHeroArtwork() {
-  const theme = useTheme();
+export const DashboardFeatureButton = memo(function DashboardFeatureButton({
+  action,
 
-  const accent = theme.palette.primary.main;
+  availability,
+
+  onExecute,
+
+  variant = "contained",
+
+  fullWidth = false,
+
+  sx,
+}) {
+  const Icon = action.icon ?? ArrowForwardRoundedIcon;
 
   return (
-    <Box
-      component="svg"
-      viewBox="0 0 320 220"
-      aria-hidden="true"
-      focusable="false"
-      sx={{
-        display: {
-          xs: 'none',
-          md: 'block',
-        },
-
-        width: '100%',
-
-        maxWidth: 320,
-
-        height: 'auto',
-
-        flexShrink: 0,
-
-        color: accent,
-      }}
+    <Tooltip
+      title={
+        availability.enabled ? (action.description ?? "") : availability.reason
+      }
     >
-      <g stroke="currentColor" fill="none" opacity="0.12" strokeWidth="1">
-        {Array.from({ length: 9 }, (_, index) => (
-          <path key={`horizontal-${index}`} d={`M0 ${index * 28}H320`} />
-        ))}
+      <Button
+        variant={variant}
+        fullWidth={fullWidth}
+        aria-disabled={!availability.enabled}
+        startIcon={<Icon />}
+        endIcon={availability.enabled ? undefined : <LockOutlinedIcon />}
+        onClick={() => {
+          if (availability.enabled) {
+            onExecute(action);
+          }
+        }}
+        sx={[
+          {
+            minHeight: 44,
 
-        {Array.from({ length: 12 }, (_, index) => (
-          <path key={`vertical-${index}`} d={`M${index * 28} 0V220`} />
-        ))}
-      </g>
+            ...(!availability.enabled && {
+              color: "text.secondary",
 
-      <g fill="none" stroke="currentColor" strokeWidth="1" opacity="0.35">
-        <circle cx="160" cy="110" r="92" strokeDasharray="4 7" />
+              borderColor: "divider",
 
-        <circle cx="160" cy="110" r="76" />
+              backgroundColor: "action.disabledBackground",
 
-        <path d="M160 8V212M55 110H265" />
+              cursor: "not-allowed",
 
-        <path d="M72 22 248 198M72 198 248 22" />
-      </g>
+              boxShadow: "none",
 
-      <g fill={alpha(accent, 0.07)} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-        <path d="M84 76 119 38 201 38 236 76 160 170Z" />
+              "&:hover": {
+                backgroundColor: "action.disabledBackground",
 
-        <path d="M84 76H236" />
+                boxShadow: "none",
+              },
+            }),
+          },
 
-        <path d="M119 38 160 170 201 38" />
-
-        <path d="M119 38 137 76 160 38 183 76 201 38" />
-
-        <path d="M84 76 137 76 160 170 183 76 236 76" />
-      </g>
-
-      <g stroke="currentColor" fill="none" strokeWidth="1" opacity="0.6">
-        <path d="M84 184V196M236 184V196M84 190H236" />
-
-        <path d="M84 190 91 186M84 190 91 194" />
-
-        <path d="M236 190 229 186M236 190 229 194" />
-
-        <path d="M252 38H264M252 170H264M258 38V170" />
-      </g>
-
-      <g fill="currentColor" fontSize="9" fontFamily="monospace" opacity="0.8">
-        <text x="160" y="205" textAnchor="middle">
-          DESIGN CONCEPT
-        </text>
-
-        <text x="16" y="16">
-          JEWELCAD / STUDIO
-        </text>
-
-        <text x="280" y="16">
-          Z+
-        </text>
-      </g>
-    </Box>
+          ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+        ]}
+      >
+        {action.label}
+      </Button>
+    </Tooltip>
   );
-}
+});
 
 /* =========================================================
- * Welcome section
+ * 13. Welcome section
  * ======================================================= */
 
-export function DashboardWelcome({
-  displayName,
+export const DashboardWelcome = memo(function DashboardWelcome({
+  controller,
 
-  createAction,
-
-  workspaceAction,
-
-  onAction,
+  styles,
 }) {
-  const theme = useTheme();
+  const createAction = DASHBOARD_QUICK_ACTIONS[0];
 
-  const darkMode = theme.palette.mode === 'dark';
-
-  const primary = theme.palette.primary.main;
+  const workspaceAction = DASHBOARD_QUICK_ACTIONS[1];
 
   return (
     <Paper
+      elevation={0}
       component="section"
       aria-labelledby="dashboard-welcome-title"
-      variant="outlined"
-      sx={{
-        position: 'relative',
-
-        overflow: 'hidden',
-
-        borderRadius: 3,
-
-        p: {
-          xs: 2.5,
-          sm: 3.5,
-          lg: 4,
-        },
-
-        backgroundColor: 'background.paper',
-
-        backgroundImage: `linear-gradient(
-          120deg,
-          ${alpha(primary, darkMode ? 0.13 : 0.07)},
-          ${theme.palette.background.paper} 65%
-        )`,
-
-        '@media (forced-colors: active)': {
-          backgroundImage: 'none',
-
-          borderColor: 'CanvasText',
-        },
-      }}
+      sx={styles.welcome}
     >
       <Stack
         direction={{
-          xs: 'column',
-          md: 'row',
+          xs: "column",
+          md: "row",
         }}
-        alignItems="center"
+        alignItems={{
+          xs: "flex-start",
+          md: "center",
+        }}
         justifyContent="space-between"
         spacing={3}
       >
         <Stack
-          spacing={2}
+          spacing={1.5}
           sx={{
-            flex: 1,
-
             minWidth: 0,
 
-            maxWidth: 720,
-
-            width: '100%',
+            maxWidth: 680,
           }}
         >
-          <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1}>
-            <DashboardIconTile icon="brand" size={38} />
-
-            <Typography variant="subtitle2" fontWeight={700}>
-              {APPLICATION_NAME}
-            </Typography>
-
-            <Chip label="Foundation" size="small" color="primary" variant="outlined" />
-          </Stack>
+          <Chip
+            icon={<DiamondOutlinedIcon />}
+            label="Jewellery CAD Studio"
+            color="primary"
+            variant="outlined"
+            size="small"
+            sx={{
+              alignSelf: "flex-start",
+            }}
+          />
 
           <Typography
             id="dashboard-welcome-title"
             component="h2"
-            variant="h3"
+            variant="h4"
             fontWeight={700}
-            sx={{
-              fontSize: {
-                xs: '1.75rem',
-                sm: '2.25rem',
-                lg: '2.6rem',
-              },
-
-              lineHeight: 1.2,
-
-              letterSpacing: '-0.04em',
-
-              overflowWrap: 'anywhere',
-            }}
           >
-            {displayName ? `Welcome, ${displayName}` : 'Welcome to JewelCAD Studio'}
+            Bring your jewellery ideas to life.
           </Typography>
 
-          <Typography
-            variant="body1"
-            color="text.secondary"
-            sx={{
-              maxWidth: 590,
-
-              lineHeight: 1.8,
-            }}
-          >
-            Your centralized workspace for jewellery design, parametric modelling, gemstone settings
-            and manufacturing preparation.
-          </Typography>
-
-          <Typography variant="body2" color="text.secondary">
-            The application foundation is under development. Project management and native CAD tools
-            will be enabled in subsequent phases.
+          <Typography variant="body1" color="text.secondary">
+            Explore jewellery design concepts, organize projects and prepare
+            your workspace for precision CAD modelling.
           </Typography>
 
           <Stack
             direction={{
-              xs: 'column',
-              sm: 'row',
+              xs: "column",
+              sm: "row",
             }}
             spacing={1.5}
             sx={{
-              pt: 0.5,
+              pt: 1,
             }}
           >
-            <DashboardActionButton
+            <DashboardFeatureButton
               action={createAction}
-              variant="contained"
-              onAction={onAction}
-              startIcon={<AddRoundedIcon />}
+              availability={controller.getActionAvailability(createAction)}
+              onExecute={controller.executeNavigation}
             />
 
-            <DashboardActionButton
+            <DashboardFeatureButton
               action={workspaceAction}
+              availability={controller.getActionAvailability(workspaceAction)}
+              onExecute={controller.executeNavigation}
               variant="outlined"
-              onAction={onAction}
-              startIcon={<ArchitectureOutlinedIcon />}
             />
           </Stack>
         </Stack>
 
-        <DashboardHeroArtwork />
+        <Box
+          aria-hidden="true"
+          sx={{
+            display: {
+              xs: "none",
+              md: "grid",
+            },
+
+            placeItems: "center",
+
+            flexShrink: 0,
+
+            width: 220,
+
+            height: 200,
+          }}
+        >
+          <JewelleryIllustration category="ring" size={180} />
+        </Box>
       </Stack>
     </Paper>
   );
-}
+});
 
 /* =========================================================
- * Action button
+ * 14. Data source information
  * ======================================================= */
 
-function DashboardActionButton({
-  action,
-
-  onAction,
-
-  variant = 'outlined',
-
-  startIcon,
-
-  fullWidth = false,
-
-  size = 'medium',
+export const DashboardDataNotice = memo(function DashboardDataNotice({
+  dataMode,
 }) {
-  if (!action) {
-    return null;
+  if (dataMode === DASHBOARD_DATA_MODES.MOCK) {
+    return (
+      <Alert severity="info" variant="outlined" icon={<InfoOutlinedIcon />}>
+        <Typography variant="subtitle2" fontWeight={600}>
+          Demonstration mode
+        </Typography>
+
+        <Typography variant="body2">
+          Project records, statistics, statuses and activity are sample data.
+          Jewellery illustrations are schematic previews, not actual CAD models.
+          No project data is saved.
+        </Typography>
+      </Alert>
+    );
   }
 
   return (
-    <Stack
-      spacing={0.5}
-      sx={{
-        minWidth: 0,
-
-        width: fullWidth ? '100%' : 'auto',
-      }}
-    >
-      <Tooltip title={action.enabled ? '' : (action.disabledReason ?? 'Not available yet.')}>
-        <Box
-          component="span"
-          sx={{
-            display: 'block',
-          }}
-        >
-          <Button
-            fullWidth
-            size={size}
-            variant={variant}
-            disabled={!action.enabled}
-            startIcon={startIcon}
-            onClick={() => {
-              onAction?.(action);
-            }}
-            sx={{
-              minHeight: 42,
-
-              textTransform: 'none',
-
-              whiteSpace: 'normal',
-            }}
-          >
-            {action.title}
-          </Button>
-        </Box>
-      </Tooltip>
-
-      {!action.enabled && (
-        <Typography variant="caption" color="text.secondary" textAlign="center">
-          {action.disabledReason}
-        </Typography>
-      )}
-    </Stack>
+    <Alert severity="warning" variant="outlined">
+      Live project data is not connected. Demonstration data is disabled.
+    </Alert>
   );
-}
+});
 
 /* =========================================================
- * Project statistics card
+ * 15. Statistics section
  * ======================================================= */
 
-export function ProjectStatisticCard({
-  definition,
+export const DashboardStatistics = memo(function DashboardStatistics({
+  statistics,
 
-  value = null,
+  dataMode,
+
+  styles,
 }) {
-  const theme = useTheme();
+  const hasData = dataMode === DASHBOARD_DATA_MODES.MOCK;
 
-  const available = normalizeProjectCount(value) !== null;
+  const items = [
+    {
+      id: "total",
 
-  return (
-    <Card variant="outlined" sx={getDashboardCardStyles(theme)}>
-      <CardContent
-        sx={{
-          p: 2.25,
+      title: "Total projects",
 
-          '&:last-child': {
-            pb: 2.25,
-          },
-        }}
-      >
-        <Stack spacing={2}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-            <DashboardIconTile icon={definition.icon} color={definition.color} />
+      value: statistics.total,
 
-            {!available && <Chip label="Pending" size="small" variant="outlined" />}
-          </Stack>
+      icon: <FolderOutlinedIcon />,
 
-          <Box>
-            <Typography variant="body2" color="text.secondary" fontWeight={500}>
-              {definition.title}
-            </Typography>
+      description: "All demonstration projects",
+    },
+    {
+      id: "active",
 
-            <Typography
-              component="div"
-              variant="h3"
-              aria-label={
-                available ? `${value} ${definition.title}` : `${definition.title}: data unavailable`
-              }
-              fontWeight={700}
-              sx={{
-                mt: 0.75,
+      title: "Active designs",
 
-                fontSize: '2rem',
+      value: statistics.active,
 
-                lineHeight: 1.2,
+      icon: <ViewInArOutlinedIcon />,
 
-                letterSpacing: '-0.04em',
+      description: "Draft, in progress and review",
+    },
+    {
+      id: "review",
 
-                fontVariantNumeric: 'tabular-nums',
-              }}
-            >
-              {formatProjectStatistic(value)}
-            </Typography>
-          </Box>
+      title: "Awaiting review",
 
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{
-              lineHeight: 1.6,
-            }}
-          >
-            {available ? definition.description : 'Project repository not connected.'}
-          </Typography>
-        </Stack>
-      </CardContent>
-    </Card>
-  );
-}
+      value: statistics.inReview,
 
-/* =========================================================
- * Project overview section
- * ======================================================= */
+      icon: <ScheduleRoundedIcon />,
 
-export function ProjectStatisticsSection() {
-  const statistics = UNAVAILABLE_PROJECT_STATISTICS;
+      description: "Sample review status",
+    },
+    {
+      id: "approved",
+
+      title: "Approved designs",
+
+      value: statistics.approved,
+
+      icon: <CheckCircleOutlineRoundedIcon />,
+
+      description: "Sample approval status",
+    },
+  ];
 
   return (
-    <Box component="section" aria-labelledby="dashboard-project-overview">
-      <DashboardSectionHeading
-        id="dashboard-project-overview"
-        title="Project Overview"
-        description="Monitor your jewellery design projects and revision lifecycle."
+    <Box component="section" aria-label="Project overview" sx={styles.section}>
+      <SectionHeader
+        title="Project overview"
+        subtitle="Project statistics and design status"
       />
 
-      <Box
-        sx={{
-          display: 'grid',
-
-          gridTemplateColumns: DASHBOARD_LAYOUT.statisticsColumns,
-
-          gap: DASHBOARD_LAYOUT.cardSpacing,
-        }}
-      >
-        {PROJECT_STATISTIC_DEFINITIONS.map((definition) => (
-          <ProjectStatisticCard
-            key={definition.id}
-            definition={definition}
-            value={statistics[definition.id]}
+      <Box sx={styles.statisticsGrid}>
+        {items.map((item) => (
+          <StatCard
+            key={item.id}
+            title={item.title}
+            value={hasData ? item.value : "—"}
+            format={hasData ? "integer" : "text"}
+            icon={item.icon}
+            description={hasData ? item.description : "Data unavailable"}
+            variant="outlined"
+            animate={false}
           />
         ))}
+      </Box>
+    </Box>
+  );
+});
+
+/* =========================================================
+ * 16. Quick action card
+ * ======================================================= */
+
+export const DashboardQuickActionCard = memo(function DashboardQuickActionCard({
+  action,
+
+  availability,
+
+  onExecute,
+
+  styles,
+}) {
+  const Icon = action.icon;
+
+  return (
+    <Card elevation={0} sx={styles.card}>
+      <Tooltip
+        title={availability.enabled ? action.description : availability.reason}
+      >
+        <CardActionArea
+          aria-disabled={!availability.enabled}
+          onClick={() => {
+            if (availability.enabled) {
+              onExecute(action);
+            }
+          }}
+          sx={{
+            height: "100%",
+
+            p: 2,
+
+            cursor: availability.enabled ? "pointer" : "not-allowed",
+
+            ...styles.focusVisible,
+          }}
+        >
+          <Stack direction="row" alignItems="flex-start" spacing={1.5}>
+            <Box sx={styles.iconSurface}>
+              <Icon />
+            </Box>
+
+            <Box
+              sx={{
+                flex: 1,
+
+                minWidth: 0,
+              }}
+            >
+              <Typography variant="subtitle2" fontWeight={700}>
+                {action.label}
+              </Typography>
+
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{
+                  mt: 0.5,
+                }}
+              >
+                {action.description}
+              </Typography>
+
+              {!availability.enabled && (
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  spacing={0.5}
+                  sx={{
+                    mt: 1.25,
+
+                    color: "text.secondary",
+                  }}
+                >
+                  <LockOutlinedIcon
+                    sx={{
+                      fontSize: 14,
+                    }}
+                  />
+
+                  <Typography variant="caption">
+                    Coming in a later phase
+                  </Typography>
+                </Stack>
+              )}
+            </Box>
+
+            {availability.enabled && (
+              <ArrowForwardRoundedIcon fontSize="small" color="action" />
+            )}
+          </Stack>
+        </CardActionArea>
+      </Tooltip>
+    </Card>
+  );
+});
+
+/* =========================================================
+ * 17. Quick actions section
+ * ======================================================= */
+
+export const DashboardQuickActions = memo(function DashboardQuickActions({
+  controller,
+
+  styles,
+}) {
+  return (
+    <Box component="section" aria-label="Quick actions" sx={styles.section}>
+      <SectionHeader
+        title="Quick actions"
+        subtitle="Access jewellery design tools"
+      />
+
+      <Box sx={styles.quickActionsGrid}>
+        {DASHBOARD_QUICK_ACTIONS.map((action) => (
+          <DashboardQuickActionCard
+            key={action.id}
+            action={action}
+            availability={controller.getActionAvailability(action)}
+            onExecute={controller.executeNavigation}
+            styles={styles}
+          />
+        ))}
+      </Box>
+    </Box>
+  );
+});
+
+/* =========================================================
+ * 18. Dashboard filter controls
+ *
+ * FilterBar's exact local contract is unavailable.
+ * Use stable Material UI controls with the previously
+ * delivered SearchField public interface.
+ *
+ * Replace this adapter with FilterBar after verifying
+ * its actual configuration and callback contracts.
+ * ======================================================= */
+
+export const DashboardProjectFilters = memo(function DashboardProjectFilters({
+  controller,
+
+  styles,
+}) {
+  return (
+    <Stack spacing={1.5}>
+      <Box sx={styles.toolbar}>
+        <Box
+          sx={{
+            flex: 1,
+
+            minWidth: {
+              xs: 0,
+              lg: 220,
+            },
+          }}
+        >
+          <SearchField
+            value={controller.search}
+            onChange={controller.handleSearchChange}
+            placeholder="Search jewellery projects..."
+            ariaLabel="Search jewellery projects"
+            debounceMs={300}
+          />
+        </Box>
+
+        <FormControl
+          size="small"
+          sx={{
+            minWidth: 145,
+          }}
+        >
+          <InputLabel id="dashboard-category-label">Category</InputLabel>
+
+          <Select
+            labelId="dashboard-category-label"
+            label="Category"
+            value={controller.category}
+            onChange={(event) =>
+              controller.handleCategoryChange(event.target.value)
+            }
+            sx={{
+              minHeight: 44,
+            }}
+          >
+            <MenuItem value="all">All categories</MenuItem>
+
+            {DASHBOARD_CATEGORIES.map((category) => (
+              <MenuItem key={category.id} value={category.id}>
+                {category.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+        <FormControl
+          size="small"
+          sx={{
+            minWidth: 145,
+          }}
+        >
+          <InputLabel id="dashboard-status-label">Status</InputLabel>
+
+          <Select
+            labelId="dashboard-status-label"
+            label="Status"
+            value={controller.status}
+            onChange={(event) =>
+              controller.handleStatusChange(event.target.value)
+            }
+            sx={{
+              minHeight: 44,
+            }}
+          >
+            {DASHBOARD_STATUS_OPTIONS.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+        <FormControl
+          size="small"
+          sx={{
+            minWidth: 165,
+          }}
+        >
+          <InputLabel id="dashboard-sort-label">Sort by</InputLabel>
+
+          <Select
+            labelId="dashboard-sort-label"
+            label="Sort by"
+            value={controller.sort}
+            onChange={(event) =>
+              controller.handleSortChange(event.target.value)
+            }
+            sx={{
+              minHeight: 44,
+            }}
+          >
+            {DASHBOARD_SORT_OPTIONS.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+        <ToggleButtonGroup
+          exclusive
+          size="small"
+          value={controller.viewMode}
+          onChange={controller.handleViewChange}
+          aria-label="Project display mode"
+        >
+          <ToggleButton
+            value="grid"
+            aria-label="Grid view"
+            sx={styles.touchTarget}
+          >
+            <GridViewRoundedIcon fontSize="small" />
+          </ToggleButton>
+
+          <ToggleButton
+            value="list"
+            aria-label="List view"
+            sx={styles.touchTarget}
+          >
+            <ViewListRoundedIcon fontSize="small" />
+          </ToggleButton>
+        </ToggleButtonGroup>
       </Box>
 
       <Stack
         direction="row"
-        alignItems="flex-start"
-        spacing={0.75}
-        sx={{
-          mt: 1.5,
-
-          color: 'text.secondary',
-        }}
+        alignItems="center"
+        justifyContent="space-between"
+        flexWrap="wrap"
+        gap={1}
       >
-        <InfoOutlinedIcon
-          aria-hidden="true"
-          sx={{
-            fontSize: 16,
-
-            mt: 0.2,
-          }}
-        />
-
-        <Typography variant="caption">
-          Project counts will become available after Phase 3 repository integration. Missing values
-          are not represented as zero.
+        <Typography variant="body2" color="text.secondary" role="status">
+          {controller.filteredProjects.length}
+          {" of "}
+          {controller.projects.length}
+          {" projects"}
         </Typography>
-      </Stack>
-    </Box>
-  );
-}
 
-/* =========================================================
- * Quick action card
- * ======================================================= */
-
-export function QuickActionCard({
-  action,
-
-  onAction,
-}) {
-  const theme = useTheme();
-
-  const accent = getThemeColor(theme, action.color);
-
-  return (
-    <Card
-      variant="outlined"
-      sx={{
-        ...getDashboardCardStyles(theme),
-
-        ...(action.enabled && {
-          '&:hover': {
-            borderColor: alpha(accent, 0.6),
-          },
-        }),
-      }}
-    >
-      <CardContent
-        sx={{
-          height: '100%',
-
-          display: 'flex',
-
-          flexDirection: 'column',
-
-          gap: 1.75,
-
-          p: 2.25,
-
-          '&:last-child': {
-            pb: 2.25,
-          },
-        }}
-      >
-        <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <DashboardIconTile icon={action.icon} color={action.color} />
-
-          <Chip
+        {controller.hasFilters && (
+          <Button
             size="small"
-            variant="outlined"
-            label={action.enabled ? 'Available' : `Phase ${action.plannedPhase}`}
-            color={action.enabled ? 'success' : 'default'}
-          />
-        </Stack>
-
-        <Box
-          sx={{
-            flex: 1,
-          }}
-        >
-          <Typography component="h3" variant="subtitle1" fontWeight={700}>
-            {action.title}
-          </Typography>
-
-          <Typography
-            variant="body2"
-            color="text.secondary"
+            onClick={controller.clearFilters}
             sx={{
-              mt: 0.75,
-
-              lineHeight: 1.65,
+              minHeight: 44,
             }}
           >
-            {action.description}
-          </Typography>
-        </Box>
+            Clear filters
+          </Button>
+        )}
+      </Stack>
 
-        <Button
-          fullWidth
-          variant="outlined"
-          size="small"
-          disabled={!action.enabled}
-          endIcon={<ArrowForwardRoundedIcon />}
-          onClick={() => {
-            onAction(action);
+      {controller.hasFilters && (
+        <Stack direction="row" flexWrap="wrap" gap={1}>
+          {controller.search && (
+            <Chip
+              label={`Search: ${controller.search}`}
+              onDelete={() => controller.handleSearchChange("")}
+              size="small"
+              sx={{
+                maxWidth: "100%",
+              }}
+            />
+          )}
+
+          {controller.category !== "all" && (
+            <Chip
+              label={getDashboardCategoryLabel(controller.category)}
+              onDelete={() => controller.handleCategoryChange("all")}
+              size="small"
+            />
+          )}
+
+          {controller.status !== "all" && (
+            <Chip
+              label={getDashboardStatusLabel(controller.status)}
+              onDelete={() => controller.handleStatusChange("all")}
+              size="small"
+            />
+          )}
+        </Stack>
+      )}
+    </Stack>
+  );
+});
+
+/* =========================================================
+ * 19. Project action configuration
+ *
+ * Only the read-only demonstration details action is
+ * enabled.
+ *
+ * Edit, duplicate, archive, restore, delete and export
+ * require the future project management implementation.
+ *
+ * No destructive action is executed in Phase 2.
+ * ConfirmDialog is therefore not mounted unnecessarily.
+ * ======================================================= */
+
+export function createDashboardProjectActions(project) {
+  const archived = project.status === "archived";
+
+  return [
+    {
+      id: "view",
+
+      label: "View details",
+
+      icon: VisibilityOutlinedIcon,
+
+      disabled: false,
+    },
+    {
+      id: "edit",
+
+      label: "Edit project",
+
+      icon: EditOutlinedIcon,
+
+      disabled: true,
+    },
+    {
+      id: "duplicate",
+
+      label: "Duplicate project",
+
+      icon: ContentCopyRoundedIcon,
+
+      disabled: true,
+    },
+    {
+      id: archived ? "restore" : "archive",
+
+      label: archived ? "Restore project" : "Archive project",
+
+      icon: archived ? RestoreRoundedIcon : ArchiveOutlinedIcon,
+
+      disabled: true,
+    },
+    {
+      id: "export",
+
+      label: "Export design",
+
+      icon: FileDownloadOutlinedIcon,
+
+      disabled: true,
+    },
+    {
+      id: "delete",
+
+      label: "Delete project",
+
+      icon: DeleteOutlineRoundedIcon,
+
+      disabled: true,
+
+      destructive: true,
+    },
+  ];
+}
+
+/* =========================================================
+ * 20. Project action menu adapter
+ *
+ * ActionMenu's exact local props and named exports could
+ * not be retrieved.
+ *
+ * This temporary Material UI adapter avoids inventing
+ * an incompatible ActionMenu integration.
+ *
+ * Replace with the centralized ActionMenu component
+ * after verifying its actual public interface.
+ * ======================================================= */
+
+export const DashboardProjectActionMenu = memo(
+  function DashboardProjectActionMenu({
+    project,
+
+    onView,
+  }) {
+    const theme = useTheme();
+
+    const [anchorEl, setAnchorEl] = useState(null);
+
+    const open = Boolean(anchorEl);
+
+    const menuId = `dashboard-project-menu-${project.id}`;
+
+    const actions = useMemo(
+      () => createDashboardProjectActions(project),
+
+      [project],
+    );
+
+    const handleClose = useCallback(() => {
+      setAnchorEl(null);
+    }, []);
+
+    const handleAction = useCallback(
+      (action) => {
+        if (action.disabled) {
+          return;
+        }
+
+        handleClose();
+
+        if (action.id === "view") {
+          onView(project);
+        }
+      },
+
+      [handleClose, onView, project],
+    );
+
+    const alignment = theme.direction === "rtl" ? "left" : "right";
+
+    return (
+      <>
+        <Tooltip title="Project actions">
+          <IconButton
+            aria-label={`Actions for ${project.name}`}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-controls={open ? menuId : undefined}
+            onClick={(event) => {
+              setAnchorEl(event.currentTarget);
+            }}
+            sx={{
+              minWidth: 44,
+
+              minHeight: 44,
+            }}
+          >
+            <MoreVertRoundedIcon />
+          </IconButton>
+        </Tooltip>
+
+        <Menu
+          id={menuId}
+          anchorEl={anchorEl}
+          open={open}
+          onClose={handleClose}
+          anchorOrigin={{
+            vertical: "bottom",
+
+            horizontal: alignment,
           }}
-          sx={{
-            justifyContent: 'space-between',
+          transformOrigin={{
+            vertical: "top",
 
-            textTransform: 'none',
+            horizontal: alignment,
+          }}
+          slotProps={{
+            paper: {
+              sx: {
+                minWidth: 220,
+              },
+            },
+
+            list: {
+              "aria-label": `Actions for ${project.name}`,
+            },
           }}
         >
-          {action.enabled ? 'Open' : 'Coming later'}
-        </Button>
+          {actions.map((action) => {
+            const Icon = action.icon;
 
-        {!action.enabled && (
-          <Typography variant="caption" color="text.secondary">
-            {action.disabledReason}
-          </Typography>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
+            return (
+              <MenuItem
+                key={action.id}
+                aria-disabled={action.disabled}
+                onClick={() => handleAction(action)}
+                sx={{
+                  minHeight: 44,
+
+                  gap: 1.5,
+
+                  color: action.disabled
+                    ? "text.secondary"
+                    : action.destructive
+                      ? "error.main"
+                      : "text.primary",
+
+                  cursor: action.disabled ? "not-allowed" : "pointer",
+                }}
+              >
+                <Icon fontSize="small" />
+
+                <Box
+                  sx={{
+                    flex: 1,
+                  }}
+                >
+                  <Typography variant="body2">{action.label}</Typography>
+
+                  {action.disabled && (
+                    <Typography variant="caption" color="text.secondary">
+                      Available in a later phase
+                    </Typography>
+                  )}
+                </Box>
+
+                {action.disabled && <LockOutlinedIcon fontSize="small" />}
+              </MenuItem>
+            );
+          })}
+        </Menu>
+      </>
+    );
+  },
+);
 
 /* =========================================================
- * Quick actions section
+ * 21. Project card
  * ======================================================= */
 
-export function QuickActionsSection({
-  actions,
+export const DashboardProjectCard = memo(function DashboardProjectCard({
+  project,
 
-  onAction,
+  onView,
+
+  styles,
 }) {
   return (
-    <Box component="section" aria-labelledby="dashboard-quick-actions">
-      <DashboardSectionHeading
-        id="dashboard-quick-actions"
-        title="Quick Actions"
-        description="Access the core jewellery design workflows."
-      />
+    <Card component="article" elevation={0} sx={styles.card}>
+      <Box sx={styles.preview}>
+        <JewelleryIllustration category={project.category} size={112} />
 
-      <Box
-        sx={{
-          display: 'grid',
+        <Chip
+          label="Sample"
+          size="small"
+          variant="outlined"
+          sx={{
+            position: "absolute",
 
-          gridTemplateColumns: DASHBOARD_LAYOUT.actionColumns,
+            insetBlockStart: 10,
 
-          gap: DASHBOARD_LAYOUT.cardSpacing,
-        }}
-      >
-        {actions.map((action) => (
-          <QuickActionCard key={action.id} action={action} onAction={onAction} />
-        ))}
+            insetInlineStart: 10,
+
+            backgroundColor: "background.paper",
+          }}
+        />
       </Box>
-    </Box>
-  );
-}
 
-/* =========================================================
- * Jewellery category card
- * ======================================================= */
-
-export function JewelleryCategoryCard({ category }) {
-  const theme = useTheme();
-
-  const accent = getThemeColor(theme, category.color);
-
-  return (
-    <Card variant="outlined" sx={getDashboardCardStyles(theme)}>
       <CardContent
         sx={{
-          height: '100%',
-
-          display: 'flex',
-
-          flexDirection: 'column',
-
-          alignItems: 'center',
-
-          textAlign: 'center',
-
           p: 2,
 
-          '&:last-child': {
+          "&:last-child": {
             pb: 2,
           },
         }}
       >
-        <Box
-          sx={{
-            width: '100%',
+        <Stack spacing={1.5}>
+          <Stack
+            direction="row"
+            alignItems="flex-start"
+            justifyContent="space-between"
+            spacing={1}
+          >
+            <Box
+              sx={{
+                minWidth: 0,
 
-            minHeight: 108,
-
-            display: 'grid',
-
-            placeItems: 'center',
-
-            borderRadius: 2,
-
-            backgroundColor: alpha(accent, theme.palette.mode === 'dark' ? 0.08 : 0.04),
-
-            mb: 2,
-
-            '@media (forced-colors: active)': {
-              backgroundColor: 'Canvas',
-
-              border: '1px solid CanvasText',
-            },
-          }}
-        >
-          <JewelleryIllustration category={category.icon} color={accent} />
-        </Box>
-
-        <Typography component="h3" variant="subtitle1" fontWeight={700}>
-          {category.title}
-        </Typography>
-
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{
-            mt: 0.75,
-
-            mb: 2,
-
-            lineHeight: 1.65,
-
-            flex: 1,
-          }}
-        >
-          {category.description}
-        </Typography>
-
-        <Chip
-          label={`Planned · Phase ${category.plannedPhase}`}
-          size="small"
-          variant="outlined"
-          sx={{
-            maxWidth: '100%',
-
-            '& .MuiChip-label': {
-              px: 1,
-            },
-          }}
-        />
-      </CardContent>
-    </Card>
-  );
-}
-
-/* =========================================================
- * Jewellery categories section
- * ======================================================= */
-
-export function JewelleryCategoriesSection() {
-  return (
-    <Box component="section" aria-labelledby="dashboard-jewellery-categories">
-      <DashboardSectionHeading
-        id="dashboard-jewellery-categories"
-        title="Jewellery Design Categories"
-        description="Explore the planned parametric jewellery modelling modules."
-      />
-
-      <Box
-        sx={{
-          display: 'grid',
-
-          gridTemplateColumns: DASHBOARD_LAYOUT.categoryColumns,
-
-          gap: DASHBOARD_LAYOUT.cardSpacing,
-        }}
-      >
-        {JEWELLERY_CATEGORIES.map((category) => (
-          <JewelleryCategoryCard key={category.id} category={category} />
-        ))}
-      </Box>
-    </Box>
-  );
-}
-
-/* =========================================================
- * Reusable empty state
- * ======================================================= */
-
-export function DashboardEmptyState({
-  icon = 'folder',
-
-  title,
-
-  description,
-
-  action,
-}) {
-  return (
-    <Stack
-      alignItems="center"
-      justifyContent="center"
-      spacing={1.5}
-      sx={{
-        py: {
-          xs: 4,
-          md: 5,
-        },
-
-        px: 2,
-
-        minHeight: 240,
-
-        textAlign: 'center',
-      }}
-    >
-      <DashboardIconTile icon={icon} size={64} />
-
-      <Typography component="h3" variant="subtitle1" fontWeight={700}>
-        {title}
-      </Typography>
-
-      <Typography
-        variant="body2"
-        color="text.secondary"
-        sx={{
-          maxWidth: 360,
-
-          lineHeight: 1.75,
-        }}
-      >
-        {description}
-      </Typography>
-
-      {action}
-    </Stack>
-  );
-}
-
-/* =========================================================
- * Recent projects placeholder
- *
- * An unavailable repository is not an empty project list.
- * ======================================================= */
-
-export function RecentProjectsSection({
-  projectsAction,
-
-  onAction,
-}) {
-  const theme = useTheme();
-
-  return (
-    <Card
-      component="section"
-      aria-labelledby="dashboard-recent-projects"
-      variant="outlined"
-      sx={getDashboardCardStyles(theme)}
-    >
-      <CardContent
-        sx={{
-          p: {
-            xs: 2,
-            sm: 2.5,
-          },
-
-          '&:last-child': {
-            pb: 2.5,
-          },
-        }}
-      >
-        <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
-          <Stack direction="row" spacing={1.25} alignItems="center">
-            <DashboardIconTile icon="history" size={40} />
-
-            <Box>
+                flex: 1,
+              }}
+            >
               <Typography
-                id="dashboard-recent-projects"
-                component="h2"
-                variant="h6"
+                component="h3"
+                variant="subtitle1"
                 fontWeight={700}
+                sx={{
+                  overflowWrap: "anywhere",
+                }}
               >
-                Recent Projects
+                {project.name}
               </Typography>
 
               <Typography variant="caption" color="text.secondary">
-                Recently accessed design projects
+                {getDashboardCategoryLabel(project.category)}
               </Typography>
             </Box>
+
+            <DashboardProjectActionMenu project={project} onView={onView} />
           </Stack>
 
-          <Chip label="Phase 3" size="small" variant="outlined" />
+          <StatusChip
+            status={project.status}
+            domain="project"
+            label={getDashboardStatusLabel(project.status)}
+            variant="soft"
+            animate={false}
+          />
+
+          <Divider />
+
+          <Stack spacing={0.75}>
+            <Stack direction="row" justifyContent="space-between" gap={1}>
+              <Typography variant="caption" color="text.secondary">
+                Material
+              </Typography>
+
+              <Typography variant="caption" fontWeight={600} textAlign="end">
+                {project.material}
+              </Typography>
+            </Stack>
+
+            <Stack direction="row" justifyContent="space-between" gap={1}>
+              <Typography variant="caption" color="text.secondary">
+                Gemstone
+              </Typography>
+
+              <Typography variant="caption" fontWeight={600} textAlign="end">
+                {project.gemstone}
+              </Typography>
+            </Stack>
+
+            <Stack direction="row" justifyContent="space-between" gap={1}>
+              <Typography variant="caption" color="text.secondary">
+                Revision
+              </Typography>
+
+              <Typography variant="caption" fontWeight={600}>
+                R{project.revision}
+              </Typography>
+            </Stack>
+          </Stack>
+
+          <Divider />
+
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            flexWrap="wrap"
+            gap={1}
+          >
+            <Typography variant="caption" color="text.secondary">
+              {formatDashboardDate(project.updatedAt)}
+            </Typography>
+
+            <Button
+              size="small"
+              onClick={() => onView(project)}
+              endIcon={<ArrowForwardRoundedIcon />}
+              sx={{
+                minHeight: 44,
+              }}
+            >
+              View details
+            </Button>
+          </Stack>
         </Stack>
-
-        <Divider
-          sx={{
-            my: 2,
-          }}
-        />
-
-        <DashboardEmptyState
-          icon="folder-open"
-          title="Project history is not available yet"
-          description="Your recently opened projects will appear here once the project repository and project management module are implemented."
-          action={
-            <DashboardActionButton
-              action={projectsAction}
-              onAction={onAction}
-              startIcon={<FolderOpenOutlinedIcon />}
-            />
-          }
-        />
       </CardContent>
     </Card>
   );
+});
+
+/* =========================================================
+ * 22. Project table configuration
+ * ======================================================= */
+
+export function createDashboardProjectColumns(onView) {
+  return [
+    {
+      id: "name",
+
+      field: "name",
+
+      headerName: "Project name",
+
+      minWidth: 220,
+
+      sortable: false,
+
+      renderCell: ({ row }) => (
+        <Stack direction="row" alignItems="center" spacing={1.5}>
+          <JewelleryIllustration category={row.category} size={40} />
+
+          <Box
+            sx={{
+              minWidth: 0,
+            }}
+          >
+            <Typography variant="body2" fontWeight={600}>
+              {row.name}
+            </Typography>
+
+            <Typography variant="caption" color="text.secondary">
+              Sample project
+            </Typography>
+          </Box>
+        </Stack>
+      ),
+    },
+    {
+      id: "category",
+
+      field: "category",
+
+      headerName: "Category",
+
+      minWidth: 120,
+
+      sortable: false,
+
+      valueFormatter: getDashboardCategoryLabel,
+    },
+    {
+      id: "material",
+
+      field: "material",
+
+      headerName: "Material",
+
+      minWidth: 150,
+
+      sortable: false,
+    },
+    {
+      id: "status",
+
+      field: "status",
+
+      headerName: "Status",
+
+      minWidth: 140,
+
+      sortable: false,
+
+      renderCell: ({ value }) => (
+        <StatusChip
+          status={value}
+          domain="project"
+          label={getDashboardStatusLabel(value)}
+          animate={false}
+        />
+      ),
+    },
+    {
+      id: "revision",
+
+      field: "revision",
+
+      headerName: "Revision",
+
+      minWidth: 90,
+
+      sortable: false,
+
+      valueFormatter: (value) => `R${value}`,
+    },
+    {
+      id: "updatedAt",
+
+      field: "updatedAt",
+
+      headerName: "Last updated",
+
+      minWidth: 140,
+
+      sortable: false,
+
+      valueFormatter: (value) => formatDashboardDate(value),
+    },
+    {
+      id: "actions",
+
+      field: "actions",
+
+      headerName: "Actions",
+
+      minWidth: 80,
+
+      sortable: false,
+
+      searchable: false,
+
+      exportable: false,
+
+      renderCell: ({ row }) => (
+        <DashboardProjectActionMenu project={row} onView={onView} />
+      ),
+    },
+  ];
 }
 
 /* =========================================================
- * Readiness row
+ * 23. Project list view
  * ======================================================= */
 
-function ReadinessRow({
-  icon,
+export const DashboardProjectList = memo(function DashboardProjectList({
+  projects,
 
-  title,
+  onView,
+}) {
+  const columns = useMemo(
+    () => createDashboardProjectColumns(onView),
 
-  description,
+    [onView],
+  );
 
-  status,
+  return (
+    <DataTable
+      rows={projects}
+      columns={columns}
+      getRowId={(row) => row.id}
+      mode="client"
+      variant="outlined"
+      selectionMode="none"
+      defaultPageSize={10}
+      pageSizeOptions={[5, 10, 25]}
+      showToolbar={false}
+      showSearch={false}
+      showFilters={false}
+      showRefresh={false}
+      showExport={false}
+      showColumnVisibility={false}
+      showPagination
+      mobileCardLayout
+      ariaLabel="Recent jewellery projects"
+    />
+  );
+});
+
+/* =========================================================
+ * 24. Recent projects section
+ * ======================================================= */
+
+export const DashboardRecentProjects = memo(function DashboardRecentProjects({
+  controller,
+
+  styles,
+}) {
+  const noResults = controller.filteredProjects.length === 0;
+
+  return (
+    <Box component="section" aria-label="Recent projects" sx={styles.section}>
+      <SectionHeader
+        title="Recent projects"
+        subtitle="Explore and organize jewellery design concepts"
+        count={controller.projects.length}
+      />
+
+      <DashboardProjectFilters controller={controller} styles={styles} />
+
+      {controller.error ? (
+        <ErrorState
+          error={controller.error}
+          type="application"
+          title="Unable to display projects"
+          onRetry={controller.refresh}
+        />
+      ) : controller.loading ? (
+        <LoadingSkeleton
+          type="project-grid"
+          loading
+          delay={0}
+          minimumDuration={0}
+          skeletonProps={{
+            count: 6,
+          }}
+        />
+      ) : noResults ? (
+        <EmptyState
+          type={controller.hasFilters ? "no-results" : "no-projects"}
+          title={
+            controller.hasFilters
+              ? "No matching projects"
+              : "No projects available"
+          }
+          description={
+            controller.hasFilters
+              ? "Try changing your search or filters."
+              : "Live project management will be available in a later development phase."
+          }
+          onClearFilters={
+            controller.hasFilters ? controller.clearFilters : undefined
+          }
+        />
+      ) : controller.viewMode === DASHBOARD_VIEW_MODES.LIST ? (
+        <DashboardProjectList
+          projects={controller.filteredProjects}
+          onView={controller.openProject}
+        />
+      ) : (
+        <>
+          <Box sx={styles.projectGrid}>
+            {controller.visibleProjects.map((project) => (
+              <DashboardProjectCard
+                key={project.id}
+                project={project}
+                onView={controller.openProject}
+                styles={styles}
+              />
+            ))}
+          </Box>
+
+          {controller.visibleCount < controller.filteredProjects.length && (
+            <Box
+              sx={{
+                display: "flex",
+
+                justifyContent: "center",
+              }}
+            >
+              <Button
+                variant="outlined"
+                onClick={controller.showMore}
+                sx={{
+                  minHeight: 44,
+                }}
+              >
+                Show more projects
+              </Button>
+            </Box>
+          )}
+        </>
+      )}
+    </Box>
+  );
+});
+
+/* =========================================================
+ * 25. Jewellery category card
+ *
+ * Selecting a category filters demonstration projects.
+ * It does not create CAD geometry or navigate to an
+ * unavailable module.
+ * ======================================================= */
+
+export const DashboardCategoryCard = memo(function DashboardCategoryCard({
+  category,
+
+  count,
+
+  selected,
+
+  onSelect,
+
+  styles,
 }) {
   return (
-    <Stack
-      direction={{
-        xs: 'column',
-        sm: 'row',
-      }}
-      alignItems={{
-        xs: 'flex-start',
-        sm: 'center',
-      }}
-      justifyContent="space-between"
-      spacing={1.25}
-      sx={{
-        py: 1.5,
-      }}
+    <Card
+      elevation={0}
+      sx={[
+        styles.card,
+
+        selected && {
+          borderColor: "primary.main",
+        },
+      ]}
     >
-      <Stack
-        direction="row"
-        alignItems="center"
-        spacing={1.25}
+      <CardActionArea
+        aria-pressed={selected}
+        aria-label={`Filter projects by ${category.label}`}
+        onClick={() => onSelect(selected ? "all" : category.id)}
         sx={{
-          minWidth: 0,
+          p: 2,
+
+          height: "100%",
+
+          ...styles.focusVisible,
         }}
       >
-        <DashboardIconTile icon={icon} size={38} />
+        <Stack alignItems="center" spacing={1}>
+          <JewelleryIllustration category={category.shape} size={64} />
 
-        <Box
-          sx={{
-            minWidth: 0,
-          }}
-        >
-          <Typography variant="body2" fontWeight={600}>
-            {title}
+          <Typography variant="subtitle2" fontWeight={700} textAlign="center">
+            {category.label}
           </Typography>
 
           <Typography
             variant="caption"
             color="text.secondary"
-            sx={{
-              display: 'block',
-
-              mt: 0.25,
-
-              lineHeight: 1.5,
-            }}
+            textAlign="center"
           >
-            {description}
+            {count} {count === 1 ? "sample project" : "sample projects"}
           </Typography>
-        </Box>
-      </Stack>
-
-      <DashboardStatusChip status={status} />
-    </Stack>
+        </Stack>
+      </CardActionArea>
+    </Card>
   );
-}
+});
 
 /* =========================================================
- * CAD readiness section
+ * 26. Jewellery categories section
  * ======================================================= */
 
-export function CadReadinessSection({
-  kernelState,
+export const DashboardCategories = memo(function DashboardCategories({
+  controller,
 
-  workerState,
-
-  webglState,
-
-  features,
-
-  diagnostics,
+  styles,
 }) {
-  const theme = useTheme();
-
-  const kernelEnabled = KERNEL_CONFIG.enabled === true && features.cadKernel === true;
-
-  const workerEnabled = WORKER_CONFIG.enabled === true && features.geometryWorker === true;
-
-  const kernelStatus = normalizeRuntimeReadiness(kernelState, kernelEnabled);
-
-  const workerStatus = normalizeRuntimeReadiness(workerState, workerEnabled);
-
-  const webglStatus = getBrowserCapabilityStatus(diagnostics.webgl2, diagnostics.checked);
-
-  const viewportStatus = normalizeRuntimeReadiness(webglState, features.viewport3D === true);
-
-  const rows = [
-    {
-      id: 'webgl2',
-
-      icon: 'monitor',
-
-      title: 'WebGL2 Support',
-
-      description: 'Browser graphics context availability.',
-
-      status: webglStatus,
-    },
-
-    {
-      id: 'viewport',
-
-      icon: 'geometry',
-
-      title: '3D Viewport Runtime',
-
-      description: 'Reported viewport initialization state.',
-
-      status: viewportStatus,
-    },
-
-    {
-      id: 'worker',
-
-      icon: 'memory',
-
-      title: 'Geometry Worker',
-
-      description: 'Reported worker lifecycle state.',
-
-      status: workerStatus,
-    },
-
-    {
-      id: 'kernel',
-
-      icon: 'architecture',
-
-      title: 'OpenCascade.js Kernel',
-
-      description: 'Reported native engine initialization state.',
-
-      status: kernelStatus,
-    },
-
-    {
-      id: 'exact-geometry',
-
-      icon: 'verified',
-
-      title: 'Exact B-rep Geometry',
-
-      description: 'Requires native geometry feasibility tests.',
-
-      status: getNativeCadVerificationStatus(),
-    },
-  ];
-
-  const initializing =
-    kernelStatus === DASHBOARD_STATUS.INITIALIZING ||
-    workerStatus === DASHBOARD_STATUS.INITIALIZING;
-
-  const failed =
-    kernelStatus === DASHBOARD_STATUS.FAILED || workerStatus === DASHBOARD_STATUS.FAILED;
-
   return (
-    <Card
+    <Box
       component="section"
-      aria-labelledby="dashboard-cad-readiness"
-      variant="outlined"
-      sx={getDashboardCardStyles(theme)}
+      aria-label="Jewellery categories"
+      sx={styles.section}
     >
-      <CardContent
-        sx={{
-          p: {
-            xs: 2,
-            sm: 2.5,
-          },
+      <SectionHeader
+        title="Jewellery categories"
+        subtitle="Filter projects by jewellery type"
+      />
 
-          '&:last-child': {
-            pb: 2.5,
-          },
-        }}
-      >
-        <Stack direction="row" alignItems="center" spacing={1.25}>
-          <DashboardIconTile icon="architecture" size={40} />
-
-          <Box>
-            <Typography id="dashboard-cad-readiness" component="h2" variant="h6" fontWeight={700}>
-              CAD Engine Readiness
-            </Typography>
-
-            <Typography variant="caption" color="text.secondary">
-              Runtime and feasibility status
-            </Typography>
-          </Box>
-        </Stack>
-
-        <Divider
-          sx={{
-            mt: 2,
-          }}
-        />
-
-        {initializing && (
-          <ModuleLoader
-            type="cad-kernel"
-            title="CAD runtime initializing"
-            message="Waiting for the reported runtime state."
-            minHeight={120}
-            showBranding={false}
-            delayMs={150}
-            minimumDurationMs={0}
+      <Box sx={styles.categoryGrid}>
+        {DASHBOARD_CATEGORIES.map((category) => (
+          <DashboardCategoryCard
+            key={category.id}
+            category={category}
+            count={controller.categoryCounts[category.id] ?? 0}
+            selected={controller.category === category.id}
+            onSelect={controller.handleCategoryChange}
+            styles={styles}
           />
-        )}
-
-        {failed && (
-          <Alert
-            severity="error"
-            sx={{
-              mt: 2,
-            }}
-          >
-            A CAD runtime component has reported a failure. Native modelling availability cannot be
-            established.
-          </Alert>
-        )}
-
-        <Stack divider={<Divider flexItem />}>
-          {rows.map((row) => (
-            <ReadinessRow key={row.id} {...row} />
-          ))}
-        </Stack>
-
-        <Alert
-          severity="info"
-          variant="outlined"
-          sx={{
-            mt: 1.5,
-          }}
-        >
-          Runtime readiness does not establish exact geometry accuracy, Boolean correctness or
-          manufacturing suitability.
-        </Alert>
-      </CardContent>
-    </Card>
+        ))}
+      </Box>
+    </Box>
   );
-}
+});
 
 /* =========================================================
- * Browser capability definitions
+ * 27. Activity configuration
  * ======================================================= */
 
-const BROWSER_CAPABILITY_DEFINITIONS = Object.freeze([
-  Object.freeze({
-    id: 'webgl2',
+export function getDashboardActivityPresentation(type) {
+  switch (type) {
+    case "create":
+      return {
+        icon: AddRoundedIcon,
 
-    title: 'WebGL2',
+        color: "primary",
+      };
 
-    description: 'Temporary graphics context creation',
+    case "update":
+      return {
+        icon: EditOutlinedIcon,
 
-    icon: 'monitor',
-  }),
+        color: "info",
+      };
 
-  Object.freeze({
-    id: 'webAssembly',
+    case "revision":
+      return {
+        icon: LayersOutlinedIcon,
 
-    title: 'WebAssembly',
+        color: "secondary",
+      };
 
-    description: 'Minimal WASM module validation',
+    case "review":
+      return {
+        icon: ScheduleRoundedIcon,
 
-    icon: 'code',
-  }),
+        color: "warning",
+      };
 
-  Object.freeze({
-    id: 'worker',
+    case "approved":
+      return {
+        icon: CheckCircleOutlineRoundedIcon,
 
-    title: 'Web Worker API',
+        color: "success",
+      };
 
-    description: 'Worker constructor availability',
+    default:
+      return {
+        icon: HistoryRoundedIcon,
 
-    icon: 'memory',
-  }),
-
-  Object.freeze({
-    id: 'sharedArrayBuffer',
-
-    title: 'SharedArrayBuffer',
-
-    description: 'Shared-memory API availability',
-
-    icon: 'storage',
-  }),
-
-  Object.freeze({
-    id: 'crossOriginIsolated',
-
-    title: 'Cross-Origin Isolation',
-
-    description: 'Current document isolation state',
-
-    icon: 'security',
-  }),
-
-  Object.freeze({
-    id: 'secureContext',
-
-    title: 'Secure Context',
-
-    description: 'Browser secure-context state',
-
-    icon: 'security',
-  }),
-]);
-
-/* =========================================================
- * Browser diagnostics section
- * ======================================================= */
-
-export function BrowserDiagnosticsSection({ diagnosticState }) {
-  const theme = useTheme();
-
-  const { diagnostics, running, error, refresh } = diagnosticState;
-
-  let diagnosticsActionLabel = 'Run diagnostics';
-
-  if (running) {
-    diagnosticsActionLabel = 'Checking...';
-  } else if (diagnostics.checked) {
-    diagnosticsActionLabel = 'Run again';
+        color: "primary",
+      };
   }
-
-  return (
-    <Card
-      component="section"
-      aria-labelledby="dashboard-browser-diagnostics"
-      variant="outlined"
-      sx={getDashboardCardStyles(theme)}
-    >
-      <CardContent
-        sx={{
-          p: {
-            xs: 2,
-            sm: 2.5,
-          },
-
-          '&:last-child': {
-            pb: 2.5,
-          },
-        }}
-      >
-        <DashboardSectionHeading
-          id="dashboard-browser-diagnostics"
-          title="Browser Diagnostics"
-          description="Check browser prerequisites without initializing the CAD engine."
-          action={
-            <Button
-              variant="outlined"
-              size="small"
-              disabled={running}
-              startIcon={<RefreshRoundedIcon />}
-              onClick={refresh}
-              sx={{
-                textTransform: 'none',
-
-                flexShrink: 0,
-              }}
-            >
-              {diagnosticsActionLabel}
-            </Button>
-          }
-        />
-
-        {running && (
-          <Box
-            role="status"
-            aria-live="polite"
-            sx={{
-              mb: 2,
-            }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              Checking browser capabilities...
-            </Typography>
-
-            <LinearProgress
-              aria-label="Browser diagnostic progress"
-              sx={{
-                mt: 1,
-
-                borderRadius: 2,
-
-                '@media (prefers-reduced-motion: reduce)': {
-                  '& .MuiLinearProgress-bar': {
-                    animation: 'none !important',
-                  },
-                },
-              }}
-            />
-          </Box>
-        )}
-
-        {error && (
-          <Alert
-            severity="error"
-            sx={{
-              mb: 2,
-            }}
-          >
-            Browser diagnostics could not be completed. You can run the checks again.
-          </Alert>
-        )}
-
-        <Box
-          aria-busy={running}
-          sx={{
-            display: 'grid',
-
-            gridTemplateColumns: {
-              xs: 'minmax(0, 1fr)',
-
-              sm: 'repeat(2, minmax(0, 1fr))',
-
-              xl: 'repeat(3, minmax(0, 1fr))',
-            },
-
-            gap: 1.5,
-          }}
-        >
-          {BROWSER_CAPABILITY_DEFINITIONS.map((definition) => (
-            <Paper
-              key={definition.id}
-              variant="outlined"
-              sx={{
-                p: 1.75,
-
-                minWidth: 0,
-
-                borderRadius: 2,
-              }}
-            >
-              <Stack spacing={1.5}>
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  <DashboardIconTile icon={definition.icon} size={36} />
-
-                  <Typography variant="body2" fontWeight={600}>
-                    {definition.title}
-                  </Typography>
-                </Stack>
-
-                <Typography variant="caption" color="text.secondary">
-                  {definition.description}
-                </Typography>
-
-                <Box>
-                  <DashboardStatusChip
-                    status={getBrowserCapabilityStatus(
-                      diagnostics[definition.id],
-                      diagnostics.checked,
-                    )}
-                  />
-                </Box>
-              </Stack>
-            </Paper>
-          ))}
-        </Box>
-
-        <Typography
-          role="status"
-          aria-live="polite"
-          variant="caption"
-          color="text.secondary"
-          sx={{
-            display: 'block',
-
-            mt: 2,
-          }}
-        >
-          {diagnostics.checkedAt
-            ? `Last checked: ${new Date(diagnostics.checkedAt).toLocaleString(
-                appConfig.app?.locale ?? 'en-IN',
-              )}`
-            : 'Browser diagnostics have not been executed.'}
-        </Typography>
-
-        <Alert
-          severity="info"
-          variant="outlined"
-          sx={{
-            mt: 2,
-          }}
-        >
-          These checks do not verify OpenCascade.js bindings, worker script loading, multithreaded
-          WASM execution or native CAD performance. Cross-origin isolation is optional for a
-          single-threaded kernel build.
-        </Alert>
-      </CardContent>
-    </Card>
-  );
 }
 
 /* =========================================================
- * Native feasibility gates
+ * 28. Activity item
  * ======================================================= */
 
-export const NATIVE_CAD_FEASIBILITY_GATES = Object.freeze([
-  Object.freeze({
-    id: 'wasm-initialization',
+export const DashboardActivityItem = memo(function DashboardActivityItem({
+  activity,
 
-    title: 'OpenCascade.js WASM initialization',
+  project,
 
-    description: 'Load a pinned and compatible native kernel build.',
-  }),
-
-  Object.freeze({
-    id: 'native-primitives',
-
-    title: 'Exact primitive creation',
-
-    description: 'Create and inspect native B-rep solids.',
-  }),
-
-  Object.freeze({
-    id: 'ring-fixture',
-
-    title: 'Analytical ring geometry fixture',
-
-    description: 'Compare exact dimensions and volume with the analytical reference.',
-  }),
-
-  Object.freeze({
-    id: 'boolean-operations',
-
-    title: 'Native Boolean operations',
-
-    description: 'Verify union, subtraction and intersection.',
-  }),
-
-  Object.freeze({
-    id: 'tessellation',
-
-    title: 'B-rep tessellation',
-
-    description: 'Generate valid rendering buffers from exact geometry.',
-  }),
-
-  Object.freeze({
-    id: 'step-round-trip',
-
-    title: 'STEP round-trip',
-
-    description: 'Verify exact geometry import and export.',
-  }),
-
-  Object.freeze({
-    id: 'stl-export',
-
-    title: 'STL mesh validation',
-
-    description: 'Check tessellation integrity and watertightness.',
-  }),
-
-  Object.freeze({
-    id: 'native-memory',
-
-    title: 'Native memory and disposal',
-
-    description: 'Measure repeated operations and native resource cleanup.',
-  }),
-
-  Object.freeze({
-    id: 'performance',
-
-    title: 'Performance benchmarks',
-
-    description: 'Record initialization, modelling and tessellation timings.',
-  }),
-]);
-
-/* =========================================================
- * Feasibility section
- *
- * No test results are fabricated.
- * ======================================================= */
-
-export function CadFeasibilitySection() {
-  const theme = useTheme();
-
-  return (
-    <Card
-      component="section"
-      aria-labelledby="dashboard-feasibility"
-      variant="outlined"
-      sx={getDashboardCardStyles(theme)}
-    >
-      <CardContent
-        sx={{
-          p: {
-            xs: 2,
-            sm: 2.5,
-          },
-
-          '&:last-child': {
-            pb: 2.5,
-          },
-        }}
-      >
-        <DashboardSectionHeading
-          id="dashboard-feasibility"
-          title="CAD Feasibility Gates"
-          description="Required native geometry verification before enabling production modelling."
-          action={
-            <Chip label="Phase 4 verification" size="small" color="warning" variant="outlined" />
-          }
-        />
-
-        <Stack divider={<Divider flexItem />}>
-          {NATIVE_CAD_FEASIBILITY_GATES.map((gate) => (
-            <ReadinessRow
-              key={gate.id}
-              icon="engineering"
-              title={gate.title}
-              description={gate.description}
-              status={DASHBOARD_STATUS.NOT_VERIFIED}
-            />
-          ))}
-        </Stack>
-
-        <Alert
-          severity="warning"
-          variant="outlined"
-          sx={{
-            mt: 2,
-          }}
-        >
-          No verified native CAD feasibility results are connected to this dashboard. Preview meshes
-          must not be treated as exact B-rep geometry or manufacturing-approved models.
-        </Alert>
-      </CardContent>
-    </Card>
-  );
-}
-
-/* =========================================================
- * Architecture configuration
- * ======================================================= */
-
-function getArchitectureConfiguration() {
-  return [
-    {
-      id: 'kernel',
-
-      label: 'CAD kernel',
-
-      value: 'OpenCascade.js — planned',
-    },
-
-    {
-      id: 'rendering',
-
-      label: 'Rendering engine',
-
-      value: 'Three.js / React Three Fiber',
-    },
-
-    {
-      id: 'geometry',
-
-      label: 'Geometry authority',
-
-      value:
-        KERNEL_CONFIG.geometryAuthority?.exactGeometry === 'brep'
-          ? 'Exact B-rep — intended'
-          : 'Exact B-rep — planned',
-    },
-
-    {
-      id: 'length',
-
-      label: 'Canonical length',
-
-      value: MEASUREMENT_CONFIG.canonical?.length ?? 'mm',
-    },
-
-    {
-      id: 'angle',
-
-      label: 'Canonical angle',
-
-      value: MEASUREMENT_CONFIG.canonical?.angle ?? 'rad',
-    },
-
-    {
-      id: 'coordinate',
-
-      label: 'Coordinate system',
-
-      value: `${CAMERA_CONFIG.coordinateSystem?.upAxis ?? 'Z'}-up`,
-    },
-
-    {
-      id: 'sketch',
-
-      label: 'Default sketch plane',
-
-      value: GRID_CONFIG.plane ?? 'XY',
-    },
-
-    {
-      id: 'worker',
-
-      label: 'Worker configuration',
-
-      value:
-        WORKER_CONFIG.enabled === true ? 'Enabled in configuration' : 'Disabled in configuration',
-    },
-
-    {
-      id: 'wasm',
-
-      label: 'WASM configuration',
-
-      value:
-        WASM_CONFIG.enabled === true ? 'Enabled in configuration' : 'Disabled in configuration',
-    },
-
-    {
-      id: 'threading',
-
-      label: 'WASM threading',
-
-      value:
-        WASM_CONFIG.threads?.enabled === true
-          ? 'Configured — not verified'
-          : 'Single-threaded configuration',
-    },
-
-    {
-      id: 'manufacturing',
-
-      label: 'Manufacturing certification',
-
-      value: 'Not established',
-    },
-  ];
-}
-
-/* =========================================================
- * Architecture configuration section
- * ======================================================= */
-
-export function ArchitectureConfigurationSection() {
-  const theme = useTheme();
-
-  const configuration = getArchitectureConfiguration();
-
-  return (
-    <Card
-      component="section"
-      aria-labelledby="dashboard-architecture"
-      variant="outlined"
-      sx={getDashboardCardStyles(theme)}
-    >
-      <CardContent
-        sx={{
-          p: {
-            xs: 2,
-            sm: 2.5,
-          },
-
-          '&:last-child': {
-            pb: 2.5,
-          },
-        }}
-      >
-        <DashboardSectionHeading
-          id="dashboard-architecture"
-          title="Architecture Configuration"
-          description="Centralized application and CAD configuration values."
-        />
-
-        <Box
-          component="dl"
-          sx={{
-            m: 0,
-          }}
-        >
-          {configuration.map((item, index) => (
-            <Box key={item.id}>
-              <Stack
-                direction={{
-                  xs: 'column',
-                  sm: 'row',
-                }}
-                alignItems={{
-                  xs: 'flex-start',
-                  sm: 'center',
-                }}
-                justifyContent="space-between"
-                spacing={0.75}
-                sx={{
-                  py: 1.5,
-                }}
-              >
-                <Typography component="dt" variant="body2" color="text.secondary">
-                  {item.label}
-                </Typography>
-
-                <Typography
-                  component="dd"
-                  variant="body2"
-                  fontWeight={600}
-                  sx={{
-                    m: 0,
-
-                    textAlign: {
-                      xs: 'left',
-                      sm: 'right',
-                    },
-
-                    overflowWrap: 'anywhere',
-                  }}
-                >
-                  {item.value}
-                </Typography>
-              </Stack>
-
-              {index < configuration.length - 1 && <Divider />}
-            </Box>
-          ))}
-        </Box>
-      </CardContent>
-    </Card>
-  );
-}
-
-/* =========================================================
- * Development feature definitions
- * ======================================================= */
-
-const DEVELOPMENT_FEATURES = Object.freeze([
-  {
-    key: 'projectManagement',
-
-    label: 'Project Management',
-  },
-
-  {
-    key: 'cadWorkspace',
-
-    label: 'CAD Workspace',
-  },
-
-  {
-    key: 'viewport3D',
-
-    label: '3D Viewport',
-  },
-
-  {
-    key: 'geometryWorker',
-
-    label: 'Geometry Worker',
-  },
-
-  {
-    key: 'cadKernel',
-
-    label: 'Native CAD Kernel',
-  },
-
-  {
-    key: 'ringDesigner',
-
-    label: 'Ring Designer',
-  },
-
-  {
-    key: 'gemstoneLibrary',
-
-    label: 'Gemstone Library',
-  },
-
-  {
-    key: 'settingBuilder',
-
-    label: 'Setting Builder',
-  },
-
-  {
-    key: 'manufacturingValidation',
-
-    label: 'Manufacturing Validation',
-  },
-
-  {
-    key: 'cadImport',
-
-    label: 'CAD Import',
-  },
-
-  {
-    key: 'cadExport',
-
-    label: 'CAD Export',
-  },
-
-  {
-    key: 'backendApi',
-
-    label: 'Backend API',
-  },
-
-  {
-    key: 'localRecovery',
-
-    label: 'Local Recovery',
-  },
-
-  {
-    key: 'autosave',
-
-    label: 'Autosave',
-  },
-]);
-
-/* =========================================================
- * Feature configuration section
- *
- * Configuration flags do not establish implementation
- * completeness or service health.
- * ======================================================= */
-
-export function FeatureConfigurationSection({ features }) {
-  const theme = useTheme();
-
-  return (
-    <Card
-      component="section"
-      aria-labelledby="dashboard-feature-configuration"
-      variant="outlined"
-      sx={getDashboardCardStyles(theme)}
-    >
-      <CardContent
-        sx={{
-          p: {
-            xs: 2,
-            sm: 2.5,
-          },
-
-          '&:last-child': {
-            pb: 2.5,
-          },
-        }}
-      >
-        <DashboardSectionHeading
-          id="dashboard-feature-configuration"
-          title="Feature Configuration"
-          description="Read-only development feature flags."
-        />
-
-        <Box
-          sx={{
-            display: 'grid',
-
-            gridTemplateColumns: {
-              xs: 'minmax(0, 1fr)',
-
-              sm: 'repeat(2, minmax(0, 1fr))',
-
-              xl: 'repeat(3, minmax(0, 1fr))',
-            },
-
-            gap: 1.25,
-          }}
-        >
-          {DEVELOPMENT_FEATURES.map((feature) => {
-            const enabled = features[feature.key] === true;
-
-            return (
-              <Paper
-                key={feature.key}
-                variant="outlined"
-                sx={{
-                  p: 1.5,
-
-                  borderRadius: 1.5,
-
-                  minWidth: 0,
-                }}
-              >
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  justifyContent="space-between"
-                  spacing={1}
-                >
-                  <Typography
-                    variant="body2"
-                    fontWeight={500}
-                    sx={{
-                      overflowWrap: 'anywhere',
-                    }}
-                  >
-                    {feature.label}
-                  </Typography>
-
-                  <Chip
-                    size="small"
-                    variant="outlined"
-                    color={enabled ? 'primary' : 'default'}
-                    label={enabled ? 'Enabled' : 'Disabled'}
-                  />
-                </Stack>
-              </Paper>
-            );
-          })}
-        </Box>
-
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{
-            display: 'block',
-
-            mt: 2,
-
-            lineHeight: 1.7,
-          }}
-        >
-          Enabled flags represent configuration intent only. They do not confirm that a module,
-          backend service or native CAD operation has been implemented or verified.
-        </Typography>
-      </CardContent>
-    </Card>
-  );
-}
-
-/* =========================================================
- * Dashboard header
- * ======================================================= */
-
-function DashboardHeader({
-  displayName,
-
-  networkStatus,
+  onView,
 }) {
-  const initials = displayName
-    ? displayName
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part[0])
-        .join('')
-        .toUpperCase()
-    : 'JC';
+  const theme = useTheme();
+
+  const presentation = getDashboardActivityPresentation(activity.type);
+
+  const Icon = presentation.icon;
+
+  const color = theme.palette[presentation.color].main;
 
   return (
     <Stack
-      direction={{
-        xs: 'column',
-        sm: 'row',
-      }}
-      alignItems={{
-        xs: 'flex-start',
-        sm: 'center',
-      }}
-      justifyContent="space-between"
-      spacing={2}
-    >
-      <Box>
-        <Typography
-          component="h1"
-          variant="h4"
-          fontWeight={700}
-          sx={{
-            fontSize: {
-              xs: '1.65rem',
-              md: '2rem',
-            },
+      component="li"
+      direction="row"
+      alignItems="center"
+      spacing={1.5}
+      sx={{
+        py: 1.5,
 
-            letterSpacing: '-0.035em',
-          }}
-        >
-          Dashboard
+        minWidth: 0,
+      }}
+    >
+      <Box
+        sx={{
+          width: 42,
+
+          height: 42,
+
+          borderRadius: 2,
+
+          display: "grid",
+
+          placeItems: "center",
+
+          flexShrink: 0,
+
+          color,
+
+          backgroundColor: alpha(color, 0.12),
+        }}
+      >
+        <Icon fontSize="small" />
+      </Box>
+
+      <Box
+        sx={{
+          flex: 1,
+
+          minWidth: 0,
+        }}
+      >
+        <Typography variant="body2" fontWeight={600}>
+          {activity.title}
         </Typography>
 
         <Typography
           variant="body2"
           color="text.secondary"
           sx={{
-            mt: 0.5,
+            overflowWrap: "anywhere",
           }}
         >
-          Jewellery design and CAD workspace overview
+          {activity.description}
+        </Typography>
+
+        <Typography variant="caption" color="text.secondary">
+          {formatDashboardDate(activity.timestamp, {
+            includeTime: true,
+          })}
         </Typography>
       </Box>
 
-      <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1.25}>
-        {networkStatus !== 'unknown' && (
-          <Chip
-            size="small"
-            variant="outlined"
-            color={networkStatus === 'online' ? 'success' : 'warning'}
-            label={networkStatus === 'online' ? 'Browser online' : 'Browser offline'}
-          />
-        )}
+      {project && (
+        <Tooltip title="View project details">
+          <IconButton
+            aria-label={`View ${project.name}`}
+            onClick={() => onView(project)}
+            sx={{
+              minWidth: 44,
 
-        <Chip label={`v${APPLICATION_VERSION}`} size="small" variant="outlined" />
-
-        <Avatar
-          aria-hidden="true"
-          sx={{
-            width: 38,
-
-            height: 38,
-
-            bgcolor: 'primary.main',
-
-            color: 'primary.contrastText',
-
-            fontSize: '0.85rem',
-
-            fontWeight: 700,
-          }}
-        >
-          {initials}
-        </Avatar>
-      </Stack>
+              minHeight: 44,
+            }}
+          >
+            <VisibilityOutlinedIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      )}
     </Stack>
   );
-}
+});
 
 /* =========================================================
- * Dashboard footer
+ * 29. Recent activity section
  * ======================================================= */
 
-function DashboardFooter() {
+export const DashboardRecentActivity = memo(function DashboardRecentActivity({
+  controller,
+
+  styles,
+}) {
+  const activities = useMemo(
+    () =>
+      [...controller.activities]
+        .sort(
+          (first, second) =>
+            getDashboardTimestamp(second.timestamp) -
+            getDashboardTimestamp(first.timestamp),
+        )
+        .slice(0, DASHBOARD_DEFAULTS.activityLimit),
+
+    [controller.activities],
+  );
+
   return (
-    <Box
-      component="footer"
-      sx={{
-        pt: 2,
+    <Box component="section" aria-label="Recent activity" sx={styles.section}>
+      <SectionHeader
+        title="Recent activity"
+        subtitle="Demonstration project activity"
+      />
 
-        borderTop: 1,
+      <Paper
+        elevation={0}
+        sx={{
+          ...styles.card,
 
-        borderColor: 'divider',
-      }}
-    >
-      <Stack
-        direction={{
-          xs: 'column',
-          sm: 'row',
+          p: 2,
         }}
-        alignItems={{
-          xs: 'flex-start',
-          sm: 'center',
-        }}
-        justifyContent="space-between"
-        spacing={1}
       >
-        <Stack direction="row" alignItems="center" spacing={0.75}>
-          <DiamondOutlinedIcon
-            aria-hidden="true"
-            sx={{
-              color: 'primary.main',
-
-              fontSize: 18,
-            }}
+        {activities.length === 0 ? (
+          <EmptyState
+            type="no-data"
+            variant="compact"
+            title="No activity available"
+            description="Project activity will appear here when available."
           />
+        ) : (
+          <Box
+            component="ul"
+            sx={{
+              listStyle: "none",
 
-          <Typography variant="caption" color="text.secondary">
-            {APPLICATION_NAME}
-            {' · '}v{APPLICATION_VERSION}
-          </Typography>
-        </Stack>
+              p: 0,
 
-        <Typography variant="caption" color="text.secondary">
-          Foundation release
-          {' · '}
-          {APPLICATION_ENVIRONMENT}
-        </Typography>
-      </Stack>
+              m: 0,
+            }}
+          >
+            {activities.map((activity, index) => (
+              <Box
+                key={activity.id}
+                component="li"
+                sx={{
+                  listStyle: "none",
+                }}
+              >
+                <Box
+                  component="ul"
+                  sx={{
+                    p: 0,
+
+                    m: 0,
+
+                    listStyle: "none",
+                  }}
+                >
+                  <DashboardActivityItem
+                    activity={activity}
+                    project={controller.projects.find(
+                      (project) => project.id === activity.projectId,
+                    )}
+                    onView={controller.openProject}
+                  />
+                </Box>
+
+                {index < activities.length - 1 && <Divider />}
+              </Box>
+            ))}
+          </Box>
+        )}
+      </Paper>
     </Box>
   );
-}
+});
 
 /* =========================================================
- * Dashboard section error fallback
+ * 30. Development capability information
+ *
+ * These values represent feature configuration only.
+ * They are not live service health or kernel diagnostics.
  * ======================================================= */
 
-function DashboardSectionError({ title }) {
-  return (
-    <Alert
-      severity="error"
-      variant="outlined"
-      sx={{
-        borderRadius: 2,
-      }}
-    >
-      {title} could not be displayed. Other dashboard sections remain available.
-    </Alert>
-  );
-}
-
-/* =========================================================
- * Dashboard section boundary
- *
- * Isolates independent dashboard sections without
- * replacing AppProviders-level error handling.
- *
- * Verify the fallback prop contract against the existing
- * ErrorBoundary.jsx implementation.
- * ======================================================= */
-
-function DashboardSectionBoundary({
-  name,
-
-  children,
+export const DashboardCapabilities = memo(function DashboardCapabilities({
+  styles,
 }) {
-  return (
-    <ErrorBoundary
-      name={`Dashboard: ${name}`}
-      scope="module"
-      fallback={<DashboardSectionError title={name} />}
-    >
-      {children}
-    </ErrorBoundary>
-  );
-}
+  const capabilities = [
+    {
+      id: "workspace",
 
-/* =========================================================
- * Main dashboard presentation
- *
- * This component can be rendered independently in tests.
- * No Redux or Router provider is required by this view.
- * ======================================================= */
+      label: "CAD Workspace",
 
-export function DashboardView({
-  user = null,
-
-  networkState = null,
-
-  kernelState = null,
-
-  workerState = null,
-
-  webglState = null,
-
-  features = FEATURE_CONFIG,
-
-  registeredRoutes = [],
-
-  onNavigate,
-
-  showDevelopmentInformation = DASHBOARD_CONFIG.showDevelopmentInformation,
-
-  runDiagnostics = runDashboardBrowserDiagnostics,
-}) {
-  const displayName = getDashboardDisplayName(user);
-
-  const networkStatus = getDashboardNetworkStatus(networkState);
-
-  const diagnosticState = useDashboardDiagnostics({
-    runDiagnostics,
-  });
-
-  const actions = useMemo(
-    () =>
-      DASHBOARD_ACTIONS.map((action) =>
-        resolveDashboardAction({
-          action,
-
-          features,
-
-          registeredRoutes,
-        }),
-      ),
-    [features, registeredRoutes],
-  );
-
-  const actionMap = useMemo(
-    () => Object.fromEntries(actions.map((action) => [action.id, action])),
-    [actions],
-  );
-
-  const handleAction = useCallback(
-    (action) => {
-      const currentAction = actionMap[action?.id];
-
-      if (
-        !currentAction?.enabled ||
-        !isSafeDashboardRoute(currentAction.route) ||
-        typeof onNavigate !== 'function'
-      ) {
-        return;
-      }
-
-      onNavigate(currentAction.route);
+      enabled: isDashboardFeatureEnabled("cadWorkspace"),
     },
-    [actionMap, onNavigate],
-  );
+    {
+      id: "kernel",
+
+      label: "Exact geometry kernel",
+
+      enabled: isDashboardFeatureEnabled("cadKernel"),
+    },
+    {
+      id: "backend",
+
+      label: "Backend API",
+
+      enabled: isDashboardFeatureEnabled("backendApi"),
+    },
+    {
+      id: "projects",
+
+      label: "Project management",
+
+      enabled: isDashboardFeatureEnabled("projectManagement"),
+    },
+    {
+      id: "manufacturing",
+
+      label: "Manufacturing validation",
+
+      enabled: isDashboardFeatureEnabled("manufacturingValidation"),
+    },
+    {
+      id: "export",
+
+      label: "CAD export",
+
+      enabled: isDashboardFeatureEnabled("cadExport"),
+    },
+  ];
 
   return (
     <Box
-      data-testid="jewelcad-dashboard"
-      className="jc-dashboard"
-      sx={{
-        width: '100%',
-
-        minWidth: 0,
-
-        maxWidth: DASHBOARD_LAYOUT.maximumWidth,
-
-        mx: 'auto',
-
-        px: {
-          xs: 1.5,
-          sm: 2.5,
-          lg: 3,
-        },
-
-        py: {
-          xs: 2,
-          md: 3,
-        },
-
-        boxSizing: 'border-box',
-      }}
+      component="section"
+      aria-label="Feature availability"
+      sx={styles.section}
     >
-      <Stack spacing={DASHBOARD_LAYOUT.sectionSpacing}>
-        <DashboardHeader displayName={displayName} networkStatus={networkStatus} />
+      <SectionHeader
+        title="Feature availability"
+        subtitle="Current development configuration"
+      />
 
-        {networkStatus === 'offline' && (
-          <Alert severity="warning" variant="outlined">
-            Your browser reports that it is offline. Remote services may be unavailable.
+      <Paper
+        elevation={0}
+        sx={{
+          ...styles.card,
+
+          p: 2,
+        }}
+      >
+        <Stack spacing={1.5} divider={<Divider />}>
+          {capabilities.map((capability) => (
+            <Stack
+              key={capability.id}
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+              gap={1}
+            >
+              <Typography variant="body2">{capability.label}</Typography>
+
+              <Chip
+                size="small"
+                variant="outlined"
+                color={capability.enabled ? "success" : "default"}
+                label={capability.enabled ? "Enabled" : "Pending"}
+              />
+            </Stack>
+          ))}
+
+          <Alert severity="info" variant="outlined" icon={<InfoOutlinedIcon />}>
+            Enabled features are configuration flags, not verified runtime
+            capabilities.
           </Alert>
-        )}
+        </Stack>
+      </Paper>
+    </Box>
+  );
+});
 
-        <DashboardWelcome
-          displayName={displayName}
-          createAction={actionMap['create-project']}
-          workspaceAction={actionMap['cad-workspace']}
-          onAction={handleAction}
-        />
+/* =========================================================
+ * 31. Project details field
+ * ======================================================= */
 
-        <DashboardSectionBoundary name="Project Overview">
-          <ProjectStatisticsSection />
-        </DashboardSectionBoundary>
+export const DashboardProjectDetailsField = memo(
+  function DashboardProjectDetailsField({
+    label,
 
-        <DashboardSectionBoundary name="Quick Actions">
-          <QuickActionsSection actions={actions} onAction={handleAction} />
-        </DashboardSectionBoundary>
+    value,
+  }) {
+    return (
+      <Box
+        sx={{
+          minWidth: 0,
 
-        <DashboardSectionBoundary name="Jewellery Categories">
-          <JewelleryCategoriesSection />
-        </DashboardSectionBoundary>
+          p: 1.5,
 
-        <Box
+          border: "1px solid",
+
+          borderColor: "divider",
+
+          borderRadius: 2,
+        }}
+      >
+        <Typography component="dt" variant="caption" color="text.secondary">
+          {label}
+        </Typography>
+
+        <Typography
+          component="dd"
+          variant="body2"
+          fontWeight={600}
           sx={{
-            display: 'grid',
+            m: 0,
 
-            gridTemplateColumns: DASHBOARD_LAYOUT.overviewColumns,
+            mt: 0.5,
 
-            gap: DASHBOARD_LAYOUT.cardSpacing,
-
-            alignItems: 'stretch',
+            overflowWrap: "anywhere",
           }}
         >
-          <DashboardSectionBoundary name="Recent Projects">
-            <RecentProjectsSection
-              projectsAction={actionMap['open-projects']}
-              onAction={handleAction}
-            />
-          </DashboardSectionBoundary>
-
-          <DashboardSectionBoundary name="CAD Engine Readiness">
-            <CadReadinessSection
-              kernelState={kernelState}
-              workerState={workerState}
-              webglState={webglState}
-              features={features}
-              diagnostics={diagnosticState.diagnostics}
-            />
-          </DashboardSectionBoundary>
-        </Box>
-
-        {DASHBOARD_CONFIG.showBrowserDiagnostics && (
-          <DashboardSectionBoundary name="Browser Diagnostics">
-            <BrowserDiagnosticsSection diagnosticState={diagnosticState} />
-          </DashboardSectionBoundary>
-        )}
-
-        {showDevelopmentInformation && (
-          <>
-            <Box
-              sx={{
-                display: 'grid',
-
-                gridTemplateColumns: DASHBOARD_LAYOUT.overviewColumns,
-
-                gap: DASHBOARD_LAYOUT.cardSpacing,
-
-                alignItems: 'start',
-              }}
-            >
-              <DashboardSectionBoundary name="CAD Feasibility">
-                <CadFeasibilitySection />
-              </DashboardSectionBoundary>
-
-              <DashboardSectionBoundary name="Architecture Configuration">
-                <ArchitectureConfigurationSection />
-              </DashboardSectionBoundary>
-            </Box>
-
-            <DashboardSectionBoundary name="Feature Configuration">
-              <FeatureConfigurationSection features={features} />
-            </DashboardSectionBoundary>
-          </>
-        )}
-
-        <DashboardFooter />
-      </Stack>
-    </Box>
-  );
-}
+          {value ?? "—"}
+        </Typography>
+      </Box>
+    );
+  },
+);
 
 /* =========================================================
- * Redux-connected dashboard
+ * 32. Read-only project details dialog
  *
- * AppProviders supplies Redux and Material UI.
- * AppRoutes supplies React Router.
+ * Uses the previously delivered ResponsiveDialog.
  *
- * registeredRoutes remains empty until destination
- * routes are explicitly implemented and registered.
+ * No edit form, mutation or unsaved-change confirmation
+ * is necessary for a read-only sample project.
  * ======================================================= */
 
-const INITIAL_REGISTERED_ROUTES = Object.freeze([]);
+export const DashboardProjectDetailsDialog = memo(
+  function DashboardProjectDetailsDialog({
+    project,
 
-export function Dashboard({ registeredRoutes = INITIAL_REGISTERED_ROUTES }) {
-  const navigate = useNavigate();
+    onClose,
+  }) {
+    return (
+      <ResponsiveDialog
+        open={Boolean(project)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) {
+            onClose();
+          }
+        }}
+        type="view"
+        title={project?.name ?? "Project details"}
+        subtitle="Read-only demonstration project"
+        maxWidth="sm"
+        fullWidth
+        fullScreenOnMobile
+        showSubmitButton={false}
+        showCancelButton
+        cancelLabel="Close"
+        protectUnsavedChanges={false}
+        trackFormChanges={false}
+        submitOnEnter={false}
+      >
+        {project && (
+          <Stack spacing={2.5}>
+            <Alert severity="info" variant="outlined">
+              This project is a demonstration record. No CAD geometry or saved
+              project file is available.
+            </Alert>
 
-  const user = useSelector(selectDashboardUser);
+            <Paper
+              elevation={0}
+              variant="outlined"
+              sx={{
+                display: "grid",
 
-  const networkState = useSelector(selectDashboardNetworkState);
+                placeItems: "center",
 
-  const kernelState = useSelector(selectDashboardKernelState);
+                minHeight: 180,
 
-  const workerState = useSelector(selectDashboardWorkerState);
+                borderRadius: 2,
 
-  const webglState = useSelector(selectDashboardWebGLState);
+                backgroundColor: "action.hover",
+              }}
+            >
+              <JewelleryIllustration category={project.category} size={140} />
+            </Paper>
 
-  const runtimeFeatures = useSelector(selectDashboardFeatureOverrides);
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+              gap={1}
+            >
+              <StatusChip
+                status={project.status}
+                domain="project"
+                label={getDashboardStatusLabel(project.status)}
+                animate={false}
+              />
 
-  const features = useMemo(
-    () => resolveDashboardFeatures(FEATURE_CONFIG, runtimeFeatures),
-    [runtimeFeatures],
+              <Chip size="small" label="Sample project" variant="outlined" />
+            </Stack>
+
+            <Typography variant="body2" color="text.secondary">
+              {project.description}
+            </Typography>
+
+            <Box
+              component="dl"
+              sx={{
+                display: "grid",
+
+                gridTemplateColumns: {
+                  xs: "minmax(0, 1fr)",
+
+                  sm: "repeat(2, minmax(0, 1fr))",
+                },
+
+                gap: 1.5,
+
+                m: 0,
+              }}
+            >
+              <DashboardProjectDetailsField
+                label="Project ID"
+                value={project.id}
+              />
+
+              <DashboardProjectDetailsField
+                label="Category"
+                value={getDashboardCategoryLabel(project.category)}
+              />
+
+              <DashboardProjectDetailsField
+                label="Material"
+                value={project.material}
+              />
+
+              <DashboardProjectDetailsField
+                label="Gemstone"
+                value={project.gemstone}
+              />
+
+              <DashboardProjectDetailsField
+                label="Revision"
+                value={`R${project.revision}`}
+              />
+
+              <DashboardProjectDetailsField
+                label="Data source"
+                value="Demonstration fixture"
+              />
+
+              <DashboardProjectDetailsField
+                label="Created"
+                value={formatDashboardDate(project.createdAt)}
+              />
+
+              <DashboardProjectDetailsField
+                label="Last updated"
+                value={formatDashboardDate(project.updatedAt)}
+              />
+            </Box>
+          </Stack>
+        )}
+      </ResponsiveDialog>
+    );
+  },
+);
+
+/* =========================================================
+ * 33. Main Dashboard component
+ * ======================================================= */
+
+export const Dashboard = memo(function Dashboard() {
+  const {
+    theme,
+
+    tokens,
+
+    reducedMotion,
+  } = useDashboardTheme();
+
+  const controller = useDashboardController();
+
+  const styles = useMemo(
+    () => createDashboardStyles(theme, tokens, reducedMotion),
+
+    [theme, tokens, reducedMotion],
   );
 
-  const handleNavigate = useCallback(
-    (route) => {
-      if (!isSafeDashboardRoute(route) || !registeredRoutes.includes(route)) {
-        return;
-      }
+  const headerActions = useMemo(
+    () => [
+      {
+        id: "refresh-dashboard",
 
-      navigate(route);
-    },
-    [navigate, registeredRoutes],
+        label: "Refresh",
+
+        variant: "outlined",
+
+        color: "primary",
+
+        startIcon: <RefreshRoundedIcon />,
+
+        onClick: controller.refresh,
+      },
+    ],
+
+    [controller.refresh],
   );
 
   return (
-    <DashboardView
-      user={user}
-      networkState={networkState}
-      kernelState={kernelState}
-      workerState={workerState}
-      webglState={webglState}
-      features={features}
-      registeredRoutes={registeredRoutes}
-      onNavigate={handleNavigate}
-    />
+    <Box
+      id="jewelcad-dashboard"
+      data-testid="jewelcad-dashboard"
+      data-dashboard-version={DASHBOARD_VERSION}
+      data-dashboard-mode={controller.dataMode}
+      sx={styles.root}
+    >
+      <PageHeader
+        title="Dashboard"
+        subtitle="Jewellery design and project workspace"
+        secondaryActions={headerActions}
+        showBreadcrumbs={false}
+      />
+
+      <DashboardDataNotice dataMode={controller.dataMode} />
+
+      <DashboardWelcome controller={controller} styles={styles} />
+
+      <DashboardStatistics
+        statistics={controller.statistics}
+        dataMode={controller.dataMode}
+        styles={styles}
+      />
+
+      <DashboardQuickActions controller={controller} styles={styles} />
+
+      <DashboardCategories controller={controller} styles={styles} />
+
+      <DashboardRecentProjects controller={controller} styles={styles} />
+
+      <Box
+        sx={{
+          display: "grid",
+
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+
+            lg: "minmax(0, 1.3fr) minmax(0, 1fr)",
+          },
+
+          alignItems: "start",
+
+          gap: 2.5,
+        }}
+      >
+        <DashboardRecentActivity controller={controller} styles={styles} />
+
+        <DashboardCapabilities styles={styles} />
+      </Box>
+
+      <DashboardProjectDetailsDialog
+        project={controller.selectedProject}
+        onClose={controller.closeProject}
+      />
+
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        textAlign="center"
+        sx={{
+          py: 1,
+        }}
+      >
+        {appConfig.name ?? "JewelCAD Studio"}
+        {" · "}
+        Dashboard UI v{DASHBOARD_VERSION}
+      </Typography>
+    </Box>
   );
-}
+});
+
+Dashboard.displayName = "JewelCADDashboard";
 
 /* =========================================================
- * Isolated testing utilities
- *
- * Explicitly injected browser fixtures are test-only.
- * No successful native CAD result is simulated.
- * ======================================================= */
-
-export function createDashboardTestEnvironment({
-  webgl2 = false,
-
-  webAssembly = false,
-
-  worker = false,
-
-  sharedArrayBuffer = false,
-
-  crossOriginIsolated = false,
-
-  secureContext = false,
-} = {}) {
-  let contextReleaseCount = 0;
-
-  let canvasRemovalCount = 0;
-
-  const environment = {
-    document: {
-      createElement(tagName) {
-        if (tagName !== 'canvas') {
-          throw new Error('Unexpected test element.');
-        }
-
-        return {
-          width: 300,
-
-          height: 150,
-
-          getContext(contextType) {
-            if (contextType !== 'webgl2' || !webgl2) {
-              return null;
-            }
-
-            return {
-              getExtension(name) {
-                if (name !== 'WEBGL_lose_context') {
-                  return null;
-                }
-
-                return {
-                  loseContext() {
-                    contextReleaseCount += 1;
-                  },
-                };
-              },
-            };
-          },
-
-          remove() {
-            canvasRemovalCount += 1;
-          },
-        };
-      },
-    },
-
-    WebAssembly: webAssembly
-      ? {
-          validate() {
-            return true;
-          },
-
-          instantiate() {
-            throw new Error('Native execution is not part of this test fixture.');
-          },
-        }
-      : undefined,
-
-    Worker: worker
-      ? function TestWorker() {
-          throw new Error('Worker execution is not part of this test fixture.');
-        }
-      : undefined,
-
-    SharedArrayBuffer: sharedArrayBuffer ? function TestSharedArrayBuffer() {} : undefined,
-
-    crossOriginIsolated,
-
-    isSecureContext: secureContext,
-  };
-
-  return {
-    environment,
-
-    getContextReleaseCount() {
-      return contextReleaseCount;
-    },
-
-    getCanvasRemovalCount() {
-      return canvasRemovalCount;
-    },
-
-    runDiagnostics() {
-      return runDashboardBrowserDiagnostics(environment);
-    },
-  };
-}
-
-/* =========================================================
- * Dashboard configuration validation
+ * 34. Dashboard configuration validation
  * ======================================================= */
 
 export function validateDashboardConfiguration() {
   const errors = [];
 
-  const categoryIds = JEWELLERY_CATEGORIES.map((category) => category.id);
+  const projectIds = new Set();
 
-  const actionIds = DASHBOARD_ACTIONS.map((action) => action.id);
+  const validCategories = new Set(
+    DASHBOARD_CATEGORIES.map((category) => category.id),
+  );
 
-  if (new Set(categoryIds).size !== categoryIds.length) {
-    errors.push('Duplicate jewellery category identifiers.');
-  }
+  const validStatuses = new Set(
+    DASHBOARD_STATUS_OPTIONS.filter((option) => option.value !== "all").map(
+      (option) => option.value,
+    ),
+  );
 
-  if (new Set(actionIds).size !== actionIds.length) {
-    errors.push('Duplicate dashboard action identifiers.');
-  }
+  DASHBOARD_MOCK_PROJECTS.forEach((project) => {
+    if (!project.id || projectIds.has(project.id)) {
+      errors.push({
+        code: "INVALID_PROJECT_ID",
 
-  if (DASHBOARD_CONFIG.allowMockProjectStatistics) {
-    errors.push('Fabricated project statistics are prohibited.');
-  }
-
-  if (DASHBOARD_CONFIG.allowMockProjectRecords) {
-    errors.push('Fabricated project records are prohibited.');
-  }
-
-  if (DASHBOARD_CONFIG.automaticallyInitializeKernel) {
-    errors.push('Dashboard must not initialize the native CAD kernel.');
-  }
-
-  if (DASHBOARD_CONFIG.automaticallyInitializeWorker) {
-    errors.push('Dashboard must not initialize geometry workers.');
-  }
-
-  for (const value of Object.values(UNAVAILABLE_PROJECT_STATISTICS)) {
-    if (value !== null) {
-      errors.push('Unavailable project counts must remain null.');
-
-      break;
+        projectId: project.id,
+      });
     }
-  }
+
+    projectIds.add(project.id);
+
+    if (!validCategories.has(project.category)) {
+      errors.push({
+        code: "INVALID_PROJECT_CATEGORY",
+
+        projectId: project.id,
+      });
+    }
+
+    if (!validStatuses.has(project.status)) {
+      errors.push({
+        code: "INVALID_PROJECT_STATUS",
+
+        projectId: project.id,
+      });
+    }
+
+    if (project.isMock !== true) {
+      errors.push({
+        code: "MISSING_MOCK_INDICATOR",
+
+        projectId: project.id,
+      });
+    }
+
+    if (!Number.isFinite(new Date(project.updatedAt).getTime())) {
+      errors.push({
+        code: "INVALID_PROJECT_DATE",
+
+        projectId: project.id,
+      });
+    }
+  });
+
+  DASHBOARD_MOCK_ACTIVITY.forEach((activity) => {
+    if (!projectIds.has(activity.projectId)) {
+      errors.push({
+        code: "UNKNOWN_ACTIVITY_PROJECT",
+
+        activityId: activity.id,
+      });
+    }
+  });
 
   return {
     valid: errors.length === 0,
 
     errors,
-
-    version: DASHBOARD_VERSION,
-
-    projectRepositoryConnected: false,
-
-    nativeCadVerified: false,
-
-    integrationTestsExecuted: false,
   };
 }
 
 /* =========================================================
- * Public dashboard utilities
+ * 35. Dashboard diagnostics
+ * ======================================================= */
+
+export function getDashboardDiagnostics() {
+  const dataMode = getDashboardDataMode();
+
+  const projects = getDashboardProjects(dataMode);
+
+  return {
+    version: DASHBOARD_VERSION,
+
+    dataMode,
+
+    configuration: validateDashboardConfiguration(),
+
+    statistics: calculateDashboardStatistics(projects),
+
+    registeredPaths: [...DASHBOARD_REGISTERED_PATHS],
+
+    quickActions: DASHBOARD_QUICK_ACTIONS.map((action) => ({
+      id: action.id,
+
+      ...resolveDashboardActionAvailability(action),
+    })),
+
+    capabilities: {
+      responsiveDashboard: true,
+
+      projectGridView: true,
+
+      projectListView: true,
+
+      projectSearch: true,
+
+      categoryFiltering: true,
+
+      statusFiltering: true,
+
+      projectSorting: true,
+
+      readOnlyProjectDetails: true,
+
+      demonstrationActivity: true,
+
+      centralizedThemeConsumption: true,
+
+      workspaceThemeMetadata: true,
+
+      schematicIllustrations: true,
+
+      realCadRendering: false,
+
+      liveBackendIntegration: false,
+
+      persistentProjectMutations: false,
+
+      manufacturingCertification: false,
+
+      centralizedActionMenuIntegration: false,
+
+      centralizedFilterBarIntegration: false,
+
+      notificationHookIntegration: false,
+
+      destructiveConfirmationIntegration: false,
+
+      additionalDependencies: false,
+    },
+
+    verification: {
+      originalDashboardPreservationVerified: false,
+
+      componentContractsVerifiedLocally: false,
+
+      workspaceTokenContractVerified: false,
+
+      productionBuildVerified: false,
+
+      runtimeVerified: false,
+
+      accessibilityVerified: false,
+
+      rtlVerified: false,
+
+      automatedTestingDeferred: true,
+    },
+  };
+}
+
+/* =========================================================
+ * 36. Dashboard service
  * ======================================================= */
 
 export const dashboardService = Object.freeze({
   version: DASHBOARD_VERSION,
 
-  config: DASHBOARD_CONFIG,
+  defaults: DASHBOARD_DEFAULTS,
 
-  statuses: DASHBOARD_STATUS,
+  categories: DASHBOARD_CATEGORIES,
 
-  routes: DASHBOARD_ROUTES,
+  quickActions: DASHBOARD_QUICK_ACTIONS,
 
-  actions: DASHBOARD_ACTIONS,
+  viewModes: DASHBOARD_VIEW_MODES,
 
-  categories: JEWELLERY_CATEGORIES,
+  dataModes: DASHBOARD_DATA_MODES,
 
-  feasibilityGates: NATIVE_CAD_FEASIBILITY_GATES,
+  getDataMode: getDashboardDataMode,
 
-  normalizeProjectCount,
+  getProjects: getDashboardProjects,
 
-  normalizeProjectStatistics,
+  getActivity: getDashboardActivity,
 
-  formatProjectStatistic,
+  getCategory: getDashboardCategory,
 
-  getDisplayName: getDashboardDisplayName,
+  getCategoryLabel: getDashboardCategoryLabel,
 
-  resolveFeatures: resolveDashboardFeatures,
+  getStatusLabel: getDashboardStatusLabel,
 
-  resolveAction: resolveDashboardAction,
+  filterProjects: filterDashboardProjects,
 
-  isFeatureEnabled: isDashboardFeatureEnabled,
+  sortProjects: sortDashboardProjects,
 
-  isSafeRoute: isSafeDashboardRoute,
+  calculateStatistics: calculateDashboardStatistics,
 
-  detectWebGL2Support,
+  calculateCategoryCounts: calculateDashboardCategoryCounts,
 
-  detectWebAssemblySupport,
-
-  runBrowserDiagnostics: runDashboardBrowserDiagnostics,
-
-  normalizeRuntimeReadiness,
-
-  getNativeCadVerificationStatus,
+  resolveActionAvailability: resolveDashboardActionAvailability,
 
   validateConfiguration: validateDashboardConfiguration,
 
-  createTestEnvironment: createDashboardTestEnvironment,
+  getDiagnostics: getDashboardDiagnostics,
 });
 
 /* =========================================================
- * Default export
+ * 37. Default export
  * ======================================================= */
 
 export default Dashboard;
+
+/* =========================================================
+ * 38. Implementation decisions and blockers
+ *
+ * 1. Original Dashboard.jsx source was unavailable.
+ *    Exact preservation of existing business logic and
+ *    named exports cannot be guaranteed.
+ *
+ * 2. This dashboard uses fixed, read-only mock records
+ *    when appConfig.features.mockData is enabled.
+ *
+ * 3. No mock records are displayed when mockData is false.
+ *
+ * 4. Live backend data integration belongs to later phases.
+ *
+ * 5. Only the currently known dashboard route is allowed.
+ *    Other routes remain unavailable even if their feature
+ *    flags are enabled.
+ *
+ * 6. Dashboard route definitions are not imported from
+ *    AppRoutes.jsx to avoid a potential dependency cycle.
+ *
+ * 7. ActionMenu and FilterBar public contracts were not
+ *    available. Local Material UI adapters are used
+ *    temporarily instead of guessed component props.
+ *
+ * 8. NotificationProvider is inherited from AppProviders
+ *    if Step 48 is correctly installed.
+ *
+ * 9. Notification hooks are not invoked because their
+ *    exact contracts remain unverified. No duplicate
+ *    notification provider or queue is created.
+ *
+ * 10. ConfirmDialog is not mounted because all destructive
+ *     project actions are unavailable in this phase.
+ *
+ * 11. LoadingSkeleton and ErrorState branches are provided
+ *     for future data integration. The synchronous demo
+ *     controller does not simulate network loading/errors.
+ *
+ * 12. Workspace tokens are consumed through theme metadata.
+ *     Actual local theme metadata requires verification.
+ *
+ * 13. SVG jewellery previews are decorative illustrations,
+ *     not exact CAD models, meshes or manufacturing files.
+ *
+ * 14. Approved mock statuses do not represent actual
+ *     manufacturing approval.
+ *
+ * 15. No backend, database, Redux slice, localStorage,
+ *     routing or existing component files are modified.
+ *
+ * 16. Full RTL rendering depends on the existing
+ *     centralized Material UI RTL configuration.
+ *
+ * 17. Reduced motion is respected for dashboard styling.
+ *     Reusable component animation behavior depends on
+ *     their actual local implementations.
+ *
+ * 18. All local import, export, build, runtime and
+ *     accessibility verification remains pending.
+ *
+ * 19. No additional dependencies.
+ *
+ * 20. All test and spec files remain deferred.
+ * ======================================================= */

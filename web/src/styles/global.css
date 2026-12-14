@@ -552,62 +552,19 @@ video {
    11. GLOBAL SCROLLBARS
 ========================================================= */
 
-html {
-  scrollbar-width: thin;
-
-  scrollbar-color: var(--jc-color-scrollbar) var(--jc-color-scrollbar-track);
+html,
+body,
+*,
+*::before,
+*::after {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
-.jc-scrollbar,
-.jc-scroll-area,
-.jc-scroll-x,
-.jc-scroll-y,
-.jc-workspace-panel-content,
-.jc-object-tree,
-.jc-feature-tree,
-.jc-layer-list {
-  scrollbar-width: thin;
-
-  scrollbar-color: var(--jc-color-scrollbar) var(--jc-color-scrollbar-track);
-}
-
-@supports selector(::-webkit-scrollbar) {
-  html::-webkit-scrollbar,
-  .jc-scrollbar::-webkit-scrollbar,
-  .jc-scroll-area::-webkit-scrollbar,
-  .jc-scroll-x::-webkit-scrollbar,
-  .jc-scroll-y::-webkit-scrollbar,
-  .jc-workspace-panel-content::-webkit-scrollbar,
-  .jc-object-tree::-webkit-scrollbar,
-  .jc-feature-tree::-webkit-scrollbar,
-  .jc-layer-list::-webkit-scrollbar {
-    width: var(--jc-scrollbar-size);
-    height: var(--jc-scrollbar-size);
-  }
-
-  html::-webkit-scrollbar-track,
-  .jc-scrollbar::-webkit-scrollbar-track,
-  .jc-scroll-area::-webkit-scrollbar-track {
-    background: var(--jc-color-scrollbar-track);
-  }
-
-  html::-webkit-scrollbar-thumb,
-  .jc-scrollbar::-webkit-scrollbar-thumb,
-  .jc-scroll-area::-webkit-scrollbar-thumb,
-  .jc-workspace-panel-content::-webkit-scrollbar-thumb {
-    border-radius: var(--jc-scrollbar-radius);
-    background: var(--jc-color-scrollbar);
-  }
-
-  html::-webkit-scrollbar-thumb:hover,
-  .jc-scrollbar::-webkit-scrollbar-thumb:hover,
-  .jc-scroll-area::-webkit-scrollbar-thumb:hover {
-    background: var(--jc-color-scrollbar-hover);
-  }
-
-  ::-webkit-scrollbar-corner {
-    background: transparent;
-  }
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 /* =========================================================

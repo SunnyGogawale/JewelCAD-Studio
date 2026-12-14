@@ -21,6 +21,7 @@
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:debug": "playwright test --debug",
     "test:e2e:report": "playwright show-report",
+    "verify:phase4-source": "node scripts/verifyPhase4SourceDelivery.js",
     "check": "npm run lint && npm run test && npm run build",
     "clean:vite": "node -e \"require('node:fs').rmSync('node_modules/.vite',{recursive:true,force:true})\""
   },

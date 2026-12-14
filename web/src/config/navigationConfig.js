@@ -2,7 +2,7 @@
  * JewelCAD Studio
  *
  * File: web/src/config/navigationConfig.js
- * Phase 2 — Centralized Navigation Configuration
+ * Phase 4.3.2 — Centralized Navigation Configuration
  *
  * Architecture:
  * - No imports from layout components.
@@ -14,7 +14,8 @@
  * - Role filtering is not a security authorization mechanism.
  *
  * Integration decisions:
- * - Dashboard is the only default registered module.
+ * - Dashboard, Projects and CAD Workspace are registered defaults.
+ * - Router-provided accessible paths override these defaults.
  * - Existing AppLayout navigation is the primary baseline.
  * - Additional Sidebar module paths are preserved separately.
  * - Existing component exports remain unchanged.
@@ -31,7 +32,7 @@ import appConfig from "./appConfig.js";
  * 1. Navigation constants
  * ======================================================= */
 
-export const NAVIGATION_VERSION = "1.0.0";
+export const NAVIGATION_VERSION = "1.1.0";
 
 export const NAVIGATION_STATUS = Object.freeze({
   AVAILABLE: "available",
@@ -84,7 +85,11 @@ export const NAVIGATION_DEFAULTS = Object.freeze({
   defaultIconKey: "default",
 });
 
-export const DEFAULT_REGISTERED_PATHS = Object.freeze(["/dashboard"]);
+export const DEFAULT_REGISTERED_PATHS = Object.freeze([
+  "/dashboard",
+  "/projects",
+  "/workspace",
+]);
 
 export const NAVIGATION_DEFAULT_REGISTERED_PATHS = DEFAULT_REGISTERED_PATHS;
 
@@ -611,6 +616,10 @@ export const APP_NAVIGATION_GROUPS = freezeDeep([
 
         feature: "cadWorkspace",
 
+        exact: true,
+
+        description: "Open the CAD preview workspace.",
+
         keywords: [
           "3d",
           "cad",
@@ -689,7 +698,7 @@ export const APP_NAVIGATION_GROUPS = freezeDeep([
 
     label: "Manufacturing",
 
-    order: 30,
+        order: 30,
 
     items: [
       {
@@ -1389,7 +1398,7 @@ export function normalizeNavigationSearchText(value) {
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .replace(/\s+/gu, " ")
     .trim();
-}
+    }
 
 export function createNavigationSearchItems(
   groups = EMPTY_ARRAY,
@@ -1722,6 +1731,49 @@ export function resolveNavigationTarget(
   });
 }
 
+/**
+ * Preload only an accessible workspace route. Consumers supply the
+ * current router-filtered paths and the existing guarded route loader.
+ * No navigation or authorization state is changed here.
+ */
+export async function preloadWorkspaceNavigation({
+  registeredPaths,
+  featureFlags,
+  currentRoles,
+  enforceRoles = NAVIGATION_DEFAULTS.enforceRoles,
+  preloadRoute,
+} = EMPTY_OBJECT) {
+  if ((!Array.isArray(registeredPaths) && !(registeredPaths instanceof Set)) ||
+      typeof preloadRoute !== "function") {
+    return Object.freeze({ ok: false, reason: "Missing route access context or loader." });
+  }
+
+  const config = createNavigationConfig({
+    registeredPaths,
+    featureFlags,
+    currentRoles,
+    enforceRoles,
+    enforceFeatureFlags: true,
+  });
+  const target = resolveNavigationTarget(
+    NAVIGATION_PATHS.WORKSPACE,
+    config.groups,
+    config.registeredPaths,
+  );
+  if (!target.allowed) {
+    return Object.freeze({ ok: false, reason: target.reason });
+  }
+  try {
+    const result = await preloadRoute(target.path);
+    if (result === false || result?.ok === false || result?.success === false) {
+      return Object.freeze({ ok: false, reason: "Route loader rejected preloading.", result });
+    }
+    return Object.freeze({ ok: true, result });
+  } catch {
+    return Object.freeze({ ok: false, reason: "Workspace preloading failed." });
+  }
+}
+
 /* =========================================================
  * 23. Footer navigation compatibility
  * ======================================================= */
@@ -2045,8 +2097,7 @@ export function getNavigationDiagnostics(options = EMPTY_OBJECT) {
       featureFlagIntegration: true,
 
       roleBasedNavigation: true,
-
-      serverAuthorization: false,
+            serverAuthorization: false,
 
       unavailableModuleProtection: true,
 
@@ -2123,11 +2174,15 @@ export function runNavigationSelfChecks() {
   );
 
   check(
-    "Dashboard is the only default available module",
+    "Default availability respects registered paths and feature flags",
 
-    () =>
-      defaultConfig.availableItems.length === 1 &&
-      defaultConfig.availableItems[0].path === "/dashboard",
+    () => {
+      const expected = ["/dashboard"];
+      if (defaultConfig.featureFlags.projectManagement === true) expected.push("/projects");
+      if (defaultConfig.featureFlags.cadWorkspace === true) expected.push("/workspace");
+      return defaultConfig.availableItems.length === expected.length &&
+        expected.every((path) => defaultConfig.availableItems.some((item) => item.path === path));
+    },
   );
 
   check(
@@ -2209,9 +2264,9 @@ export function runNavigationSelfChecks() {
   );
 
   check(
-    "Workspace route is unregistered by default",
+    "Workspace and Projects routes are registered by default",
 
-    () => !isRegisteredNavigationPath("/workspace"),
+    () => isRegisteredNavigationPath("/workspace") && isRegisteredNavigationPath("/projects"),
   );
 
   check(
@@ -2226,6 +2281,7 @@ export function runNavigationSelfChecks() {
         },
 
         {
+          registeredPaths: ["/dashboard"],
           featureFlags: {
             cadWorkspace: true,
           },
@@ -2313,15 +2369,15 @@ export function runNavigationSelfChecks() {
         resolveNavigationGroups({
           showUnavailableModules: false,
         }),
-      ).length === 1,
+      ).length === defaultConfig.availableItems.length,
   );
 
   check(
     "Unavailable modules are excluded from default search",
 
     () =>
-      defaultConfig.searchItems.length === 1 &&
-      defaultConfig.searchItems[0].id === "dashboard",
+      defaultConfig.searchItems.length === defaultConfig.availableItems.length &&
+      defaultConfig.searchItems.every((item) => item.available && !item.disabled),
   );
 
   check(
@@ -2424,7 +2480,7 @@ export function runNavigationSelfChecks() {
 
     () =>
       !resolveNavigationTarget(
-        "/workspace",
+        "/templates",
 
         defaultConfig.groups,
       ).allowed,
@@ -2654,6 +2710,8 @@ export const navigationService = Object.freeze({
   createBreadcrumbs: createNavigationBreadcrumbs,
 
   resolveTarget: resolveNavigationTarget,
+
+  preloadWorkspace: preloadWorkspaceNavigation,
 
   resolveFooterLinks,
 

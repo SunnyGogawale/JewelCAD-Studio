@@ -2,11 +2,13 @@
  * JewelCAD Studio
  * File: web/src/routes/AppRoutes.jsx
  *
- * Phase 2 — Centralized Application Routing
+ * Phase 4.3.1 — CAD Workspace Routing Integration
  *
  * Existing functional routes:
  * - /
  * - /dashboard
+ * - /projects
+ * - /workspace
  * - /404
  * - *
  *
@@ -71,7 +73,7 @@ import {
  * 1. Public constants
  * ======================================================= */
 
-export const APP_ROUTES_VERSION = "2.0.0";
+export const APP_ROUTES_VERSION = "2.1.0";
 
 export const APP_ROUTE_LAYOUTS = Object.freeze({
   STANDARD: APP_LAYOUT_VARIANTS.STANDARD,
@@ -199,6 +201,16 @@ export const APP_ROUTE_PATHS = Object.freeze({
     "/dashboard",
   ),
 
+  PROJECTS: resolveExistingRoute(
+    ["PROJECTS", "PROJECTS_PATH", "PROJECTS_ROUTE"],
+    "/projects",
+  ),
+
+  WORKSPACE: resolveExistingRoute(
+    ["WORKSPACE", "WORKSPACE_PATH", "WORKSPACE_ROUTE"],
+    "/workspace",
+  ),
+
   NOT_FOUND: resolveExistingRoute(
     ["NOT_FOUND", "NOTFOUND", "NOT_FOUND_PATH"],
     "/404",
@@ -241,9 +253,17 @@ export const APP_ROUTE_DEFAULTS = Object.freeze({
 
 const loadDashboardPage = () => import("../pages/dashboard/Dashboard.jsx");
 
+const loadProjectsPage = () => import("../pages/projects/Projects.jsx");
+
+const loadWorkspacePage = () => import("../features/cad/pages/WorkspacePage.jsx");
+
 const loadNotFoundPage = () => import("../pages/errors/NotFound.jsx");
 
 export const LazyDashboard = lazy(loadDashboardPage);
+
+export const LazyProjects = lazy(loadProjectsPage);
+
+export const LazyWorkspace = lazy(loadWorkspacePage);
 
 export const LazyNotFound = lazy(loadNotFoundPage);
 
@@ -276,6 +296,58 @@ export const APP_ROUTE_DEFINITIONS = Object.freeze([
     navigation: true,
 
     feature: null,
+
+    requiredFeatures: EMPTY_ARRAY,
+
+    allowedRoles: EMPTY_ARRAY,
+  }),
+
+  Object.freeze({
+    id: "projects",
+
+    path: APP_ROUTE_PATHS.PROJECTS,
+
+    title: "Projects",
+
+    component: LazyProjects,
+
+    load: loadProjectsPage,
+
+    layout: APP_ROUTE_LAYOUTS.STANDARD,
+
+    access: APP_ROUTE_ACCESS.PUBLIC,
+
+    enabled: true,
+
+    navigation: true,
+
+    feature: "projectManagement",
+
+    requiredFeatures: EMPTY_ARRAY,
+
+    allowedRoles: EMPTY_ARRAY,
+  }),
+
+  Object.freeze({
+    id: "workspace",
+
+    path: APP_ROUTE_PATHS.WORKSPACE,
+
+    title: "CAD Workspace",
+
+    component: LazyWorkspace,
+
+    load: loadWorkspacePage,
+
+    layout: APP_ROUTE_LAYOUTS.WORKSPACE,
+
+    access: APP_ROUTE_ACCESS.PUBLIC,
+
+    enabled: true,
+
+    navigation: true,
+
+    feature: "cadWorkspace",
 
     requiredFeatures: EMPTY_ARRAY,
 
@@ -2130,6 +2202,10 @@ export function preloadDashboardRoute(options = EMPTY_OBJECT) {
   return preloadAppRoute(APP_ROUTE_PATHS.DASHBOARD, options);
 }
 
+export function preloadWorkspaceRoute(options = EMPTY_OBJECT) {
+  return preloadAppRoute(APP_ROUTE_PATHS.WORKSPACE, options);
+}
+
 /* =========================================================
  * 30. Route configuration validation
  * ======================================================= */
@@ -2539,13 +2615,13 @@ export function runAppRoutesSelfChecks() {
   );
 
   check(
-    "Unfinished workspace route is not registered",
-    () => !isRegisteredAppRoute("/workspace"),
+    "Workspace route remains registered",
+    () => isRegisteredAppRoute("/workspace"),
   );
 
   check(
-    "Unfinished projects route is not registered",
-    () => !isRegisteredAppRoute("/projects"),
+    "Projects route remains registered",
+    () => isRegisteredAppRoute("/projects"),
   );
 
   check(
@@ -2755,8 +2831,10 @@ export function runAppRoutesSelfChecks() {
   );
 
   check(
-    "Workspace layout has no unfinished pages",
-    () => groupAppRoutesByLayout()[APP_ROUTE_LAYOUTS.WORKSPACE].length === 0,
+    "Workspace route uses the dedicated workspace layout",
+    () => groupAppRoutesByLayout()[APP_ROUTE_LAYOUTS.WORKSPACE].some(
+      (route) => route.id === "workspace" && route.path === APP_ROUTE_PATHS.WORKSPACE,
+    ),
   );
 
   check(
@@ -2880,6 +2958,8 @@ export const normalizeRoutePath = normalizeNavigationPath;
 export const ROUTE_IDS = Object.freeze({
   ROOT: "root",
   DASHBOARD: "dashboard",
+  PROJECTS: "projects",
+  WORKSPACE: "workspace",
   NOT_FOUND: "not-found",
 });
 
@@ -2926,6 +3006,8 @@ export function areEquivalentRoutes(first, second) {
 }
 
 export const DASHBOARD_PATH = APP_ROUTE_PATHS.DASHBOARD;
+export const WORKSPACE_PATH = APP_ROUTE_PATHS.WORKSPACE;
+export const PROJECTS_PATH = APP_ROUTE_PATHS.PROJECTS;
 export const NOT_FOUND_PATH = APP_ROUTE_PATHS.NOT_FOUND;
 export const ROOT_PATH = APP_ROUTE_PATHS.ROOT;
 
@@ -3609,6 +3691,8 @@ export const appRoutesService = Object.freeze({
   preload: preloadAppRoute,
 
   preloadDashboard: preloadDashboardRoute,
+
+  preloadWorkspace: preloadWorkspaceRoute,
 
   diagnostics: getAppRoutesDiagnostics,
 

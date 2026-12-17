@@ -6,13 +6,16 @@ import {
   BASIC_TOOLS_FEATURES,
 } from "../../config/basicToolsConfig.js";
 
-import { SKETCH_PRIMITIVE } from "../../constants/basicToolsConstants.js";
+import {
+  BASIC_SKETCH_PRIMITIVE as SKETCH_PRIMITIVE,
+} from "../../constants/basicToolsConstants.js";
 
 import {
-  validatePreviewBudget,
-  validateSerializablePayload,
-  planeToWorld,
-  worldToPlane,
+  validateBasicResourceBudget,
+  validateBasicSerializablePayload as validateSerializablePayload,
+  getBasicConfiguredPlaneFrame,
+  basicLocalToWorld,
+  basicWorldToLocal,
 } from "../../utils/basicToolsUtils.js";
 
 import {
@@ -31,6 +34,70 @@ import * as polylinePrimitive from "./polyline.js";
 import * as circlePrimitive from "./circle.js";
 import * as arcPrimitive from "./arc.js";
 import * as ellipsePrimitive from "./ellipse.js";
+
+function validatePreviewBudget({
+  objects,
+  vertices,
+  verticesPerEntity,
+  segments,
+}) {
+  return validateBasicResourceBudget(
+    {
+      previewObjects: objects,
+      previewVertices: vertices,
+      verticesPerEntity,
+      previewSegments: segments,
+    },
+    {
+      previewObjects: BASIC_TOOLS_PREVIEW_CONFIG.maximumPreviewObjects,
+      previewVertices: BASIC_TOOLS_PREVIEW_CONFIG.maximumPreviewVertices,
+      verticesPerEntity:
+        BASIC_TOOLS_PREVIEW_CONFIG.maximumVerticesPerEntity,
+      previewSegments:
+        BASIC_TOOLS_PREVIEW_CONFIG.maximumPreviewSegments,
+    },
+  );
+}
+
+function toCoordinateArray(point) {
+  return Array.isArray(point)
+    ? point
+    : [point.x, point.y, point.z];
+}
+
+function planeToWorld(localPoint, planeId, origin) {
+  const frame = getBasicConfiguredPlaneFrame(
+    planeId,
+    origin === undefined ? undefined : toCoordinateArray(origin),
+  );
+  const point = basicLocalToWorld(
+    [localPoint.u, localPoint.v, localPoint.distance ?? 0],
+    frame,
+  );
+
+  return Object.freeze({
+    x: point[0],
+    y: point[1],
+    z: point[2],
+  });
+}
+
+function worldToPlane(worldPoint, planeId, origin) {
+  const frame = getBasicConfiguredPlaneFrame(
+    planeId,
+    origin === undefined ? undefined : toCoordinateArray(origin),
+  );
+  const point = basicWorldToLocal(
+    toCoordinateArray(worldPoint),
+    frame,
+  );
+
+  return Object.freeze({
+    u: point[0],
+    v: point[1],
+    distance: point[2],
+  });
+}
 
 /* =========================================================
  * VERSION AND EXECUTION POLICY
@@ -2912,8 +2979,8 @@ function createPlaneFixture(type = "XZ") {
 
     origin: [0, 0, 0],
 
-    u: [...definition.u],
-    v: [...definition.v],
+    u: [...definition.uAxis],
+    v: [...definition.vAxis],
     normal: [...definition.normal],
 
     lengthUnit: "mm",

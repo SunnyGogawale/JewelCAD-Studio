@@ -639,7 +639,14 @@ export function validateObjectCommandName(value) {
     normalized.length === 0 ||
     normalized.length > LIMITS.maximumNameLength ||
     normalized !== value ||
-    /[\u0000-\u001F\u007F-\u009F]/u.test(value)
+    Array.from(value).some((character) => {
+      const codePoint = character.codePointAt(0);
+
+      return (
+        codePoint <= 0x1f ||
+        (codePoint >= 0x7f && codePoint <= 0x9f)
+      );
+    })
   ) {
     return failure(
       CODE.INVALID_NAME,

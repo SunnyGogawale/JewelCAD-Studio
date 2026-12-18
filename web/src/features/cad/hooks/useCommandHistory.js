@@ -143,14 +143,6 @@ function hasOwn(value, key) {
   return Object.prototype.hasOwnProperty.call(value, key);
 }
 
-function compareStrings(first, second) {
-  if (first === second) {
-    return 0;
-  }
-
-  return first < second ? -1 : 1;
-}
-
 const EMPTY_ARRAY = Object.freeze([]);
 
 const EMPTY_OBJECT = Object.freeze({});

@@ -11,7 +11,7 @@
  * generation, worker execution or project persistence.
  */
 
-import React, {
+import {
   memo,
   useState,
   useMemo,
@@ -185,7 +185,13 @@ function safeText(value, fallback = "", maximumLength = 128) {
     return fallback;
   }
 
-  const normalized = value.replace(/[\u0000-\u001F\u007F]/g, " ").trim();
+  const normalized = Array.from(value, (character) => {
+    const codePoint = character.codePointAt(0);
+
+    return codePoint <= 0x1f || codePoint === 0x7f
+      ? " "
+      : character;
+  }).join("").trim();
 
   return normalized.length > 0 ? normalized.slice(0, maximumLength) : fallback;
 }
@@ -2131,7 +2137,7 @@ export function inspectCommandHistoryPanelDependencies() {
     createDiagnosticCheck(
       "material-ui",
       "Material UI components available",
-      Boolean(Paper && Stack && Typography) ? "passed" : "failed",
+      Paper && Stack && Typography ? "passed" : "failed",
     ),
 
     createDiagnosticCheck(

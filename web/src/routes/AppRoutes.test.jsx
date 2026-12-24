@@ -1323,8 +1323,23 @@ describe("AppRoutes — registered routes", () => {
     expect(APP_REGISTERED_NAVIGATION_PATHS).not.toContain("/404");
   });
 
-  it("does not register future production modules prematurely", () => {
-    expect(APP_REGISTERED_ROUTE_PATHS).not.toContain("/workspace");
+  it("registers the workspace and unlocked module preview routes", () => {
+    expect(APP_REGISTERED_ROUTE_PATHS).toContain("/workspace");
+    expect(APP_REGISTERED_ROUTE_PATHS).toEqual(
+      expect.arrayContaining([
+        "/projects/new",
+        "/templates",
+        "/gemstones",
+        "/settings-builder",
+        "/materials",
+        "/measurement",
+        "/calculators",
+        "/manufacturing",
+        "/exchange",
+        "/settings",
+        "/help",
+      ]),
+    );
   });
 
   it("returns enabled registered definitions", () => {
@@ -4681,7 +4696,9 @@ describe("AppRoutes — final integration regression", () => {
 
     expect(APP_REGISTERED_ROUTE_PATHS).not.toContain("/users");
 
-    expect(APP_REGISTERED_ROUTE_PATHS).not.toContain("/workspace");
+    expect(APP_REGISTERED_ROUTE_PATHS).toContain("/workspace");
+    expect(APP_REGISTERED_ROUTE_PATHS).toContain("/templates");
+    expect(APP_REGISTERED_ROUTE_PATHS).toContain("/exchange");
   });
 });
 

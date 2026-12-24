@@ -284,8 +284,6 @@ export const DASHBOARD_QUICK_ACTIONS = Object.freeze([
 
     icon: AddRoundedIcon,
 
-    feature: "projectManagement",
-
     path: "/projects/new",
   },
   {
@@ -310,9 +308,7 @@ export const DASHBOARD_QUICK_ACTIONS = Object.freeze([
 
     icon: FileUploadOutlinedIcon,
 
-    feature: "cadImport",
-
-    path: "/import",
+    path: "/exchange",
   },
   {
     id: "gemstone-library",
@@ -322,8 +318,6 @@ export const DASHBOARD_QUICK_ACTIONS = Object.freeze([
     description: "Explore gemstone shapes and specifications.",
 
     icon: DiamondOutlinedIcon,
-
-    feature: "gemstoneLibrary",
 
     path: "/gemstones",
   },
@@ -336,8 +330,6 @@ export const DASHBOARD_QUICK_ACTIONS = Object.freeze([
 
     icon: LayersOutlinedIcon,
 
-    feature: "materialLibrary",
-
     path: "/materials",
   },
   {
@@ -348,8 +340,6 @@ export const DASHBOARD_QUICK_ACTIONS = Object.freeze([
     description: "Inspect dimensions and geometry measurements.",
 
     icon: StraightenRoundedIcon,
-
-    feature: "manufacturingValidation",
 
     path: "/measurement",
   },
@@ -617,11 +607,26 @@ export const DASHBOARD_MOCK_ACTIVITY = Object.freeze(
  * registered route paths to this dashboard.
  * ======================================================= */
 
-export const DASHBOARD_REGISTERED_PATHS = Object.freeze(["/dashboard"]);
+export const DASHBOARD_REGISTERED_PATHS = Object.freeze([
+  "/dashboard",
+  "/projects",
+  "/projects/new",
+  "/workspace",
+  "/templates",
+  "/gemstones",
+  "/settings-builder",
+  "/materials",
+  "/measurement",
+  "/calculators",
+  "/manufacturing",
+  "/exchange",
+  "/settings",
+  "/help",
+]);
 
 export function isDashboardFeatureEnabled(feature) {
   if (typeof feature !== "string" || !feature) {
-    return false;
+    return true;
   }
 
   return appConfig.features?.[feature] === true;

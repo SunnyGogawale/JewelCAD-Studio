@@ -38,6 +38,19 @@ import { appConfig } from "./appConfig.js";
 
 const SCRIPT_URL = ["java", "script:alert(1)"].join("");
 
+const UNLOCKED_MODULE_PATHS = [
+  "/templates",
+  "/gemstones",
+  "/settings-builder",
+  "/materials",
+  "/measurement",
+  "/calculators",
+  "/manufacturing",
+  "/exchange",
+  "/settings",
+  "/help",
+];
+
 /* =========================================================
  * 1. Centralized imports
  * ======================================================= */
@@ -504,7 +517,12 @@ describe("navigationConfig — public API", () => {
   });
 
   it("exports the existing registered Dashboard route", () => {
-    expect(DEFAULT_REGISTERED_PATHS).toEqual(["/dashboard"]);
+    expect(DEFAULT_REGISTERED_PATHS).toEqual([
+      "/dashboard",
+      "/projects",
+      "/workspace",
+      ...UNLOCKED_MODULE_PATHS,
+    ]);
   });
 
   it("exports the primary application navigation catalog", () => {
@@ -729,10 +747,16 @@ describe("navigationConfig — registered routes", () => {
     expect(isRegisteredNavigationPath("/dashboard")).toBe(true);
   });
 
-  it("does not register unfinished modules by default", () => {
-    expect(isRegisteredNavigationPath("/workspace")).toBe(false);
+  it("registers the workspace and unlocked preview modules by default", () => {
+    expect(isRegisteredNavigationPath("/workspace")).toBe(true);
 
-    expect(isRegisteredNavigationPath("/projects")).toBe(false);
+    expect(isRegisteredNavigationPath("/projects")).toBe(true);
+
+    for (const path of UNLOCKED_MODULE_PATHS) {
+      expect(isRegisteredNavigationPath(path)).toBe(true);
+    }
+
+    expect(isRegisteredNavigationPath("/ring-designer")).toBe(false);
   });
 
   it("requires exact route registration", () => {
@@ -2751,10 +2775,13 @@ describe("navigationConfig — configuration factory", () => {
 
   it("uses Dashboard as the default available route", () => {
     const configuration = createNavigationConfig();
+    const availablePaths = configuration.availableItems.map((item) => item.path);
 
-    expect(configuration.availableItems.map((item) => item.path)).toEqual([
-      "/dashboard",
-    ]);
+    expect(availablePaths).toContain("/dashboard");
+
+    for (const path of UNLOCKED_MODULE_PATHS) {
+      expect(availablePaths).toContain(path);
+    }
   });
 
   it("supports custom navigation fixtures", () => {
@@ -2980,11 +3007,13 @@ describe("navigationConfig — immutability", () => {
   });
 
   it("prevents modification of the default registered routes", () => {
+    const registeredPaths = [...DEFAULT_REGISTERED_PATHS];
+
     expect(() => {
       DEFAULT_REGISTERED_PATHS.push("/unsafe");
     }).toThrow(TypeError);
 
-    expect(DEFAULT_REGISTERED_PATHS).toEqual(["/dashboard"]);
+    expect(DEFAULT_REGISTERED_PATHS).toEqual(registeredPaths);
   });
 });
 
@@ -3076,7 +3105,7 @@ describe("navigationConfig — backward compatibility", () => {
 
         DEFAULT_REGISTERED_PATHS,
       ),
-    ).toBe(false);
+    ).toBe(true);
   });
 });
 
@@ -3324,7 +3353,16 @@ describe("navigationConfig — AppRoutes integration", () => {
   it("preserves existing registered application routes", async () => {
     const routes = await loadAppRoutes();
 
-    expect(routes.APP_REGISTERED_ROUTE_PATHS).toEqual(["/dashboard", "/404"]);
+    expect(routes.APP_REGISTERED_ROUTE_PATHS).toEqual(
+      expect.arrayContaining([
+        "/dashboard",
+        "/projects",
+        "/workspace",
+        "/projects/new",
+        ...UNLOCKED_MODULE_PATHS,
+        "/404",
+      ]),
+    );
   });
 
   it("matches centralized registered navigation defaults", async () => {
@@ -3384,41 +3422,13 @@ describe("navigationConfig — AppRoutes integration", () => {
   });
 
   it.each([
-    "/projects",
-
-    "/workspace",
-
     "/ring-designer",
-
-    "/templates",
-
-    "/gemstones",
-
-    "/settings-builder",
-
     "/stone-settings",
-
-    "/materials",
-
     "/jewellery-library",
-
-    "/measurement",
-
     "/measurements",
-
-    "/calculators",
-
-    "/manufacturing",
-
-    "/exchange",
-
     "/import-export",
 
     "/users",
-
-    "/settings",
-
-    "/help",
 
     "/login",
   ])("does not register unfinished module %s", async (path) => {
@@ -3435,7 +3445,7 @@ describe("navigationConfig — AppRoutes integration", () => {
     ).toBe(false);
   });
 
-  it("does not register future modules when feature flags are enabled", async () => {
+  it("does not register genuinely unavailable modules when feature flags are enabled", async () => {
     const routes = await loadAppRoutes();
 
     const configuration = routes.createAppRoutesConfiguration({
@@ -3450,7 +3460,9 @@ describe("navigationConfig — AppRoutes integration", () => {
       },
     });
 
-    expect(configuration.availableNavigationPaths).toEqual(["/dashboard"]);
+    expect(configuration.availableNavigationPaths).toEqual(
+      DEFAULT_REGISTERED_PATHS,
+    );
   });
 
   it("does not simulate authentication in the default route configuration", async () => {
@@ -3654,6 +3666,7 @@ describe("navigationConfig — final consistency", () => {
 
     expect(configuration.availableItems.map((item) => item.path)).toEqual([
       "/dashboard",
+      ...UNLOCKED_MODULE_PATHS,
     ]);
   });
 });

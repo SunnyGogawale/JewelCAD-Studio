@@ -12,7 +12,7 @@
  * - /404
  * - *
  *
- * Future modules remain unavailable until implemented.
+ * Unimplemented modules use explicit, read-only preview routes.
  * Authentication is not simulated.
  * Client-side route protection does not replace backend authorization.
  */
@@ -257,6 +257,9 @@ const loadProjectsPage = () => import("../pages/projects/Projects.jsx");
 
 const loadWorkspacePage = () => import("../features/cad/pages/WorkspacePage.jsx");
 
+const loadModulePlaceholderPage = () =>
+  import("../pages/modules/ModulePlaceholder.jsx");
+
 const loadNotFoundPage = () => import("../pages/errors/NotFound.jsx");
 
 export const LazyDashboard = lazy(loadDashboardPage);
@@ -265,7 +268,40 @@ export const LazyProjects = lazy(loadProjectsPage);
 
 export const LazyWorkspace = lazy(loadWorkspacePage);
 
+export const LazyModulePlaceholder = lazy(loadModulePlaceholderPage);
+
 export const LazyNotFound = lazy(loadNotFoundPage);
+
+const MODULE_PLACEHOLDER_ROUTES = Object.freeze(
+  [
+    ["new-project", "/projects/new", "New project"],
+    ["templates", "/templates", "Templates"],
+    ["gemstones", "/gemstones", "Gemstones"],
+    ["settings-builder", "/settings-builder", "Settings Builder"],
+    ["materials", "/materials", "Materials"],
+    ["measurement", "/measurement", "Measurement"],
+    ["calculators", "/calculators", "Calculators"],
+    ["manufacturing", "/manufacturing", "Manufacturing"],
+    ["exchange", "/exchange", "Import / Export"],
+    ["settings", "/settings", "Settings"],
+    ["help", "/help", "Help"],
+  ].map(([id, path, title]) =>
+    Object.freeze({
+      id: `module-${id}`,
+      path,
+      title,
+      component: LazyModulePlaceholder,
+      load: loadModulePlaceholderPage,
+      layout: APP_ROUTE_LAYOUTS.STANDARD,
+      access: APP_ROUTE_ACCESS.PUBLIC,
+      enabled: true,
+      navigation: id !== "new-project",
+      feature: null,
+      requiredFeatures: EMPTY_ARRAY,
+      allowedRoles: EMPTY_ARRAY,
+    }),
+  ),
+);
 
 /* =========================================================
  * 4. Centralized registered route definitions
@@ -353,6 +389,8 @@ export const APP_ROUTE_DEFINITIONS = Object.freeze([
 
     allowedRoles: EMPTY_ARRAY,
   }),
+
+  ...MODULE_PLACEHOLDER_ROUTES,
 
   Object.freeze({
     id: "not-found",

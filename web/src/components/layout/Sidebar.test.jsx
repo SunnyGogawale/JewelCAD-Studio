@@ -1709,7 +1709,7 @@ describe("Sidebar — active-item resolution", () => {
  * ======================================================= */
 
 describe("Sidebar — registered routes", () => {
-  it("uses Dashboard as the only default registered destination", () => {
+  it("uses the unlocked preview destinations by default", () => {
     renderSidebar({
       registeredPaths: DEFAULT_REGISTERED_PATHS,
     });
@@ -1719,7 +1719,10 @@ describe("Sidebar — registered routes", () => {
       "/dashboard",
     );
 
-    expectUnavailable(/cad workspace/i);
+    expect(getNavigationLink(/cad workspace/i)).toHaveAttribute(
+      "href",
+      "/workspace",
+    );
   });
 
   it("supports registered paths supplied as a Set", () => {
@@ -1768,9 +1771,11 @@ describe("Sidebar — registered routes", () => {
   });
 
   it("does not mutate centralized registered routes", () => {
+    const registeredPaths = [...DEFAULT_REGISTERED_PATHS];
+
     renderSidebar();
 
-    expect(DEFAULT_REGISTERED_PATHS).toEqual(["/dashboard"]);
+    expect(DEFAULT_REGISTERED_PATHS).toEqual(registeredPaths);
   });
 });
 
@@ -3815,12 +3820,18 @@ describe("Sidebar — final integration regression", () => {
       registeredPaths: DEFAULT_REGISTERED_PATHS,
     });
 
-    expectUnavailable(/cad workspace/i);
+    expect(getNavigationLink(/cad workspace/i)).toHaveAttribute(
+      "href",
+      "/workspace",
+    );
 
-    expectUnavailable(/manufacturing/i);
+    expect(getNavigationLink(/manufacturing/i)).toHaveAttribute(
+      "href",
+      "/manufacturing",
+    );
   });
 
-  it("uses the original central navigation catalog without registering unfinished modules", () => {
+  it("uses the central navigation catalog for unlocked modules", () => {
     renderSidebar({
       navigationGroups: APP_NAVIGATION_GROUPS,
 
@@ -3829,9 +3840,24 @@ describe("Sidebar — final integration regression", () => {
 
     const links = within(getNavigation()).getAllByRole("link");
 
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      "/dashboard",
-    ]);
+    const paths = links.map((link) => link.getAttribute("href"));
+
+    expect(paths).toContain("/dashboard");
+
+    for (const path of [
+      "/templates",
+      "/gemstones",
+      "/settings-builder",
+      "/materials",
+      "/measurement",
+      "/calculators",
+      "/manufacturing",
+      "/exchange",
+      "/settings",
+      "/help",
+    ]) {
+      expect(paths).toContain(path);
+    }
   });
 });
 

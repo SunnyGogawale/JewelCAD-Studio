@@ -682,8 +682,14 @@ describe("SidebarItem — route validation", () => {
     expect(isSidebarItemRouteRegistered("/dashboard")).toBe(true);
   });
 
-  it("does not register unfinished modules by default", () => {
-    expect(isSidebarItemRouteRegistered("/workspace")).toBe(false);
+  it("registers the workspace and preview modules by default", () => {
+    expect(isSidebarItemRouteRegistered("/workspace")).toBe(true);
+
+    expect(isSidebarItemRouteRegistered("/templates")).toBe(true);
+
+    expect(isSidebarItemRouteRegistered("/gemstones")).toBe(true);
+
+    expect(isSidebarItemRouteRegistered("/ring-designer")).toBe(false);
   });
 
   it("does not allow a registered flag to override an explicit route catalog", () => {
@@ -1116,7 +1122,7 @@ describe("SidebarItem — centralized navigation", () => {
 
   it("does not automatically register a future module", () => {
     renderSidebarItem({
-      item: WORKSPACE_ITEM,
+      item: RING_ITEM,
 
       registeredPaths: DEFAULT_REGISTERED_PATHS,
     });
@@ -1149,11 +1155,13 @@ describe("SidebarItem — centralized navigation", () => {
   });
 
   it("does not mutate the central registered route catalog", () => {
+    const registeredPaths = [...DEFAULT_REGISTERED_PATHS];
+
     renderSidebarItem({
       registeredPaths: REGISTERED_PATHS,
     });
 
-    expect(DEFAULT_REGISTERED_PATHS).toEqual(["/dashboard"]);
+    expect(DEFAULT_REGISTERED_PATHS).toEqual(registeredPaths);
   });
 });
 
@@ -3558,9 +3566,9 @@ describe("SidebarItem — final integration regression", () => {
     },
   );
 
-  it("preserves the registered route restriction with all features enabled", () => {
+  it("preserves the restriction for a route that remains unregistered", () => {
     renderSidebarItem({
-      item: WORKSPACE_ITEM,
+      item: RING_ITEM,
 
       registeredPaths: DEFAULT_REGISTERED_PATHS,
 
@@ -3603,11 +3611,13 @@ describe("SidebarItem — final integration regression", () => {
   });
 
   it("preserves centralized navigation defaults after rendering", () => {
+    const registeredPaths = [...DEFAULT_REGISTERED_PATHS];
+
     renderSidebarItem({
       registeredPaths: REGISTERED_PATHS,
     });
 
-    expect(DEFAULT_REGISTERED_PATHS).toEqual(["/dashboard"]);
+    expect(DEFAULT_REGISTERED_PATHS).toEqual(registeredPaths);
   });
 });
 

@@ -132,6 +132,8 @@ const createTool = ({
 
   supported = true,
 
+  previewOnly = false,
+
   type = 'tool',
 }) =>
   Object.freeze({
@@ -150,6 +152,8 @@ const createTool = ({
     capability,
 
     supported,
+
+    previewOnly,
 
     type,
   });
@@ -283,6 +287,8 @@ export const WORKSPACE_ADVANCED_TOOLS =
       capability: 'exactCadModelling',
 
       supported: false,
+
+      previewOnly: true,
     }),
 
     createTool({
@@ -298,6 +304,8 @@ export const WORKSPACE_ADVANCED_TOOLS =
       capability: 'exactCadModelling',
 
       supported: false,
+
+      previewOnly: true,
     }),
 
     createTool({
@@ -313,6 +321,8 @@ export const WORKSPACE_ADVANCED_TOOLS =
       capability: 'exactCadModelling',
 
       supported: false,
+
+      previewOnly: true,
     }),
 
     createTool({
@@ -328,6 +338,8 @@ export const WORKSPACE_ADVANCED_TOOLS =
       capability: 'exactCadModelling',
 
       supported: false,
+
+      previewOnly: true,
     }),
 
     createTool({
@@ -343,6 +355,8 @@ export const WORKSPACE_ADVANCED_TOOLS =
       capability: 'exactCadModelling',
 
       supported: false,
+
+      previewOnly: true,
     }),
 
     createTool({
@@ -358,6 +372,8 @@ export const WORKSPACE_ADVANCED_TOOLS =
       capability: 'exactCadModelling',
 
       supported: false,
+
+      previewOnly: true,
     }),
 
     createTool({
@@ -373,6 +389,8 @@ export const WORKSPACE_ADVANCED_TOOLS =
       capability: 'exactCadModelling',
 
       supported: false,
+
+      previewOnly: true,
     }),
   ]);
 
@@ -579,6 +597,8 @@ const createActionResult = ({
   code,
 
   changed = false,
+
+  message = null,
 }) => ({
   ok,
 
@@ -587,6 +607,10 @@ const createActionResult = ({
   code,
 
   changed,
+
+  ...(typeof message === 'string'
+    ? { message }
+    : {}),
 });
 
 // ============================================================
@@ -819,6 +843,20 @@ export const resolveWorkspaceToolAvailability = ({
     };
   }
 
+  if (tool.previewOnly === true) {
+    return ready
+      ? {
+          available: true,
+
+          reason: 'PREVIEW_ONLY',
+        }
+      : {
+          available: false,
+
+          reason: 'WORKSPACE_NOT_READY',
+        };
+  }
+
   if (!tool.supported) {
     return {
       available: false,
@@ -936,6 +974,9 @@ const getUnavailableMessage = (
 
     FUTURE_PHASE:
       'Available in a future CAD development phase.',
+
+    PREVIEW_ONLY:
+      'Preview only. CAD geometry will not change.',
 
     WORKSPACE_NOT_READY:
       'Workspace is not ready.',
@@ -1282,6 +1323,22 @@ const ToolbarTooltip = memo(
           {tool.description}
         </Typography>
 
+        {tool.previewOnly === true && (
+          <Typography
+            variant="caption"
+            color="inherit"
+            sx={{
+              display: 'block',
+
+              mt: 0.75,
+
+              fontWeight: 600,
+            }}
+          >
+            {getUnavailableMessage('PREVIEW_ONLY')}
+          </Typography>
+        )}
+
         {!availability.available && (
           <Typography
             variant="caption"
@@ -1525,6 +1582,10 @@ const WorkspaceToolButton = memo(
         ? `Shortcut: ${shortcut}`
         : null,
 
+      tool.previewOnly === true
+        ? getUnavailableMessage('PREVIEW_ONLY')
+        : null,
+
       !availability.available
         ? getUnavailableMessage(
             availability.reason
@@ -1596,7 +1657,7 @@ const WorkspaceToolButton = memo(
               }
             />
 
-            {!tool.supported && (
+            {!tool.supported && tool.previewOnly !== true && (
               <Box
                 aria-hidden="true"
                 sx={{
@@ -2250,6 +2311,21 @@ export const WorkspaceToolbar = memo(
             );
           }
 
+          if (tool.previewOnly === true) {
+            return notifyAction(
+              createActionResult({
+                ok: false,
+
+                toolId,
+
+                code: 'PREVIEW_ONLY',
+
+                message:
+                  `${tool.label} is preview-only. CAD geometry remains unchanged.`,
+              })
+            );
+          }
+
           if (
             tool.type !== 'tool'
           ) {
@@ -2866,9 +2942,12 @@ export const validateWorkspaceToolbarConfig = (
     const tool of
     WORKSPACE_ADVANCED_TOOLS
   ) {
-    if (tool.supported !== false) {
+    if (
+      tool.supported !== false ||
+      tool.previewOnly !== true
+    ) {
       errors.push(
-        `Advanced CAD tool incorrectly enabled: ${tool.id}`
+        `Advanced CAD tool must remain preview-only: ${tool.id}`
       );
     }
   }
@@ -3093,7 +3172,7 @@ export const getWorkspaceToolbarDiagnostics = (
   );
 
   warnings.push(
-    'Advanced CAD modelling tools remain disabled.'
+    'Advanced CAD modelling tools are exposed as preview-only controls; geometry execution remains disabled.'
   );
 
   warnings.push(

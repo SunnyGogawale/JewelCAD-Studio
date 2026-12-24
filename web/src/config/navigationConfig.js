@@ -89,6 +89,16 @@ export const DEFAULT_REGISTERED_PATHS = Object.freeze([
   "/dashboard",
   "/projects",
   "/workspace",
+  "/templates",
+  "/gemstones",
+  "/settings-builder",
+  "/materials",
+  "/measurement",
+  "/calculators",
+  "/manufacturing",
+  "/exchange",
+  "/settings",
+  "/help",
 ]);
 
 export const NAVIGATION_DEFAULT_REGISTERED_PATHS = DEFAULT_REGISTERED_PATHS;
@@ -660,8 +670,6 @@ export const APP_NAVIGATION_GROUPS = freezeDeep([
 
         iconKey: NAVIGATION_ICON_KEYS.GEMSTONES,
 
-        feature: "gemstoneLibrary",
-
         keywords: ["diamond", "gem", "stone", "carat", "cut"],
       },
 
@@ -673,8 +681,6 @@ export const APP_NAVIGATION_GROUPS = freezeDeep([
         path: NAVIGATION_PATHS.SETTINGS_BUILDER,
 
         iconKey: NAVIGATION_ICON_KEYS.SETTINGS_BUILDER,
-
-        feature: "settingBuilder",
 
         keywords: ["prong", "bezel", "pave", "channel", "stone setting"],
       },
@@ -740,8 +746,6 @@ export const APP_NAVIGATION_GROUPS = freezeDeep([
         path: NAVIGATION_PATHS.MANUFACTURING,
 
         iconKey: NAVIGATION_ICON_KEYS.MANUFACTURING,
-
-        feature: "manufacturingValidation",
 
         keywords: [
           "casting",
@@ -2177,9 +2181,26 @@ export function runNavigationSelfChecks() {
     "Default availability respects registered paths and feature flags",
 
     () => {
-      const expected = ["/dashboard"];
-      if (defaultConfig.featureFlags.projectManagement === true) expected.push("/projects");
-      if (defaultConfig.featureFlags.cadWorkspace === true) expected.push("/workspace");
+      const expected = [
+        "/dashboard",
+        ...(defaultConfig.featureFlags.projectManagement === true
+          ? ["/projects"]
+          : []),
+        ...(defaultConfig.featureFlags.cadWorkspace === true
+          ? ["/workspace"]
+          : []),
+        "/templates",
+        "/gemstones",
+        "/settings-builder",
+        "/materials",
+        "/measurement",
+        "/calculators",
+        "/manufacturing",
+        "/exchange",
+        "/settings",
+        "/help",
+      ];
+
       return defaultConfig.availableItems.length === expected.length &&
         expected.every((path) => defaultConfig.availableItems.some((item) => item.path === path));
     },
@@ -2480,7 +2501,7 @@ export function runNavigationSelfChecks() {
 
     () =>
       !resolveNavigationTarget(
-        "/templates",
+        "/ring-designer",
 
         defaultConfig.groups,
       ).allowed,
@@ -2494,9 +2515,9 @@ export function runNavigationSelfChecks() {
         {
           id: "help",
 
-          label: "Help",
+          label: "Users",
 
-          path: "/help",
+          path: "/users",
         },
       ]).length === 0,
   );
